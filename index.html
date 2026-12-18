@@ -1,71 +1,95 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Welcome to Our Beach Condo</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f0f8ff;
-      margin: 0;
-      padding: 0;
-      text-align: center;
-    }
-    header {
-      background: url('https://example.com/beach-header.jpg') no-repeat center center;
-      background-size: cover;
-      padding: 60px 20px;
-      color: white;
-    }
-    h1 {
-      margin: 0;
-      font-size: 2.5em;
-    }
-    .menu {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin: 30px 0;
-    }
-    .menu a {
-      background: white;
-      color: #333;
-      text-decoration: none;
-      border: 2px solid #008cba;
-      border-radius: 10px;
-      padding: 15px 25px;
-      margin: 10px;
-      font-size: 1.2em;
-      width: 80%;
-      max-width: 400px;
-      transition: background 0.3s, color 0.3s;
-    }
-    .menu a:hover {
-      background: #008cba;
-      color: white;
-    }
-    footer {
-      font-size: 0.9em;
-      padding: 20px;
-      background: #eee;
-      color: #666;
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a3348">
+  <meta name="description" content="Your mobile guest guide to Seaspray Condo 202C on Okaloosa Island: Wi-Fi, TV help, parking, beach information, check-out, local tips, and more.">
+  <meta property="og:title" content="BeachStay Seaspray | Welcome to 202C">
+  <meta property="og:description" content="Everything you need for an easy beach stay, all in one place.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <title>Welcome to Seaspray 202C | BeachStay Seaspray</title>
+  <script defer src="config.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
-  <header>
-    <h1>Welcome to Our Beach Condo!</h1>
+  <svg aria-hidden="true" class="sprite" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 14c3-3 5-3 8 0s5 3 8 0 4-3 4-3M2 19c3-3 5-3 8 0s5 3 8 0 4-3 4-3"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 9a16 16 0 0 1 20 0M5 13a11 11 0 0 1 14 0M9 17a5 5 0 0 1 6 0"/><circle cx="12" cy="21" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-tv" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="14" rx="2"/><path d="M8 22h8M12 18v4"/></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16 7 8h10l2 8M3 16v-5l2-1h14l2 1v5M3 16v3h3v-3M18 16v3h3v-3"/><path d="M7 13h2M15 13h2"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="m12 11 9-9 2 2-3 3 2 2-3 3-2-2-3 3"/></symbol>
+    <symbol id="i-washer" viewBox="0 0 24 24"><rect x="3" y="2.5" width="18" height="19" rx="2"/><circle cx="12" cy="13" r="6"/><path d="M6.5 6.5h.01M10 6.5h.01"/></symbol>
+    <symbol id="i-umbrella" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 18 0ZM12 12v8c0 3 4 3 4 0"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8ZM9 9V6a3 3 0 0 1 6 0v3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 7 1-5.1 5 .9 7L12 18l-5.9 3.3.9-7-5.1-5 7-1L12 2Z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.2 9a3 3 0 0 1 5.7 1c0 2-3 2.5-3 5M12 19h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+    <symbol id="i-location" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><rect x="7" y="3" width="14" height="18" rx="2"/><path d="M10 8h8M10 12h8M10 16h5M3 6h3v12H3"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="BeachStay Seaspray home">
+      <span class="brand-icon"><svg><use href="#i-wave"/></svg></span>
+      <span><strong>BeachStay</strong><small>SEASPRAY <b>202C</b></small></span>
+    </a>
+    <nav aria-label="Main navigation"><a href="#guide">Guest guide</a><a href="#explore">Explore</a><a href="#offers">Offers</a><a class="nav-cta" href="#reviews">Reviews <svg><use href="#i-arrow"/></svg></a></nav>
   </header>
-  <div class="menu">
-    <a href="#calendar">Community Calendar</a>
-    <a href="#attractions">Local Attractions / Discounts</a>
-    <a href="#dining">Places to Eat</a>
-    <a href="#feedback">Leave Feedback / Review</a>
-    <a href="#amenities">Condo Amenities</a>
-  </div>
-  <footer>
-    &copy; 2025 Beach Condo | All Rights Reserved
-  </footer>
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-glow"></div><div class="sun-disc"></div><div class="sea sea-back"></div><div class="sea sea-front"></div>
+      <div class="hero-content container">
+        <div class="eyebrow light"><span class="tiny-line"></span> WELCOME TO OKALOOSA ISLAND <span class="tiny-line"></span></div>
+        <h1>Your beach stay,<br><em>made simple.</em></h1>
+        <p>Welcome to Seaspray 202C. Find everything you need to settle in, get help, and make the most of your time on the Emerald Coast.</p>
+        <div class="hero-actions"><a class="btn btn-white" href="#guide">Explore your guest guide <svg><use href="#i-arrow"/></svg></a><a class="hero-text-link" href="#help">Need help?</a></div>
+        <div class="hero-meta"><span>SEASPRAY 202C</span><i></i><span>2 BEDROOMS</span><i></i><span>SLEEPS UP TO 8</span></div>
+      </div>
+      <div class="hero-wave"></div>
+    </section>
+    <section class="quick-section container" id="guide" aria-labelledby="guide-heading">
+      <div class="section-head"><div><p class="eyebrow">HERE FOR YOU</p><h2 id="guide-heading">What can we help with?</h2><p class="subhead">Everything guests ask most, right at your fingertips.</p></div><a class="quiet-link desktop-link" href="#all-help">View all help <svg><use href="#i-arrow"/></svg></a></div>
+      <div class="search-wrap"><svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" id="help-search" autocomplete="off" placeholder="Search Wi-Fi, TV, parking, checkout…" aria-label="Search guest guide"><button id="clear-search" class="clear-search" aria-label="Clear search" hidden>×</button></div>
+      <div class="quick-grid" id="quick-grid">
+        <a class="quick-card" href="#wifi" data-search="wifi internet password network"><span class="quick-icon"><svg><use href="#i-wifi"/></svg></span><strong>Wi-Fi</strong><small>Get connected</small><span class="card-arrow">↗</span></a>
+        <a class="quick-card" href="#tv" data-search="tv television remote streaming roku cable channels"><span class="quick-icon"><svg><use href="#i-tv"/></svg></span><strong>TV & streaming</strong><small>How everything works</small><span class="card-arrow">↗</span></a>
+        <a class="quick-card" href="#parking" data-search="parking pass permit car vehicle"><span class="quick-icon"><svg><use href="#i-car"/></svg></span><strong>Parking</strong><small>Passes & arrival</small><span class="card-arrow">↗</span></a>
+        <a class="quick-card" href="#checkout" data-search="checkout check out departure leaving cleaning trash"><span class="quick-icon"><svg><use href="#i-check"/></svg></span><strong>Check-out</strong><small>A smooth departure</small><span class="card-arrow">↗</span></a>
+        <a class="quick-card" href="#laundry" data-search="laundry washing machine dryer detergent clothes"><span class="quick-icon"><svg><use href="#i-washer"/></svg></span><strong>Laundry</strong><small>Wash & dry</small><span class="card-arrow">↗</span></a>
+        <a class="quick-card" href="#beach" data-search="beach rentals chairs umbrella service sand walkover"><span class="quick-icon"><svg><use href="#i-umbrella"/></svg></span><strong>Beach & rentals</strong><small>Sun, sand & more</small><span class="card-arrow">↗</span></a>
+      </div>
+      <p id="search-empty" hidden>No topics matched that search. <a href="#help">Visit the help section</a> for more assistance.</p>
+    </section>
+    <section class="soft-section" id="all-help"><div class="container">
+      <div class="section-head"><div><p class="eyebrow">GOOD TO KNOW</p><h2>Your stay, step by step.</h2><p class="subhead">Tap a topic to see the instructions. The latest property details will appear here once confirmed.</p></div></div>
+      <div class="help-layout">
+        <div class="help-list">
+          <article class="help-item" id="wifi"><button class="help-toggle" aria-expanded="false" aria-controls="wifi-body"><span><svg><use href="#i-wifi"/></svg><strong>Connect to Wi-Fi</strong></span><svg class="chev"><use href="#i-chevron"/></svg></button><div class="help-body" id="wifi-body" hidden><p>Choose the condo network in your device's Wi-Fi settings.</p><div class="detail-line"><span>Network</span><strong id="wifi-name">Available soon</strong><button class="mini-copy" data-copy="wifi" aria-label="Copy Wi-Fi network"><svg><use href="#i-copy"/></svg></button></div><div class="detail-line"><span>Password</span><strong id="wifi-password">Available soon</strong><button class="mini-copy" data-copy="password" aria-label="Copy Wi-Fi password"><svg><use href="#i-copy"/></svg></button></div><small class="note">For access details not yet posted here, refer to your arrival instructions.</small></div></article>
+          <article class="help-item" id="tv"><button class="help-toggle" aria-expanded="false" aria-controls="tv-body"><span><svg><use href="#i-tv"/></svg><strong>TV & streaming instructions</strong></span><svg class="chev"><use href="#i-chevron"/></svg></button><div class="help-body" id="tv-body" hidden><div class="rich-tutorial" data-config="tvInstructions"></div><div class="tutorial-media" id="tv-video-wrap" hidden><a target="_blank" rel="noopener noreferrer" id="tv-video" href="#">Watch the short TV walkthrough ↗</a></div></div></article>
+          <article class="help-item" id="parking"><button class="help-toggle" aria-expanded="false" aria-controls="parking-body"><span><svg><use href="#i-car"/></svg><strong>Parking passes & arrival</strong></span><svg class="chev"><use href="#i-chevron"/></svg></button><div class="help-body" id="parking-body" hidden><div class="rich-tutorial" data-config="parkingInstructions"></div></div></article>
+          <article class="help-item" id="checkout"><button class="help-toggle" aria-expanded="false" aria-controls="checkout-body"><span><svg><use href="#i-check"/></svg><strong>Check-out checklist</strong></span><svg class="chev"><use href="#i-chevron"/></svg></button><div class="help-body" id="checkout-body" hidden><div class="checkout-banner">Check-out time: <strong id="checkout-time">See reservation</strong></div><div id="checkout-checklist" class="checklist"></div></div></article>
+          <article class="help-item" id="laundry"><button class="help-toggle" aria-expanded="false" aria-controls="laundry-body"><span><svg><use href="#i-washer"/></svg><strong>Laundry & appliances</strong></span><svg class="chev"><use href="#i-chevron"/></svg></button><div class="help-body" id="laundry-body" hidden><div class="rich-tutorial" data-config="laundryInstructions"></div></div></article>
+          <article class="help-item" id="beach"><button class="help-toggle" aria-expanded="false" aria-controls="beach-body"><span><svg><use href="#i-umbrella"/></svg><strong>Beach access & equipment</strong></span><svg class="chev"><use href="#i-chevron"/></svg></button><div class="help-body" id="beach-body" hidden><div class="rich-tutorial" data-config="beachInstructions"></div></div></article>
+          <article class="help-item" id="extras"><button class="help-toggle" aria-expanded="false" aria-controls="extras-body"><span><svg><use href="#i-key"/></svg><strong>Condo details & house rules</strong></span><svg class="chev"><use href="#i-chevron"/></svg></button><div class="help-body" id="extras-body" hidden><div class="rich-tutorial" data-config="extraInstructions"></div></div></article>
+        </div>
+        <aside class="help-aside" id="help"><div class="aside-top"><svg><use href="#i-help"/></svg><span>WE'RE HERE TO HELP</span></div><h3>Need a hand?</h3><p>Something not quite right? Start with the instructions on this page, then reach out using the contact details supplied with your reservation.</p><a id="host-contact" class="btn btn-ocean" href="#help" hidden>Contact your host <svg><use href="#i-arrow"/></svg></a><a href="https://www.seaspraycondos.com/" class="text-link" target="_blank" rel="noopener noreferrer">Visit Seaspray's official website ↗</a><small>For emergencies, call 911. This privately maintained guide is for Unit 202C and is not the official condominium association website.</small></aside>
+      </div>
+    </div></section>
+    <section class="explore-section container" id="explore"><div class="section-head"><div><p class="eyebrow">BEYOND THE CONDO</p><h2>Make the most of every day.</h2><p class="subhead">Favorite ways to enjoy the shoreline and the surrounding Emerald Coast.</p></div></div>
+      <div class="explore-grid"><a class="explore-card card-beach" href="https://www.google.com/maps/search/?api=1&query=Okaloosa+Island+Beach" target="_blank" rel="noopener noreferrer"><div class="explore-art art-water"><span class="art-sun"></span><span class="art-wave"></span></div><div class="explore-copy"><span class="category">THE SHORELINE</span><h3>Beach days</h3><p>Find local beach access points and enjoy the Gulf Coast.</p><span class="discover">Explore on maps ↗</span></div></a><a class="explore-card card-dining" href="https://www.google.com/maps/search/?api=1&query=restaurants+near+Okaloosa+Island+Florida" target="_blank" rel="noopener noreferrer"><div class="explore-art art-dining"><div class="art-plate"></div></div><div class="explore-copy"><span class="category">FOOD & DRINK</span><h3>Where to eat</h3><p>Discover nearby restaurants, seafood spots, and family favorites.</p><span class="discover">Find nearby dining ↗</span></div></a><a class="explore-card card-fun" href="https://www.google.com/maps/search/?api=1&query=attractions+Fort+Walton+Beach+Florida" target="_blank" rel="noopener noreferrer"><div class="explore-art art-fun"><div class="art-shell">✳</div></div><div class="explore-copy"><span class="category">THINGS TO DO</span><h3>Explore the area</h3><p>Easy outings for families, couples, and adventure seekers.</p><span class="discover">Explore attractions ↗</span></div></a></div>
+    </section>
+    <section class="offers-section" id="offers"><div class="container offers-layout"><div><p class="eyebrow light">A LITTLE SOMETHING EXTRA</p><h2>Local perks for<br><em>your beach stay.</em></h2><p>We are gathering helpful rental links and guest offers for Seaspray 202C. Check back here for verified options before booking.</p><div id="offer-items" class="offer-items"><div class="offer-placeholder">Guest discounts and verified local offers will appear here when available.</div></div></div><div class="offers-art" aria-hidden="true"><div class="offers-shell">✳</div><span>SEA • SUN • STAY</span></div></div></section>
+    <section class="review-section container" id="reviews"><div class="review-mark"><svg><use href="#i-star"/></svg></div><p class="eyebrow">TELL US ABOUT YOUR STAY</p><h2>Made a few beach memories?</h2><p>We'd love to hear about your experience. Your feedback helps us make future stays even better.</p><div class="review-buttons" id="review-buttons"><div class="review-placeholder">Verified review links will be added here. Until then, please review your stay through the platform where you booked.</div></div><div class="review-foot">Having an issue during your stay? Please contact your host or Seaspray office first so they have an opportunity to help.</div></section>
+    <section class="return-section"><div class="container return-inner"><div><p class="eyebrow light">YOUR HOME AT THE BEACH</p><h2>Already dreaming of coming back?</h2><p>Keep Seaspray 202C in mind for your next trip to the Emerald Coast.</p></div><a id="book-again" class="btn btn-white" href="https://www.seaspraycondos.com/" target="_blank" rel="noopener noreferrer">Explore future stays <svg><use href="#i-arrow"/></svg></a></div></section>
+  </main>
+  <footer><div class="container footer-inner"><div><a class="brand footer-brand" href="#top"><span class="brand-icon"><svg><use href="#i-wave"/></svg></span><span><strong>BeachStay</strong><small>SEASPRAY <b>202C</b></small></span></a><p>A private guest guide for Seaspray condominium 202C on Okaloosa Island, Florida.</p></div><div class="footer-links"><a href="#guide">Guest guide</a><a href="#explore">Area guide</a><a href="#reviews">Reviews</a><a href="#help">Get help</a></div></div><div class="container bottom-line"><span>© <span id="year"></span> BeachStay Seaspray · Unit 202C</span><span>Made for easy, memorable beach stays.</span></div></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <nav class="bottom-nav" aria-label="Quick mobile navigation"><a href="#guide"><svg><use href="#i-clip"/></svg><span>Guide</span></a><a href="#help"><svg><use href="#i-help"/></svg><span>Help</span></a><a href="#explore"><svg><use href="#i-location"/></svg><span>Explore</span></a><a href="#reviews"><svg><use href="#i-star"/></svg><span>Reviews</span></a></nav>
 </body>
 </html>
