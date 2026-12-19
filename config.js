@@ -4,11 +4,16 @@ window.GUEST_CONFIG = {
   propertyName: 'Seaspray 202C',
   wifiName: '',                  // Optional: Wi-Fi SSID as shown on devices
   wifiPassword: '',              // Consider if you want this accessible on the public internet
-  checkoutTime: '',              // e.g. '10:00 AM' - only after confirming
+  checkoutTime: '10:00 a.m.',              // e.g. '10:00 AM' - only after confirming
+  checkinInstructions: [
+    'Seaspray lists check-in after 3:00 p.m. local time.',
+    'If you expect to arrive after 5:00 p.m., arrange late arrival with the rental office in advance.',
+    'Follow the arrival instructions in your booking confirmation.'
+  ],
   checkoutChecklist: [
-    'Follow the check-out directions supplied with your reservation.',
-    'Check for personal belongings, chargers and valuables.',
-    'Return any provided parking pass or property-issued items as instructed.'
+    'Take trash to the dumpsters in the parking lot along the fence.',
+    'Load and start the dishwasher and clear out your food.',
+    'Return your key cards to the front desk.'
   ],
   tvInstructions: [
     'Your step-by-step TV and streaming instructions will be posted here.',
@@ -16,11 +21,12 @@ window.GUEST_CONFIG = {
   ],
   tvVideoUrl: '',                // YouTube or hosted tutorial URL
   parkingInstructions: [
-    'Refer to the parking and permit instructions provided at check-in.',
-    'Any required pass location, vehicle limits and registration details will be added here.'
+    'Get your parking permit at check-in and display it while parked.',
+    'Seaspray guarantees one space per unit. A second car may park along the fence if space allows.',
+    'Check with the rental office if you are bringing a trailer or oversized vehicle.'
   ],
   laundryInstructions: [
-    'Detailed information about the washer / dryer or shared laundry facilities will be added here.'
+    'The coin laundry is near the back of the rental office. The front desk has quarters.'
   ],
   beachInstructions: [
     'Follow posted property signs and the designated beach walkovers.',
