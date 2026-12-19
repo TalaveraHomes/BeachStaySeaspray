@@ -1,3 +1,5 @@
+import {priceRequest} from '../_booking/pricing.js';
+import {fmt} from '../_booking/shared.js';
 import {workflow,ownerPath,saveInquiry,mail} from '../_booking/shared.js';
 import {onRequestGet as calendar} from './availability.js';
 
@@ -96,7 +98,14 @@ export async function onRequestPost(ctx){
   }catch{} // Keep sending the current owner email if the optional workflow cannot save.
  }
  const subject=(testMode?'TEST: ':'')+'New 202C stay request | '+iso(a)+' to '+iso(b)+' | '+id;
- const message=[(testMode?'TEST ONLY: ':'')+'New booking request for Seaspray Unit 202C','Reference: '+id,'Compare rates and draft a proposal: '+ownerLink,'','Check-in: '+iso(a),'Checkout: '+iso(b),'Nights: '+(b-a),'Guests: '+guests,'Availability: '+(verified?'Checked when the request was submitted. Recheck before offering a stay.':'Could not be rechecked automatically. Verify dates with Seaspray before offering a stay.'),'','Guest: '+name,'Email: '+email,'Phone: '+phone,'','Notes: '+(notes||'None'),'','This is a request only. No payment, reservation, or referral was submitted.'].join('\n');
+ let displayed='';
+ if(!testMode&&env.BOOKING_PRICING_PUBLIC==='true'){
+  try{
+   const q=await priceRequest(env,iso(a),iso(b),guests,p=>ctx.waitUntil(p));
+   if(q)displayed='Current site quote: '+fmt(q.total)+' including required fees, before government taxes. Seaspray rent '+fmt(q.regular)+'; direct rent '+fmt(q.direct)+'.';
+  }catch{}
+ }
+ const message=[(testMode?'TEST ONLY: ':'')+'New booking request for Seaspray Unit 202C','Reference: '+id,'Compare rates and draft a proposal: '+ownerLink,'','Check-in: '+iso(a),'Checkout: '+iso(b),'Nights: '+(b-a),'Guests: '+guests,...(displayed?[displayed]:[]),'Availability: '+(verified?'Checked when the request was submitted. Recheck before offering a stay.':'Could not be rechecked automatically. Verify dates with Seaspray before offering a stay.'),'','Guest: '+name,'Email: '+email,'Phone: '+phone,'','Notes: '+(notes||'None'),'','This is a request only. No payment, reservation, or referral was submitted.'].join('\n');
  try{
   const r=await env.BOOKING_MAILER.fetch('https://booking-mail.internal/deliver',{
    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subject,text:message})});

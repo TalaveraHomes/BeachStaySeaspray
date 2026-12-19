@@ -1,4 +1,5 @@
 import {host,ownerIdentity,same,body,err,json,page,escape as esc,headers,idOK,loadInquiry,phase,nights,fmt,token,digest,mail} from '../_booking/shared.js';
+import {priceRequest} from '../_booking/pricing.js';
 import {makeReferral} from '../_booking/referral.js';
 const input=(id,label)=>'<label>'+label+'<input id="'+id+'" required type="number" min="0" max="99999.99" step=".01" inputmode="decimal"></label>';
 const adminJS=`
@@ -63,7 +64,14 @@ export async function onRequest(ctx){
   }
   const calc='/owner-rates#'+new URLSearchParams({arrival:i.check_in,departure:i.check_out,ref:id});
   let markup='<section><h2>Request '+id+'</h2><p>'+esc(i.check_in)+' to '+esc(i.check_out)+' · '+i.guests+' guests</p><p>'+esc(i.guest_name)+'<br>'+esc(i.guest_email)+'<br>'+esc(i.guest_phone)+'</p><p>'+esc(i.notes)+'</p><p><strong>Status:</strong> '+esc(i.stage.replaceAll('_',' '))+'</p><a href="'+esc(calc)+'" target="_blank" rel="noopener noreferrer">Compare rates and owner proceeds</a></section>';
+  markup+='<p><a href="/owner-requests/pricing">Set calendar discounts and fee rules</a></p>';
   if(i.stage==='requested')markup+='<section><h2>Price a proposal</h2><form id="offerForm"><div class="grid">'+input('nightly','Offered nightly rent ($)')+input('cleaning','Cleaning total ($)')+input('fees','Other fees total ($)')+input('tax','Tax total ($)')+'</div><label>Seaspray published rent for these dates, optional ($)<input id="benchmark" type="number" min="0" max="99999.99" step=".01" inputmode="decimal"></label><button>Preview guest email</button></form><pre id="preview" hidden></pre><button type="button" id="send" hidden>Send this proposal to guest</button></section>';
+  if(i.stage==='requested'&&env.BOOKING_PRICING_PUBLIC==='true'){
+   try{
+    const q=await priceRequest(env,i.check_in,i.check_out,i.guests,p=>ctx.waitUntil(p));
+    if(q)markup+='<p>Calendar benchmark for these dates: <strong>'+fmt(q.regular)+'</strong> Seaspray rent. Current direct rent is '+fmt(q.direct)+' and the guest-facing total is '+fmt(q.total)+' before government taxes.</p>';
+   }catch{}
+  }
   if(i.stage==='accepted')markup+='<section><h2>Send the owner referral</h2><p>Download the prefilled official form, verify any missing fields, and sign it yourself. Then upload the signed copy for Seaspray. The v7 form asks you to return it within 24 hours of making the referral.</p><p><a href="?file=referral">Download unsigned PDF</a></p><label>Signed PDF <input id="referralFile" type="file" accept="application/pdf"></label><label><input id="signed" type="checkbox"> I reviewed and signed this 202C referral for request '+id+'.</label><details><summary>Review office email</summary><p>To: frontdeskres@seaspraycondos.com<br>Subject: Signed owner referral | Unit 202C | '+id+'</p><p>Hello,</p><p>Please see the attached signed owner referral for Unit 202C. Please reply to confirm receipt and whether the reservation has been booked.</p><p>Thanks,<br>Eric and Cindy</p></details><button type="button" id="submitReferral">Send signed PDF to Seaspray</button></section>';
   if(['sending_offer','submitting'].includes(i.stage))markup+='<p>Delivery is pending or unconfirmed. Check the sending log before taking another action; the site will not resend automatically.</p>';
   if(i.stage==='submitted')markup+='<p>Referral submitted. The stay is not booked until Seaspray confirms it.</p>';
