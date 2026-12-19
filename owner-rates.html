@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'"><link rel="icon" href="/favicon.svg"><title>202C | Owner rate comparison</title>
+<style>@font-face{font-family:DM;src:url('/dm-sans.woff')}@font-face{font-family:DM;src:url('/dm-sans-bold.woff');font-weight:700}@font-face{font-family:Cormorant;src:url('/cormorant.woff');font-weight:600}.brand{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid #dbe2df;padding:0 0 1rem}.brand a{color:#193c3b;font-weight:700}.brand span{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}.eyebrow{font-size:.82rem;letter-spacing:.1em;color:#735638;font-weight:700}.hero h1{font:600 clamp(2.4rem,6vw,4rem)/1 Cormorant,Georgia}.hero{padding:1rem 0 .25rem}.privacy{font-size:.9rem;color:#425459}
+:root{font:16px DM,system-ui;color:#172b30;background:#f3f5f3}body{max-width:56rem;margin:2rem auto;padding:0 1rem}h1{font:2.1rem Georgia;margin:.5rem 0}p{line-height:1.5}.panel{background:white;border:1px solid #dbe2df;border-radius:1rem;padding:1.25rem;margin:1rem 0}fieldset{border:0;padding:0;margin:0 0 1.1rem}legend{font-weight:700;padding:0;margin-bottom:.5rem}.inputs,.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.8rem}label{display:block;font-weight:650;font-size:.9rem}small{font-weight:400;display:block;color:#425459;line-height:1.35}input{display:block;width:100%;margin:.25rem 0 .35rem;box-sizing:border-box;border:1px solid #879b9b;padding:.55rem;color:inherit;border-radius:.4rem;font:inherit;background:#fff}article{border:1px solid #dbe2df;padding:.85rem;border-radius:.6rem}article h3{margin:0 0 .6rem}dl{display:grid;grid-template-columns:1fr auto;gap:.35rem;font-size:.93rem}dd{margin:0;font-variant-numeric:tabular-nums}.net{font-weight:750}button{background:#163f3e;color:white;border:0;border-radius:.45rem;padding:.55rem .85rem;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#98692d}output{display:block;margin:.75rem 0;font-weight:650}input:focus-visible,button:focus-visible{outline:3px solid #a47531;outline-offset:2px}[hidden]{display:none!important}</style></head>
+<body><header class="brand"><a href="/">Beach Stay Seaspray</a><span>Unit 202C</span></header><section class="hero"><p class="eyebrow">OWNER RATE COMPARISON</p><h1>Compare rates for this stay</h1><p>Compare up to three offers. Rates you enter stay in this browser tab and are never sent to the site or shown to guests.</p></section>
+<main class="panel"><form id="rates" autocomplete="off">
+<fieldset><legend>Stay</legend><div class="inputs">
+<label>Check-in <input id="arrival" type="date" required></label><label>Check-out <input id="departure" type="date" required></label></div></fieldset>
+<fieldset><legend>Seaspray benchmark</legend><div class="inputs">
+<label>Published rent for the full stay ($)<input id="published" type="number" min="0.01" step=".01" inputmode="decimal"><small>Use the Rent line only, before cleaning, booking fees and tax. Leave blank if no quote is available.</small></label>
+<div><a href="https://www.seaspraycondos.com/vacation-rental-search/202c/?adults=1&amp;hub_property_id=SXRlbTo1Njk4Nw%3D" target="_blank" rel="noopener noreferrer">Check Seaspray’s 202C rate</a><small>Enter the rent from the Seaspray quote for now. Automatic lookup and booking requests aren’t connected yet.</small></div></div></fieldset>
+<fieldset><legend>Rent per night, before guest taxes and fees</legend><div class="inputs">
+<label>Option A ($)<input id="rate0" type="number" min="0.01" step=".01" inputmode="decimal"></label><label>Option B ($)<input id="rate1" type="number" min="0.01" step=".01" inputmode="decimal"></label><label>Option C ($)<input id="rate2" type="number" min="0.01" step=".01" inputmode="decimal"></label></div></fieldset>
+<fieldset><legend>Owner deductions for this stay</legend><div class="inputs">
+<label>Commission (%)<input id="commission" type="number" required min="0" max="100" step=".01" inputmode="decimal"><small>Use the rate Seaspray confirms for these dates.</small></label>
+<label>Commission on base rate ($/night)<input id="base" type="number" min="0.01" step=".01" inputmode="decimal"><small>Leave blank unless Seaspray bases its commission on the regular rate rather than your offer.</small></label>
+<label>Owner-paid costs for the stay ($)<input id="costs" type="number" min="0" step=".01" value="0" inputmode="decimal"><small>Include only charges the owner absorbs. Don’t deduct fees the guest pays.</small></label></div></fieldset>
+</form><output id="message" aria-live="polite"></output><section id="results" class="results" aria-label="Rate comparison"></section><output id="selected" aria-live="polite" hidden></output></main>
+<p>Projected owner proceeds are before income tax and fixed costs like HOA dues. Selecting a rate here doesn’t send a quote or approve a booking.</p>
+<script>
+const f=document.getElementById('rates'),val=id=>document.getElementById(id).value;
+const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+const fmt=c=>money.format(c/100);
+function nights(a,b){return (Date.parse(b)-Date.parse(a))/86400000}
+function calc(n,rate,commission,base,costs){
+  const gross=n*rate,deduction=Math.round(n*(base??rate)*commission/10000);
+  return {gross,commission:deduction,costs,net:gross-deduction-costs};
+}
+function againstPublished(published,gross){return {saving:published-gross,percent:(published-gross)*100/published}}
+function cents(s){return Math.round(Number(s)*100)}
+let selected=-1;
+function draw(){
+  const m=document.getElementById('message'),results=document.getElementById('results'),s=document.getElementById('selected');
+  results.replaceChildren();s.hidden=true;s.value='';
+  const n=nights(val('arrival'),val('departure'));
+  if(!Number.isInteger(n)||n<1){m.value='Enter check-in and a later check-out date.';return}
+  if(!val('commission')||!f.checkValidity()){m.value='Enter a valid commission and rate amounts.';return}
+  const options=[0,1,2].filter(i=>val('rate'+i)!=='');
+  const published=val('published')?cents(val('published')):null;
+  m.value=n+' night'+(n===1?'':'s')+(published?' · Seaspray rent: '+fmt(published)+' total ('+fmt(published/n)+' average/night)':' · Seaspray quote not entered')+(options.length?'':' · Enter at least one nightly rate.');
+  for(const i of options){
+    const c=cents(val('rate'+i)),o=calc(n,c,cents(val('commission')),val('base')?cents(val('base')):null,cents(val('costs')));
+    const a=document.createElement('article'),h=document.createElement('h3');h.textContent=fmt(c)+' / night';a.append(h);
+    const d=document.createElement('dl');
+    for(const [k,v] of [['Rent',o.gross],['Commission',o.commission],['Owner-paid costs',o.costs],['Owner proceeds',o.net]]){
+      const t=document.createElement('dt'),j=document.createElement('dd'); t.textContent=k;j.textContent=fmt(v);
+      if(k==='Owner proceeds'){t.className='net';j.className='net'}d.append(t,j)
+    }
+    if(published){
+      const v=againstPublished(published,o.gross);
+      const t=document.createElement('dt'),j=document.createElement('dd');
+      t.textContent=v.saving<0?'Above Seaspray':'Below Seaspray';
+      j.textContent=fmt(Math.abs(v.saving))+' ('+Math.abs(v.percent).toFixed(1)+'%)';d.append(t,j);
+    }
+    a.append(d);
+    const b=document.createElement('button');b.type='button';b.textContent=i===selected?'Rate selected':'Select this rate';b.setAttribute('aria-pressed',i===selected);
+    b.addEventListener('click',()=>{selected=i;draw();results.querySelector('[aria-pressed=true]')?.focus()});
+    a.append(b);results.append(a);
+    if(i===selected){s.value='Selected for owner review: '+fmt(c)+' per night before taxes and fees.';s.hidden=false}
+  }
+}
+f.addEventListener('input',()=>{selected=-1;draw()}); f.addEventListener('submit',e=>e.preventDefault()); draw();
+</script></body></html>
