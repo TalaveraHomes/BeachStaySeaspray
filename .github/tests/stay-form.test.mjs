@@ -16,7 +16,7 @@ test('mobile form stays on the calendar, carries chosen dates, and confirms it i
   addEventListener(e,f){this.handlers[e]=f;}});
  const get=x=>{if(!all.has(x))all.set(x,element());return all.get(x);};
  const contacts={name:'Test Guest',email:'guest@example.test',phone:'850-555-0172',guests:'2'};
- const s=vm.createContext({document:{getElementById:get,createElement:element},Date,Intl,URL,AbortSignal,
+ const s=vm.createContext({document:{getElementById:get,createElement:element},Date,Intl,URL,URLSearchParams,AbortSignal,
   FormData:class{[Symbol.iterator](){return Object.entries(contacts)[Symbol.iterator]();}},
   fetch:async(url,opt)=>{
    if(String(url).includes('seaspraycondos.com'))return Response.json(Array.from({length:40},(_,i)=>({date:iso(i+1),property_id:id,disable_check_in:false,disable_check_out:false,mlos:3})));

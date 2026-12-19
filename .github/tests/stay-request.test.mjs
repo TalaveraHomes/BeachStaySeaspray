@@ -26,6 +26,7 @@ test('valid stay includes dates and contact details, and uses private delivery w
  const r=await post(context());assert.equal(r.status,201);assert.match((await r.json()).id,/^[A-F0-9]{8}$/);
  assert.equal(sent[0].to,undefined);assert.match(sent[0].text,/Test Guest/);assert.match(sent[0].text,/guest@example.test/);assert.match(sent[0].text,/555-010-0199/);
  assert.match(sent[0].text,new RegExp(booking.checkIn));assert.match(sent[0].text,new RegExp(booking.checkOut));assert.match(sent[0].text,/No payment/);
+ assert.match(sent[0].text,new RegExp('https://beachstayseaspray.com/owner-rates#arrival='+booking.checkIn+'&departure='+booking.checkOut+'&ref=[A-F0-9]{8}'));
 });
 test('fails closed without configuration and hides form on the preview host',async()=>{
  assert.equal((await get(context()).json()).open,true);
