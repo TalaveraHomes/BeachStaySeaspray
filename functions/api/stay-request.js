@@ -69,7 +69,6 @@ export async function onRequestPost(ctx){
  if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type')||''))return fail(415,'Use the booking request form.');
  let p;try{p=await parse(request);}catch{}
  if(!p||p.website)return fail(400,'Please check your request.');
- if(testMode&&p.inspect==='verify')return answer(200,{transport:'native',binding:true});
  const take=(x,n)=>typeof x==='string'&&x.trim().length<=n?x.trim():'';
  const name=testMode?'TEST Guest':take(p.name,100),email=testMode?'test@example.com':take(p.email,254),rawPhone=testMode?'850-555-0142':take(p.phone,32),phone=rawPhone.replace(/[^\d+(). -]/g,'');
  const guests=testMode?2:Number(p.guests),notes=testMode?'Synthetic launch test. Please ignore; no action requested.':take(p.notes,500);
