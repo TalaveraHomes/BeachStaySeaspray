@@ -62,10 +62,13 @@ export async function onRequestPost(ctx){
  const {env,request}=ctx;
  const url=new URL(request.url);
  if(!validHost(request)||request.headers.get('Origin')!==url.origin)return fail(403,'Open the booking form on Beach Stay Seaspray.');
- const testKey=env.BOOKING_TEST_KEY;
+ const testHash=env.BOOKING_TEST_HASH;
  const supplied=request.headers.get('X-Booking-Launch-Test')||'';
- const testMode=env.BOOKING_OPEN!=='true'&&typeof testKey==='string'&&testKey.length>=48&&supplied.length===testKey.length&&
-  Array.from(testKey).reduce((match,c,i)=>match|(c.charCodeAt(0)^supplied.charCodeAt(i)),0)===0;
+ let testMode=false;
+ if(env.BOOKING_OPEN!=='true'&&/^[a-f0-9]{64}$/.test(testHash||'')&&/^[A-Za-z0-9_-]{48,96}$/.test(supplied)){
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(supplied))),b=>b.toString(16).padStart(2,'0')).join('');
+  testMode=Array.from(testHash).reduce((different,c,i)=>different|(c.charCodeAt(0)^digest.charCodeAt(i)),0)===0;
+ }
  if(!ready(env)||(!testMode&&env.BOOKING_OPEN!=='true'))return fail(503,'Online stay requests are not open yet.');
  if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type')||''))return fail(415,'Use the booking request form.');
  let p;try{p=await parse(request);}catch{}

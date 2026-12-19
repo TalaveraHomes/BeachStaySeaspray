@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {onRequestPost as post,onRequestGet as get} from '../../functions/api/stay-request.js';
@@ -54,9 +55,9 @@ test('does not report success when email provider accepts only one address',asyn
 
 test('closed launch test requires a matching secret and sends fake contacts only',async()=>{
  mode='good';
- const base=context({},{BOOKING_OPEN:'false',BOOKING_TEST_KEY:'b'.repeat(64)});
+ const base=context({},{BOOKING_OPEN:'false',BOOKING_TEST_HASH:createHash('sha256').update('b'.repeat(64)).digest('hex')});
  assert.equal((await post(base)).status,503);
- const auth=context({name:'Should not appear',email:'real@example.test',phone:'512-555-0111'},{BOOKING_OPEN:'false',BOOKING_TEST_KEY:'b'.repeat(64)});
+ const auth=context({name:'Should not appear',email:'real@example.test',phone:'512-555-0111'},{BOOKING_OPEN:'false',BOOKING_TEST_HASH:createHash('sha256').update('b'.repeat(64)).digest('hex')});
  auth.request.headers.set('X-Booking-Launch-Test','b'.repeat(64));
  assert.equal((await post(auth)).status,201);
  assert.match(sent.at(-1).subject,/^TEST:/);
