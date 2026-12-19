@@ -73,6 +73,14 @@ export async function onRequestPost(ctx){
  if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type')||''))return fail(415,'Use the booking request form.');
  let p;try{p=await parse(request);}catch{}
  if(!p||p.website)return fail(400,'Please check your request.');
+ if(testMode&&p.inspect==='verify'){
+  try{
+   const r=await fetch('https://api.cloudflare.com/client/v4/user/tokens/verify',{
+    headers:{'Authorization':'Bearer '+env.BOOKING_EMAIL_TOKEN},signal:AbortSignal.timeout(8000),redirect:'error'});
+   const p=await r.json();
+   return answer(200,{credentialStatus:r.status,active:r.ok&&p.success===true&&p.result?.status==='active'});
+  }catch(e){return answer(200,{credentialStatus:'unavailable',type:e?.name==='TimeoutError'?'timeout':'response'});}
+ }
  const take=(x,n)=>typeof x==='string'&&x.trim().length<=n?x.trim():'';
  const name=testMode?'TEST Guest':take(p.name,100),email=testMode?'test@example.com':take(p.email,254),rawPhone=testMode?'850-555-0142':take(p.phone,32),phone=rawPhone.replace(/[^\d+(). -]/g,'');
  const guests=testMode?2:Number(p.guests),notes=testMode?'Synthetic launch test. Please ignore; no action requested.':take(p.notes,500);
@@ -97,9 +105,10 @@ export async function onRequestPost(ctx){
   const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+env.BOOKING_CF_ACCOUNT+'/email/sending/send',{
    method:'POST',headers:{'Authorization':'Bearer '+env.BOOKING_EMAIL_TOKEN,'Content-Type':'application/json'},
    body:JSON.stringify({to,from:env.BOOKING_SENDER,subject,text:message}),signal:AbortSignal.timeout(12000),redirect:'error'});
-  const p=await r.json(),m=p?.result;
+  const p=await r.json().catch(()=>null),m=p?.result;
   const accepted=new Set([...(m?.delivered||[]),...(m?.queued||[])].map(x=>String(x).toLowerCase()));
-  if(r.ok&&p.success&&m?.message_id&&to.every(x=>accepted.has(x.toLowerCase())))return answer(201,{id});
- }catch{}
+  if(r.ok&&p?.success&&m?.message_id&&to.every(x=>accepted.has(x.toLowerCase())))return answer(201,{id});
+  if(testMode)return answer(424,{providerStatus:r.status,accepted:accepted.size,code:p?.errors?.flatMap(x=>Number.isInteger(x?.code)?[x.code]:[])||[],reference:id});
+ }catch(e){if(testMode)return answer(424,{providerStatus:'unavailable',type:e?.name==='TimeoutError'?'timeout':'response',reference:id});}
  return fail(502,'We couldn’t verify that your request reached both hosts. Your stay is not reserved. Please use Guest Help before sending again.');
 }
