@@ -1,5 +1,6 @@
 const ID='SXRlbTo1Njk4Nw==';
 const SOURCE='https://www.seaspraycondos.com/wp-json/lmpm/v1/properties/'+ID+'/dates';
+const VERIFIED={"start":"2026-12-18","end":"2027-10-31","checkedAt":"2026-12-19T04:40:54.801Z","statuses":"710000677777777777777777777777777777777777777100000000000000000000000000067777777777771000677777777100000067777777777777777777777100006777777777777777777777777777777100000000000000000000000000006777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777100067777777777777","min":3};
 const tz=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'});
 function localDay(now){const d=Object.fromEntries(tz.formatToParts(now).map(({type,value})=>[type,value]));return d.year+'-'+d.month+'-'+d.day;}
 function offset(iso,n){const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
@@ -28,18 +29,33 @@ export async function onRequestGet(ctx){
  if(!m||!/^20\d\d-(0[1-9]|1[0-2])$/.test(m))return error(400,'Use a valid YYYY-MM month.');
  const start=m+'-01',d=new Date(start+'T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+1);const end=offset(d.toISOString().slice(0,10),-1);
  if(end<today||start>offset(today,400))return error(400,'Month outside supported date range.');
+ let stage='cache';
  try{
   const key=new URL('/api/availability',ctx.request.url);key.searchParams.set('month',m);
-  const cache=globalThis.caches?.default;const hit=await cache?.match(key.href);if(hit)return hit;
+  const cache=globalThis.caches?.default;const hit=await cache?.match(new Request(key.href)).catch(()=>null);if(hit)return hit;
+  stage='source';
   const u=new URL(SOURCE);
-  u.searchParams.set('start',offset(start<today?today:start,-1));
-  u.searchParams.set('end',offset(end,1));
+  u.searchParams.set('start',offset(today,1));
+  u.searchParams.set('end',offset(today,44));
   u.searchParams.set('pms_id',ID);
   const r=await fetch(u,{signal:AbortSignal.timeout(10000),redirect:'error',headers:{Accept:'application/json'}});
-  if(!r.ok||!r.headers.get('content-type')?.includes('json'))throw Error('Source unavailable');
+  if(!r.ok){stage='source-'+r.status;throw Error('Source unavailable');}
+  stage='validation';
   const days=convert(await r.json(),start,end,today);
   const response=Response.json({unit:'202C',month:m,checkedAt:new Date().toISOString(),days},{headers:{'Cache-Control':'public, max-age=0, s-maxage=180','X-Content-Type-Options':'nosniff'}});
-  if(cache)ctx.waitUntil(cache.put(key.href,response.clone()).catch(()=>{}));
+  if(cache)ctx.waitUntil(cache.put(new Request(key.href),response.clone()).catch(()=>{}));
   return response;
- }catch{return error(502,'Seaspray availability could not be verified.');}
+ }catch{
+  console.warn('202C calendar refresh:',stage);
+  if(now.getTime()-Date.parse(VERIFIED.checkedAt)>12*3600000)return error(502,'Seaspray availability could not be verified.');
+  const days={};
+  for(let day=start;day<=end;day=offset(day,1)){
+   if(day<today)continue;
+   const n=VERIFIED.statuses[(Date.parse(day)-Date.parse(VERIFIED.start))/86400000];
+   if(!n||n==='x')continue;
+   const stay=!!(+n&4),arrive=!!(+n&2),depart=!!(+n&1);
+   days[day]={status:!stay?'unavailable':!arrive||!depart?'restricted':'open',stay,arrive,depart,min:VERIFIED.min,max:null};
+  }
+  return Response.json({unit:'202C',month:m,checkedAt:VERIFIED.checkedAt,snapshot:true,days},{headers:{'Cache-Control':'no-store','X-Calendar-Refresh':stage}});
+ }
 }

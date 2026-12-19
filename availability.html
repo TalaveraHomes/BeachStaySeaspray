@@ -42,7 +42,7 @@ function draw(){
  for(const w of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']){const s=document.createElement('span');s.className='weekday';s.textContent=w;g.append(s);}
  for(let i=0;i<firstOfMonth.getUTCDay();i++)g.append(document.createElement('span'));
  for(let i=1;i<=days;i++){const key=month+'-'+String(i).padStart(2,'0'),d=entry(key),state=key<today?'unavailable':d?.status||'unknown',b=document.createElement('button');b.className='day '+state+(start&&end&&key>start&&key<end?' inrange':'');b.type='button';b.textContent=i;b.disabled=key<today||!(d?.arrive||(start&&!end&&key>start&&d?.depart));b.setAttribute('aria-label',label(key)+', '+names[state]+(d?.depart&&!d.stay?', checkout possible':''));b.setAttribute('aria-pressed',key===start||key===end?'true':'false');b.addEventListener('click',()=>select(key));g.append(b);}
- $('status').textContent=snapshot?'Last checked against Seaspray: '+new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:zone}).format(new Date(snapshot.checkedAt))+' Central.':loading?'Checking Seaspray’s calendar…':'No verified availability for this month.';
+ $('status').textContent=snapshot?(snapshot.snapshot?'Live refresh unavailable. Last verified snapshot: ':'Last checked against Seaspray: ')+new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:zone}).format(new Date(snapshot.checkedAt))+' Central.':loading?'Checking Seaspray’s calendar…':'No verified availability for this month.';
  $('selection').textContent=(start?label(start)+(end?' → '+label(end):' · '):'')+(start&&end?' · ':'')+info;
 }
 $('back').addEventListener('click',()=>show(jump(month,-1)));$('next').addEventListener('click',()=>show(jump(month,1)));show(month);
