@@ -42,12 +42,24 @@ test('rejects forged origins, spam, bad dates, invalid email and invalid guest c
  }
  assert.equal(sent.length,1);
 });
-test('blocks short or newly unavailable stays and fails closed when the feed is down',async()=>{
+test('blocks recently verified conflicts and flags live-feed outages for the owners',async()=>{
  assert.equal((await post(context({checkOut:iso(10)}))).status,409);
  mode='blocked';assert.equal((await post(context())).status,409);
- mode='down';assert.equal((await post(context())).status,503);
- assert.equal(sent.length,1);
+ mode='down';assert.equal((await post(context())).status,201);
+ assert.equal(sent.length,2);assert.match(sent.at(-1).text,/Could not be rechecked automatically/);
 });
 test('does not report success when email provider accepts only one address',async()=>{
  mode='partial';assert.equal((await post(context())).status,502);
+});
+
+test('closed launch test requires a matching secret and sends fake contacts only',async()=>{
+ mode='good';
+ const base=context({},{BOOKING_OPEN:'false',BOOKING_TEST_KEY:'b'.repeat(64)});
+ assert.equal((await post(base)).status,503);
+ const auth=context({name:'Should not appear',email:'real@example.test',phone:'512-555-0111'},{BOOKING_OPEN:'false',BOOKING_TEST_KEY:'b'.repeat(64)});
+ auth.request.headers.set('X-Booking-Launch-Test','b'.repeat(64));
+ assert.equal((await post(auth)).status,201);
+ assert.match(sent.at(-1).subject,/^TEST:/);
+ assert.match(sent.at(-1).text,/test@example.com/);
+ assert.doesNotMatch(sent.at(-1).text,/real@example.test/);
 });

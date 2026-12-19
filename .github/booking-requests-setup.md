@@ -1,6 +1,6 @@
 # 202C booking requests
 
-The guest selects dates on /availability. The form is inline, and guest help remains separate. It validates the stay against current Seaspray availability before submission. It never reserves the unit or takes payment. No guest contact information is kept in the site database; the rate limiter retains only short-lived keyed client digests. Request emails are plain text, sent only to the two configured and verified owner destinations.
+The guest selects dates on /availability. The form is inline, and guest help remains separate. It rechecks availability when reachable and otherwise flags the request for manual verification. It never reserves the unit or takes payment. No guest contact information is kept in the site database; the rate limiter retains only short-lived keyed client digests. Request emails are plain text, sent only to the two configured and verified owner destinations.
 
 ## Release checklist
 
@@ -9,4 +9,4 @@ The guest selects dates on /availability. The form is inline, and guest help rem
 3. Preview/auxiliary hosts are deliberately disabled. The production API accepts only same-origin requests on the two public domain names. While the form is closed, use a temporary encrypted BOOKING_TEST_KEY (48+ random characters) in the X-Booking-Launch-Test header to submit one genuine open date interval through the same endpoint. The server substitutes synthetic name/email/phone and tags the email as TEST. Verify both destinations in the Email Sending activity log, then remove the temporary key.
 4. Open the form with BOOKING_OPEN=true, deploy, and check the actual /availability page. If verified delivery is not available yet, keep BOOKING_OPEN disabled. No auth or DNS change to the public website is required for rollout.
 
-Local tests: `node --test .github/tests/stay-request.test.mjs`. The tests stub the mail provider and send no external email.
+Local tests: `node --test .github/tests/stay-*.test.mjs`. The tests stub the mail provider and send no external email.

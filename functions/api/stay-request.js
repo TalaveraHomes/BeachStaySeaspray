@@ -81,11 +81,14 @@ export async function onRequestPost(ctx){
  const ip=request.headers.get('CF-Connecting-IP');if(!ip)return fail(429,'Please try again later.');
  try{if(!(await rate(env,ip)))return fail(429,'Too many requests today. Please try again tomorrow.');}
  catch{return fail(503,'The request form is temporarily unavailable. Please try again later.');}
- try{if(!(await checkDates(ctx,a,b)))return fail(409,'These dates could not be confirmed as available for this stay. Refresh the calendar and choose your dates again.');}
- catch{return fail(503,'Seaspray availability could not be verified just now. Please try again later.');}
+ let verified=false;
+ try{
+  verified=await checkDates(ctx,a,b);
+  if(!verified)return fail(409,'The latest Seaspray calendar does not show these dates as available for this stay. Refresh the calendar and choose new dates.');
+ }catch{} // An inquiry does not reserve inventory. Tell the hosts to recheck an unavailable source.
  const id=crypto.randomUUID().slice(0,8).toUpperCase();
  const subject=(testMode?'TEST: ':'')+'New 202C stay request | '+iso(a)+' to '+iso(b)+' | '+id;
- const message=[(testMode?'TEST ONLY: ':'')+'New booking request for Seaspray Unit 202C','Reference: '+id,'','Check-in: '+iso(a),'Checkout: '+iso(b),'Nights: '+(b-a),'Guests: '+guests,'','Guest: '+name,'Email: '+email,'Phone: '+phone,'','Notes: '+(notes||'None'),'','This is a request only. No payment, reservation, or referral was submitted.'].join('\n');
+ const message=[(testMode?'TEST ONLY: ':'')+'New booking request for Seaspray Unit 202C','Reference: '+id,'','Check-in: '+iso(a),'Checkout: '+iso(b),'Nights: '+(b-a),'Guests: '+guests,'Availability: '+(verified?'Checked when the request was submitted. Recheck before offering a stay.':'Could not be rechecked automatically. Verify dates with Seaspray before offering a stay.'),'','Guest: '+name,'Email: '+email,'Phone: '+phone,'','Notes: '+(notes||'None'),'','This is a request only. No payment, reservation, or referral was submitted.'].join('\n');
  const to=addressList(env);
  try{
   const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+env.BOOKING_CF_ACCOUNT+'/email/sending/send',{
