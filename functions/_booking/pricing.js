@@ -6,14 +6,15 @@ const local=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'nu
 export const today=()=>local.format(new Date());
 export const validInt=(v,hi)=>Number.isSafeInteger(v)&&v>=0&&v<=hi;
 export const discount=(rate,bps)=>Math.round(rate*(10000-bps)/10000);
-export const empty={enabled:false,base:1000,promos:[],cleaning:null,bookingNight:null,bookingCap:null,other:null,feeExpires:'',feeSource:'',maxNights:14};
+export const referralFormFees=Object.freeze({cleaning:12000,bookingNight:2500,bookingCap:35000,other:0,feeSource:'Seaspray Owner Referral Form v7 (effective November 10, 2025); fee total must match live 202C quote',checkPublishedFees:true});
+export const empty={enabled:false,base:1000,promos:[],...referralFormFees,feeExpires:'',maxNights:14};
 export function validate(p){
- if(!p||typeof p.enabled!=='boolean'||!validInt(p.base,9500)||!Array.isArray(p.promos)||p.promos.length>20||![p.cleaning,p.bookingNight,p.bookingCap,p.other].every(v=>v===null||validInt(v,1000000))||
+ if(!p||typeof p.enabled!=='boolean'||(p.checkPublishedFees!==undefined&&typeof p.checkPublishedFees!=='boolean')||!validInt(p.base,9500)||!Array.isArray(p.promos)||p.promos.length>20||![p.cleaning,p.bookingNight,p.bookingCap,p.other].every(v=>v===null||validInt(v,1000000))||
  !Number.isInteger(p.maxNights)||p.maxNights<3||p.maxNights>62||typeof p.feeExpires!=='string'||(p.feeExpires!==''&&!iso(p.feeExpires))||typeof p.feeSource!=='string'||p.feeSource.length>250)return null;
  const promos=[...p.promos].sort((a,b)=>String(a?.start).localeCompare(String(b?.start)));
  if(promos.some((x,i)=>!x||!iso(x.start)||!iso(x.end)||x.end<=x.start||!validInt(x.bps,9500)||x.bps<p.base||(i&&promos[i-1].end>x.start)))return null;
  if(p.enabled&&(!p.feeSource.trim()||!iso(p.feeExpires)||p.feeExpires<today()||[p.cleaning,p.bookingNight,p.bookingCap,p.other].some(v=>v===null)||(p.bookingNight>0&&p.bookingCap>0&&p.bookingCap<p.bookingNight)))return null;
- return {...p,promos};
+ return {...p,checkPublishedFees:p.checkPublishedFees??false,promos};
 }
 export function feeFor(n,p){
  return p.cleaning+p.other+Math.min(n*p.bookingNight,p.bookingCap===0?Infinity:p.bookingCap);
@@ -34,6 +35,9 @@ export function buildQuote(q,a,b,p,guests){
  // Compare against the actual Seaspray stay quote, not summing potentially different calendar rates.
  const bps=p.promos.find(x=>a>=x.start&&b<=x.end)?.bps??p.base;
  const direct=discount(regular,bps),fees=feeFor(n,p);
+ // The form puts its booking fee under non-paying guests. In form mode do not
+ // display an estimate unless mandatory fees also corroborate it for these dates.
+ if(p.checkPublishedFees&&paidFees!==fees)return null;
  return {arrival:a,departure:b,nights:n,regular,direct,fees,total:direct+fees,savings:regular-direct,bps,guests};
 }
 export async function config(env){

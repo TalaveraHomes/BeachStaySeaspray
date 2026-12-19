@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {today,add,empty,validate,buildQuote} from '../../functions/_booking/pricing.js';
+import {today,add,empty,validate,buildQuote,referralFormFees,feeFor} from '../../functions/_booking/pricing.js';
 import {onRequestGet} from '../../functions/api/202c-pricing.js';
 const start=add(today(),6),end=add(start,3),property='SXRlbTo1Njk4Nw==',guestCount=2;
 const data={property_id:property,currency:'USD',start_date:start,end_date:end,adults:guestCount,
@@ -37,4 +37,14 @@ test('quote route never fetches or displays prices until enabled and fees verifi
   ctx.env.GUESTBOOK_DB.prepare=()=>({first:async()=>({config:JSON.stringify(verified)})});
   assert.equal((await(await onRequestGet(ctx)).json()).quote.total,61980);assert.equal(fetches,1);
  }finally{globalThis.fetch=original;}
+});
+
+test('form fee preset applies capped fees and fails closed when the stay quote disagrees',()=>{
+ assert.equal(feeFor(3,referralFormFees),19500);
+ assert.equal(feeFor(14,referralFormFees),47000);
+ assert.equal(feeFor(15,referralFormFees),47000);
+ const changed={...data,cost_summary:{...data.cost_summary,fees:{subtotal:{deal:200}},total:{deal:748.96}}};
+ assert.equal(buildQuote(changed,start,end,verified,guestCount),null);
+ assert.equal(buildQuote(changed,start,end,{...verified,checkPublishedFees:false},guestCount).total,61980);
+ assert.equal(validate({...verified,checkPublishedFees:'true'}),null);
 });
