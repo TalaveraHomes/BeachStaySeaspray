@@ -86,8 +86,9 @@ export async function onRequestPost(ctx){
   if(!verified)return fail(409,'The latest Seaspray calendar does not show these dates as available for this stay. Refresh the calendar and choose new dates.');
  }catch{} // An inquiry does not reserve inventory. Tell the hosts to recheck an unavailable source.
  const id=crypto.randomUUID().slice(0,8).toUpperCase();
+ const ownerLink='https://beachstayseaspray.com/owner-rates#'+new URLSearchParams({arrival:iso(a),departure:iso(b),ref:id}).toString();
  const subject=(testMode?'TEST: ':'')+'New 202C stay request | '+iso(a)+' to '+iso(b)+' | '+id;
- const message=[(testMode?'TEST ONLY: ':'')+'New booking request for Seaspray Unit 202C','Reference: '+id,'','Check-in: '+iso(a),'Checkout: '+iso(b),'Nights: '+(b-a),'Guests: '+guests,'Availability: '+(verified?'Checked when the request was submitted. Recheck before offering a stay.':'Could not be rechecked automatically. Verify dates with Seaspray before offering a stay.'),'','Guest: '+name,'Email: '+email,'Phone: '+phone,'','Notes: '+(notes||'None'),'','This is a request only. No payment, reservation, or referral was submitted.'].join('\n');
+ const message=[(testMode?'TEST ONLY: ':'')+'New booking request for Seaspray Unit 202C','Reference: '+id,'Compare rates and draft a proposal: '+ownerLink,'','Check-in: '+iso(a),'Checkout: '+iso(b),'Nights: '+(b-a),'Guests: '+guests,'Availability: '+(verified?'Checked when the request was submitted. Recheck before offering a stay.':'Could not be rechecked automatically. Verify dates with Seaspray before offering a stay.'),'','Guest: '+name,'Email: '+email,'Phone: '+phone,'','Notes: '+(notes||'None'),'','This is a request only. No payment, reservation, or referral was submitted.'].join('\n');
  try{
   const r=await env.BOOKING_MAILER.fetch('https://booking-mail.internal/deliver',{
    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subject,text:message})});
@@ -97,3 +98,4 @@ export async function onRequestPost(ctx){
  }catch{if(testMode)return answer(424,{providerStatus:'unavailable',reference:id});}
  return fail(502,'We couldn’t verify that your request reached both hosts. Your stay is not reserved. Please use Guest Help before sending again.');
 }
+
