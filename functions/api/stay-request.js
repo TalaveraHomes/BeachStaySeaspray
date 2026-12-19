@@ -1,3 +1,4 @@
+import {workflow,ownerPath,saveInquiry,mail} from '../_booking/shared.js';
 import {onRequestGet as calendar} from './availability.js';
 
 const sites=new Set(['beachstayseaspray.com','www.beachstayseaspray.com']);
@@ -27,7 +28,7 @@ async function rate(env,ip){
  await env.GUESTBOOK_DB.prepare('DELETE FROM guestbook_limits WHERE window < ?').bind(d-1).run();
  return row?.n<=5;
 }
-async function checkDates(ctx,a,b){
+export async function checkDates(ctx,a,b){
  const months=[...new Set(Array.from({length:b-a+1},(_,i)=>iso(a+i).slice(0,7)))];
  const data=await Promise.all(months.map(async m=>{
   const url=new URL('/api/availability',ctx.request.url);url.searchParams.set('month',m);
@@ -86,14 +87,24 @@ export async function onRequestPost(ctx){
   if(!verified)return fail(409,'The latest Seaspray calendar does not show these dates as available for this stay. Refresh the calendar and choose new dates.');
  }catch{} // An inquiry does not reserve inventory. Tell the hosts to recheck an unavailable source.
  const id=crypto.randomUUID().slice(0,8).toUpperCase();
- const ownerLink='https://beachstayseaspray.com/owner-rates#'+new URLSearchParams({arrival:iso(a),departure:iso(b),ref:id}).toString();
+ let ownerLink='https://beachstayseaspray.com/owner-rates#'+new URLSearchParams({arrival:iso(a),departure:iso(b),ref:id}).toString();
+ let linked=false;
+ if(!testMode&&workflow(env)){
+  try{
+   await saveInquiry(env,{id,arrival:iso(a),departure:iso(b),name,email,phone,guests,notes});
+   ownerLink=ownerPath(id);linked=true;
+  }catch{} // Keep sending the current owner email if the optional workflow cannot save.
+ }
  const subject=(testMode?'TEST: ':'')+'New 202C stay request | '+iso(a)+' to '+iso(b)+' | '+id;
  const message=[(testMode?'TEST ONLY: ':'')+'New booking request for Seaspray Unit 202C','Reference: '+id,'Compare rates and draft a proposal: '+ownerLink,'','Check-in: '+iso(a),'Checkout: '+iso(b),'Nights: '+(b-a),'Guests: '+guests,'Availability: '+(verified?'Checked when the request was submitted. Recheck before offering a stay.':'Could not be rechecked automatically. Verify dates with Seaspray before offering a stay.'),'','Guest: '+name,'Email: '+email,'Phone: '+phone,'','Notes: '+(notes||'None'),'','This is a request only. No payment, reservation, or referral was submitted.'].join('\n');
  try{
   const r=await env.BOOKING_MAILER.fetch('https://booking-mail.internal/deliver',{
    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subject,text:message})});
   const sent=await r.json().catch(()=>null);
-  if(r.ok&&sent?.ok===true)return answer(201,{id});
+  if(r.ok&&sent?.ok===true){
+   if(linked&&env.BOOKING_SMS==='true')ctx.waitUntil(mail(env,'alert-sms',{id,url:ownerLink}).catch(()=>false));
+   return answer(201,{id});
+  }
   if(testMode)return answer(424,{providerStatus:r.status,code:/^[A-Za-z0-9_]{1,80}$/.test(sent?.code||'')?sent.code:'unconfirmed',reference:id});
  }catch{if(testMode)return answer(424,{providerStatus:'unavailable',reference:id});}
  return fail(502,'We couldn’t verify that your request reached both hosts. Your stay is not reserved. Please use Guest Help before sending again.');

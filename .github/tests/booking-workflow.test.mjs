@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
+import {generateKeyPairSync,sign} from 'node:crypto';
+import {onRequest as owner} from '../../functions/owner-requests/[id].js';
+import {onRequest as guest} from '../../functions/stay-offer/[token].js';
+import worker from '../booking-worker/index.js';
+import {saveInquiry,host} from '../../functions/_booking/shared.js';
+const id='AB12CD34',db=new DatabaseSync(':memory:'),{privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
+db.exec(readFileSync(new URL('../../migrations/0010_booking_workflow.sql',import.meta.url),'utf8'));
+const D1={prepare(sql){return {bind(...args){const q=db.prepare(sql);return {first:async()=>q.get(...args),run:async()=>({meta:{changes:Number(q.run(...args).changes)}})}}}}};
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const iso=n=>new Date(Date.parse(today+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
+const env={BOOKING_WORKFLOW:'true',BOOKING_SMS:'false',BOOKING_OFFICE_EMAIL:'true',BOOKING_GUEST_EMAIL:'true',BOOKING_OWNER_1:'owner1@example.test',BOOKING_OWNER_2:'owner2@example.test',BOOKING_ACCESS_ISSUER:'https://fake-team.cloudflareaccess.com',BOOKING_ACCESS_AUD:'booking-owner-aud',GUESTBOOK_DB:D1};
+const sent=[], sms=[], workerEnv={OWNER_RECIPIENTS:'owner1@example.test,owner2@example.test',GUEST_EMAIL_ENABLED:'true',OFFICE_EMAIL_ENABLED:'true',SEND_EMAIL:{send:async m=>{sent.push(m);return {messageId:'fake1'}}}};
+env.BOOKING_MAILER={fetch:(u,o)=>worker.fetch(new Request(u,o),workerEnv)};
+const jwt=(email=env.BOOKING_OWNER_1,aud=env.BOOKING_ACCESS_AUD)=>{
+ const b=x=>Buffer.from(JSON.stringify(x)).toString('base64url'),v=b({alg:'RS256',kid:'fake'})+'.'+b({iss:env.BOOKING_ACCESS_ISSUER,aud:[aud],email,exp:Math.floor(Date.now()/1000)+600});
+ return v+'.'+sign('RSA-SHA256',Buffer.from(v),privateKey).toString('base64url');
+};
+const orig=globalThis.fetch;test.after(()=>{globalThis.fetch=orig;});
+let blocked=false;
+globalThis.fetch=async (input,o)=>{
+ const u=String(input);
+ if(u.endsWith('/cdn-cgi/access/certs'))return Response.json({keys:[{...publicKey.export({format:'jwk'}),kid:'fake'}]});
+ if(u.startsWith('https://api.twilio.com/')){sms.push(new URLSearchParams(String(o.body)));return Response.json({sid:'SMtest',status:'queued'});}
+ if(u.includes('seaspraycondos.com'))return Response.json(Array.from({length:40},(_,x)=>({date:iso(x),property_id:'SXRlbTo1Njk4Nw==',disable_check_in:false,disable_check_out:false,mlos:3,status:blocked&&x===9?'booked':null})));
+ throw Error('unexpected outbound '+u);
+};
+const pending=[];
+const ctx=(route,params,p,auth='',over={})=>({params,env:{...env,...over},waitUntil:v=>pending.push(v),request:new Request(host+'/'+route,{
+ method:p?'POST':'GET',headers:{'Origin':host,'Content-Type':'application/json','Cf-Access-Jwt-Assertion':auth},body:p?JSON.stringify(p):undefined})});
+const priv=(p,auth=jwt(),suffix='',over={})=>owner(ctx('owner-requests/'+id+suffix,{id},p,auth,over));
+const sample={action:'preview',nightly:'300',cleaning:'130',fees:'75',tax:'100',benchmark:'1050'};
+test('verified owner can review, send once, receive guest acceptance, prepare PDF and submit signed file',async()=>{
+ await saveInquiry(env,{id,arrival:iso(8),departure:iso(11),name:'Synthetic Guest',phone:'850-555-0142',email:'guest@example.test',guests:2,notes:''});
+ for(const auth of ['',jwt('guest@example.test'),jwt(env.BOOKING_OWNER_1,'wrong-aud'),jwt()+'x'])assert.equal((await priv(null,auth)).status,403);
+ const ownerPage=await priv();assert.equal(ownerPage.status,200);
+ assert.match(await ownerPage.text(),/Synthetic Guest/);
+ assert.equal((await priv(null,jwt(),'?file=referral')).status,409);
+ const preview=await priv(sample);assert.match((await preview.json()).preview,/\$1,205\.00/);assert.equal(sent.length,0);
+ assert.equal((await priv({...sample,action:'send'},jwt(),'',{BOOKING_GUEST_EMAIL:'false'})).status,503);
+ assert.equal((await priv({...sample,action:'send'})).status,200);
+ assert.equal((await priv({...sample,action:'send'})).status,409);
+ assert.equal(sent.length,1);assert.equal(sent[0].to,'guest@example.test');
+ assert.doesNotMatch(sent[0].text,/\$1,050|owner-requests|850-555/);
+ const t=sent[0].text.match(/stay-offer\/([a-f0-9]{64})/)[1],url='stay-offer/'+t;
+ const offered=await guest(ctx(url,{token:t}));assert.equal(offered.status,200);
+ assert.doesNotMatch(await offered.text(),/guest@example.test|850-555/);
+ blocked=true;assert.equal((await guest(ctx(url,{token:t},{accept:true}))).status,409);blocked=false;
+ assert.equal((await guest(ctx(url,{token:t},{accept:true}))).status,200);
+ assert.equal((await guest(ctx(url,{token:t},{accept:true}))).status,200);
+ await Promise.all(pending);
+ assert.equal(sent.length,2);assert.equal(sent[1].to.length,2);
+ const f=await priv(null,jwt(),'?file=referral');assert.equal(f.status,200);
+ assert.match(f.headers.get('Content-Disposition'),/unsigned/);
+ const pdf=Buffer.from(await f.arrayBuffer()).toString('base64');
+ assert.equal((await priv({action:'submit',signed:false,pdf})).status,400);
+ assert.equal((await priv({action:'submit',signed:true,pdf})).status,200);
+ assert.equal((await priv({action:'submit',signed:true,pdf})).status,409);
+ assert.equal(sent.length,3);assert.equal(sent[2].to,'frontdeskres@seaspraycondos.com');assert.equal(sent[2].attachments[0].content,pdf);
+});
+test('owner SMS uses only the configured recipient and omits guest data',async()=>{
+ const config={...workerEnv,SMS_ENABLED:'true',TWILIO_ACCOUNT_SID:'AC'+'1'.repeat(32),TWILIO_SERVICE_SID:'MG'+'2'.repeat(32),TWILIO_AUTH_TOKEN:'fake',OWNER_SMS_TO:'+18505550142'};
+ const req=()=>new Request('https://booking-mail.internal/alert-sms',{method:'POST',body:JSON.stringify({id,url:host+'/owner-requests/'+id,to:'+18505550155',name:'Private Name'})});
+ assert.equal((await worker.fetch(req(),workerEnv)).status,503);assert.equal(sms.length,0);
+ assert.equal((await(await worker.fetch(req(),config)).json()).ok,true);
+ assert.equal(sms[0].get('To'),'+18505550142');assert.doesNotMatch(sms[0].get('Body'),/Private Name/);
+});
