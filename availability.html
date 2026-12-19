@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142e33"><title>202C Availability | Beach Stay Seaspray</title><link rel="icon" href="/favicon.svg"><style>
+@font-face{font-family:DM;src:url('/dm-sans.woff')}@font-face{font-family:DM;src:url('/dm-sans-bold.woff');font-weight:700}@font-face{font-family:Cormorant;src:url('/cormorant.woff');font-weight:600}*{box-sizing:border-box}body{margin:0;background:#f6f3ec;color:#142e33;font:16px DM,system-ui}header{background:#142e33;color:#fff}header div,main{max-width:47rem;margin:auto;padding:1rem 1.1rem}header div{display:flex;justify-content:space-between;gap:1rem;align-items:center}a{color:#24505b}header a{color:inherit;text-decoration:none;font-weight:700}.eyebrow,header span{font-size:.74rem;letter-spacing:.13em;text-transform:uppercase;font-weight:700}.eyebrow{color:#7b5534}h1{font:600 clamp(2.7rem,8vw,4.2rem)/1 Cormorant,Georgia;margin:.2rem 0}.panel{background:#fff;border:1px solid #dcd6c9;border-radius:1rem;padding:clamp(.65rem,3vw,1.25rem);margin:1rem 0}.monthhead{display:flex;justify-content:space-between;align-items:center;gap:.5rem}.monthhead h2{font-size:1.12rem;text-align:center;margin:0}.monthhead button,.day{min-height:44px;font:inherit;border:1px solid #d7ddd8;border-radius:.45rem;background:white;color:inherit;cursor:pointer}.monthhead button{padding:.35rem .7rem}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.24rem;text-align:center;margin:.8rem 0}.weekday{font-size:.7rem;font-weight:700;color:#506266}.day{min-width:0;padding:.3rem 0;font-size:.93rem}.day.open,.dot.open{background:#e3efe4;color:#163a2e}.day.restricted,.dot.restricted{background:#f4e8ce;color:#563b19}.day.unavailable,.dot.unavailable{background:#f0e7e5;color:#704641}.day.unknown,.dot.unknown{background:#edf0f1;color:#576366}.day[aria-pressed=true],.day.inrange{outline:2px solid #155360;outline-offset:-2px}.day[aria-pressed=true]{font-weight:700}.day:disabled,.monthhead button:disabled{cursor:default}.day:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #9b6b2c;outline-offset:1px}.legend{display:flex;gap:.65rem;flex-wrap:wrap;font-size:.76rem}.dot{display:inline-block;width:.7rem;height:.7rem;border-radius:.15rem;margin-right:.25rem}.notice{font-size:.92rem;line-height:1.45;color:#3b5155}.selection{font-weight:700}.action{display:inline-block;padding:.68rem .9rem;text-decoration:none;border:1px solid #193f44;color:#fff;background:#193f44;border-radius:.5rem}button:disabled{opacity:.67}.day.unavailable:not(:disabled){opacity:1}
+</style></head><body><header><div><a href="/">Beach Stay Seaspray</a><span>Unit 202C</span></div></header><main><p class="eyebrow">Plan your next stay</p><h1>Check availability</h1><p>See when 202C is open and select your check-in and checkout dates. This calendar does not reserve your stay.</p>
+<section class="panel" aria-label="202C monthly calendar"><div class="monthhead"><button id="back" type="button" aria-label="Previous month">‹</button><h2 id="month" aria-live="polite"></h2><button id="next" type="button" aria-label="Next month">›</button></div><div id="calendar" class="grid" aria-label="Calendar dates"></div><div class="legend"><span><i class="dot open"></i>Available night</span><span><i class="dot restricted"></i>Restrictions apply</span><span><i class="dot unavailable"></i>Unavailable night</span><span><i class="dot unknown"></i>Not verified</span></div><p id="status" class="notice" role="status">Checking Seaspray’s calendar…</p><p id="selection" class="selection" aria-live="polite"></p><p class="notice">A checkout date can be unavailable as an overnight stay. Minimum stays and arrival restrictions can apply. Seaspray confirms all reservations.</p></section>
+<p><a class="action" href="/chat">Ask about a stay</a></p><p class="notice">Online stay requests are not yet open. Use guest assistance if you’d like help with your dates.</p>
+<noscript><p class="notice">Enable JavaScript to check dates on this site.</p></noscript></main>
+<script>
+const $=id=>document.getElementById(id), api='/api/availability', zone='America/Chicago';
+const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(({type,value})=>[type,value])); const today=parts.year+'-'+parts.month+'-'+parts.day;
+const dateObj=s=>new Date(s+'T00:00:00Z'), ymd=d=>d.toISOString().slice(0,10), daynum=s=>dateObj(s).getTime()/86400000;
+const toDate=n=>ymd(new Date(n*86400000));
+function jump(month,delta){const d=dateObj(month+'-01');d.setUTCMonth(d.getUTCMonth()+delta);return ymd(d).slice(0,7);}
+const first=today.slice(0,7), maxMonth=jump(first,12);
+let month=first, start='', end='', info='', loading=false; const byMonth=new Map(), pending=new Map();
+const dateLabel=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}), monthLabel=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
+const names={open:'available',restricted:'restrictions apply',unavailable:'unavailable for an overnight stay',unknown:'not verified'};
+function entry(day){return byMonth.get(day.slice(0,7))?.days?.[day];}
+async function load(m,quiet=false){
+ if(byMonth.has(m))return true;
+ if(pending.has(m))return pending.get(m);
+ const p=(async()=>{try{const r=await fetch(api+'?month='+encodeURIComponent(m),{headers:{Accept:'application/json'}});if(!r.ok)throw Error();const d=await r.json();if(d.unit!=='202C'||d.month!==m||!d.days||!Number.isFinite(Date.parse(d.checkedAt)))throw Error();byMonth.set(m,d);return true}catch{return false}finally{pending.delete(m)}})();
+ pending.set(m,p);return p;
+}
+async function show(m){month=m;loading=true;draw();const ok=await load(m);if(month===m){loading=false;draw();if(!ok)$('status').textContent='Availability couldn’t be verified right now. No unverified dates are shown as open.'}}
+function label(d){return dateLabel.format(dateObj(d));}
+async function select(k){
+ const d=entry(k); if(!d)return;
+ if(!start||end||k<=start){if(!d.arrive){info='Seaspray does not show this as a check-in date.';draw();return;}start=k;end='';info='Now choose your checkout date.';draw();return;}
+ const original=start,n=daynum(k)-daynum(start);
+ if(n<1||n>62){info='For stays longer than 62 nights, contact guest assistance.';draw();return;}
+ if(entry(start).max&&n>entry(start).max){info='A stay starting this date allows at most '+entry(start).max+' nights.';draw();return;}
+ if(!d.depart){info='Seaspray does not show this as a checkout date.';draw();return;}
+ for(let m=start.slice(0,7);m<=k.slice(0,7);m=jump(m,1)){if(!await load(m,true)){if(start===original){info='Not every night could be verified.';draw();}return;}}
+ if(start!==original)return;
+ if(n<(entry(start).min||1)){info='A stay starting this date requires at least '+entry(start).min+' nights.';draw();return;}
+ for(let i=daynum(start);i<daynum(k);i++){if(!entry(toDate(i))?.stay){info='One or more nights in that range are unavailable or not verified.';draw();return;}}
+ end=k;info='Dates selected. Availability may change until Seaspray confirms your stay.';draw();
+}
+function draw(){
+ const firstOfMonth=dateObj(month+'-01'),days=new Date(Date.UTC(firstOfMonth.getUTCFullYear(),firstOfMonth.getUTCMonth()+1,0)).getUTCDate(),g=$('calendar'),snapshot=byMonth.get(month);
+ $('month').textContent=monthLabel.format(firstOfMonth); $('back').disabled=month===first; $('next').disabled=month===maxMonth;g.replaceChildren();
+ for(const w of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']){const s=document.createElement('span');s.className='weekday';s.textContent=w;g.append(s);}
+ for(let i=0;i<firstOfMonth.getUTCDay();i++)g.append(document.createElement('span'));
+ for(let i=1;i<=days;i++){const key=month+'-'+String(i).padStart(2,'0'),d=entry(key),state=key<today?'unavailable':d?.status||'unknown',b=document.createElement('button');b.className='day '+state+(start&&end&&key>start&&key<end?' inrange':'');b.type='button';b.textContent=i;b.disabled=key<today||!(d?.arrive||(start&&!end&&key>start&&d?.depart));b.setAttribute('aria-label',label(key)+', '+names[state]+(d?.depart&&!d.stay?', checkout possible':''));b.setAttribute('aria-pressed',key===start||key===end?'true':'false');b.addEventListener('click',()=>select(key));g.append(b);}
+ $('status').textContent=snapshot?'Last checked against Seaspray: '+new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:zone}).format(new Date(snapshot.checkedAt))+' Central.':loading?'Checking Seaspray’s calendar…':'No verified availability for this month.';
+ $('selection').textContent=(start?label(start)+(end?' → '+label(end):' · '):'')+(start&&end?' · ':'')+info;
+}
+$('back').addEventListener('click',()=>show(jump(month,-1)));$('next').addEventListener('click',()=>show(jump(month,1)));show(month);
+</script></body></html>

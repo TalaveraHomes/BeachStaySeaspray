@@ -19,7 +19,7 @@ function validUrl(value){
   try{const url=new URL(value);return url.protocol==='https:'||url.protocol==='http:'?url.href:'';}catch{return '';}
 }
 function emailPath(value){return encodeURIComponent(value).replace(/%40/gi,'@');}
-const directory={"cam": "https://www.seaspraycondos.com/beach-cam", "calendar": "https://www.destinfwb.com/explore/events/", "attractions": "https://www.groupon.com/local/fort-walton-beach-fl/things-to-do", "eat": "https://www.yelp.com/search?find_desc=Restaurants&find_loc=Fort+Walton+Beach%2C+FL+32548", "amenities": "https://www.seaspraycondos.com/list-vacation-rental-amenities/", "social": "https://www.facebook.com/STENSRUDS", "reviews": "https://www.facebook.com/STENSRUDS/reviews", "reserve": "https://www.seaspraycondos.com/vacation-rental-search/202c/?adults=1&hub_property_id=SXRlbTo1Njk4Nw%3D", "policy": "https://www.seaspraycondos.com/property-policies/", "office": "https://www.seaspraycondos.com/contact-seaspray-beach-vacation-rentals"};
+const directory={"cam": "https://www.seaspraycondos.com/beach-cam", "calendar": "https://www.destinfwb.com/explore/events/", "attractions": "https://www.groupon.com/local/fort-walton-beach-fl/things-to-do", "eat": "https://www.yelp.com/search?find_desc=Restaurants&find_loc=Fort+Walton+Beach%2C+FL+32548", "amenities": "https://www.seaspraycondos.com/list-vacation-rental-amenities/", "social": "https://www.facebook.com/STENSRUDS", "reviews": "https://www.facebook.com/STENSRUDS/reviews", "reserve": "/availability", "policy": "https://www.seaspraycondos.com/property-policies/", "office": "https://www.seaspraycondos.com/contact-seaspray-beach-vacation-rentals"};
 const dialog=$('sheet');
 let activeTrigger=null,activeTopic='';
 function showSheet(trigger,img,label,title){
