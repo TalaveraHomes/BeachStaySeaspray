@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142e33"><title>Chat with us | Beach Stay Seaspray</title><link rel="icon" href="/favicon.svg">
+<style>
+@font-face{font-family:DM;src:url('/dm-sans.woff')}@font-face{font-family:DM;src:url('/dm-sans-bold.woff');font-weight:700}@font-face{font-family:Cormorant;src:url('/cormorant.woff');font-weight:600}*{box-sizing:border-box}body{margin:0;background:#f7f5ef;color:#142e33;font:16px DM,system-ui,sans-serif}a{color:#235259}header{background:#142e33;color:#fff}header div,main{max-width:44rem;margin:auto;padding:1rem 1.1rem}header div{display:flex;justify-content:space-between;align-items:center;gap:1rem}header a{color:inherit;text-decoration:none;font-weight:700}header span,.eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}h1{font:600 clamp(2.55rem,9vw,4rem)/1.01 Cormorant,Georgia;margin:.2rem 0 .55rem}p{line-height:1.5}.eyebrow{color:#754f30;margin:1rem 0 .35rem}.panel{background:white;border:1px solid #e1ddd1;border-radius:1rem;padding:1rem;margin:1rem 0}.intro{margin-top:0}.quick{display:flex;flex-wrap:wrap;gap:.45rem;margin:.65rem 0 1rem}button,.action{cursor:pointer;color:#19383d;background:#f5f2ea;border:1px solid #d9d2c2;padding:.55rem .8rem;border-radius:.5rem;font:inherit;min-height:44px}.action{display:inline-flex;align-items:center;text-decoration:none;font-weight:700}.actions{display:flex;gap:.5rem;flex-wrap:wrap}.accent{background:#173e44;color:white;border-color:#173e44}.chatlog{display:flex;flex-direction:column;gap:.55rem;max-height:23rem;overflow:auto;overscroll-behavior:contain;padding:.1rem;margin:.65rem 0}.bubble{align-self:flex-start;max-width:95%;margin:0;background:#edf3f0;border-radius:.65rem;padding:.55rem .7rem;overflow-wrap:anywhere}.bubble.question{align-self:flex-end;background:#173e44;color:white}.bubble p{margin:.3rem 0}.ask{display:grid;grid-template-columns:1fr auto;gap:.45rem;margin-top:.35rem}.ask input{width:100%;min-width:0;border:1px solid #9a9f9a;border-radius:.5rem;padding:.65rem;font:inherit;color:inherit}.caption{font-size:.87rem;color:#465953}.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #a27634;outline-offset:2px}[hidden]{display:none!important}</style></head>
+<body><header><div><a href="/">Beach Stay Seaspray</a><span>Unit 202C</span></div></header>
+<main><p class="eyebrow">Guest assistance</p><h1>Chat with us</h1><p>Get a quick answer about your stay, or skip straight to help from a person.</p>
+<section class="panel" aria-label="Get help from a person"><div class="actions"><a id="cindy" class="action accent" hidden>Text Cindy</a><a class="action" href="tel:+18004282726">Call the rental office</a><a class="action" href="https://www.seaspraycondos.com/contact-seaspray-beach-vacation-rentals">Office contact info</a></div><p id="sms-hint" class="caption" hidden>Texting opens your phone’s messaging app. Cindy replies there, not on this page.</p><p class="caption">For urgent after-hours issues, use the emergency contact in your arrival instructions or posted at the office.</p></section>
+<section class="panel" aria-label="Automated guest guide"><p class="intro"><strong>Quick answers</strong> · Automated help from the 202C guide</p>
+<div class="quick" id="quick" aria-label="Common topics"></div>
+<div id="log" class="chatlog" role="log" aria-live="polite" aria-label="Conversation"></div>
+<form id="ask" class="ask" autocomplete="off"><label class="sr" for="question">Your question</label><input id="question" type="text" maxlength="300" placeholder="Ask about parking, Wi-Fi or checkout…" required><button class="accent" type="submit">Ask</button></form>
+<p class="caption">Questions typed here aren’t sent or saved. Please don’t enter payment details, door codes, or other private information.</p><noscript><p>Quick answers need JavaScript. You can still <a href="/#faq">browse the guest guide</a> or use the contact options above.</p></noscript></section><a href="/#faq">Back to the guest guide</a></main>
+<script src="/config.js?v=4"></script>
+<script>
+const rules=[
+ ['Urgent help',/\b(emergency|urgent|lock(?:ed)? out|leak(?:ing)?|flood(?:ing)?|smoke|sparks?|fire|no power|no a\/?c)\b/i,'service'],
+ ['Check-out',/\b(check[\s-]*out|depart(?:ure|ing)?|leave|leaving|trash|dishwasher)\b/i,'checkout'],
+ ['Check-in',/\b(check[\s-]*in|arriv(?:e|al|ing)|door|key\s*cards?|keys?|after[\s-]*hours)\b/i,'checkin'],
+ ['Wi-Fi',/\b(wi[\s-]*fi|internet|password|network|wireless)\b/i,'wifi'],
+ ['Parking',/\b(park(?:ing)?|permit|pass|car|truck|trailer|vehicle)\b/i,'parking'],
+ ['TV & remotes',/\b(tv|television|remote|roku|stream(?:ing)?|hdmi|input|channel)\b/i,'tv'],
+ ['Laundry',/\b(laundry|washer|dryer|washing|quarters|clothes)\b/i,'laundry'],
+ ['Service help',/\b(repair|broken|maintenance|supplies|towels|service|contact|reservation|book(?:ing)?)\b/i,'service']
+];
+function topicsFor(q){return [...new Set(rules.filter(([,re])=>re.test(q)).map(([, ,id])=>id))]}
+const c=window.GUEST_CONFIG||{}, el=id=>document.getElementById(id), log=el('log');
+const phone=typeof c.hostSms==='string'?c.hostSms.trim():'';
+if(/^\+1\d{10}$/.test(phone)){el('cindy').href='sms:'+phone;el('cindy').hidden=false;el('sms-hint').hidden=false;}
+function lines(id){
+ const a=(key,fallback)=>Array.isArray(c[key])&&c[key].length?c[key]:[fallback];
+ switch(id){
+  case 'checkout':return [c.checkoutTime?'Checkout is '+c.checkoutTime+' local time.':'Check your reservation for checkout time.',...a('checkoutChecklist','See the checkout checklist in your arrival instructions.')];
+  case 'checkin':return a('checkinInstructions','See the arrival instructions in your booking confirmation.');
+  case 'wifi':return ['Check your arrival instructions for the Wi-Fi network and password. If you can’t find them, use the contact in your reservation.'];
+  case 'parking':return a('parkingInstructions','Ask the front desk about your parking permit at check-in.');
+  case 'tv':return ['If the TV shows the wrong input, try the Input or Source button on the remote. For more help, use the contact options above.'];
+  case 'laundry':return a('laundryInstructions','Ask the front desk for laundry access.');
+  case 'service':return ['For maintenance, a lockout, or urgent help during your stay, call the rental office. After hours, use the emergency contact in your arrival instructions or posted at the office.'];
+  default:return ['I don’t have an answer in the 202C guide. Use the contact options above or try one of the quick topics.'];
+ }
+}
+function bubble(kind,items){
+ const d=document.createElement('div');d.className='bubble '+kind;
+ for(const t of items){const p=document.createElement('p');p.textContent=t;d.append(p);}
+ log.append(d);while(log.children.length>18)log.firstElementChild.remove();log.scrollTop=log.scrollHeight;
+}
+function answer(q,ids=topicsFor(q)){bubble('question',[q]);bubble('answer',(ids.includes('service')?['service']:ids).length?(ids.includes('service')?['service']:ids).flatMap(lines):lines(''));}
+for(const [label,,id] of rules.filter(([, ,key])=>key!=='service')){
+ const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>answer(label,[id]));el('quick').append(b);
+}
+el('ask').addEventListener('submit',e=>{e.preventDefault();const q=el('question').value.trim();if(q){answer(q);el('question').value='';}});
+bubble('answer',['Hi! Ask a question, or tap a topic to get started.']);
+</script></body></html>
