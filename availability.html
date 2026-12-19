@@ -14,11 +14,53 @@ const first=today.slice(0,7), maxMonth=jump(first,12);
 let month=first, start='', end='', info='', loading=false; const byMonth=new Map(), pending=new Map();
 const dateLabel=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}), monthLabel=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
 const names={open:'available',restricted:'restrictions apply',unavailable:'unavailable for an overnight stay',unknown:'not verified'};
+const ID='SXRlbTo1Njk4Nw==';
+function offset(iso,n){const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function known(x){return x&&!x.placeholder&&typeof x.disable_check_in==='boolean'&&typeof x.disable_check_out==='boolean'&&(x.status==null||x.status===''||x.status==='booked');}
+function unavailable(x){return x.status==='booked'||!!x.blocked_by_remote_agent_ids?.length||!!x.blocked_by_parent_child_property_ids?.length;}
+function count(x){return Number.isInteger(x)&&x>0&&x<367?x:null;}
+function convert(rows, start, end, today){
+ if(!Array.isArray(rows)||!rows.length)throw Error('Invalid calendar');
+ const data=new Map();
+ for(const x of rows){if(!x||x.property_id!==ID||!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||data.has(x.date))throw Error('Wrong or duplicate unit date');data.set(x.date,x);}
+ const days={};
+ for(let day=start;day<=end;day=offset(day,1)){
+  if(day<today)continue;
+  const x=data.get(day);
+  if(!known(x)){days[day]={status:'unknown',stay:false,arrive:false,depart:false};continue;}
+  const stay=!unavailable(x), previous=data.get(offset(day,-1));
+  const arrive=stay&&!x.disable_check_in;
+  const depart=!x.disable_check_out&&(stay||(known(previous)&&!unavailable(previous)));
+  days[day]={status:!stay?'unavailable':(!arrive||!depart)?'restricted':'open',stay,arrive,depart,min:count(x.mlos),max:count(x.maxlos)};
+ }
+ return days;
+}
+
+let liveFeed=null, feedPending=null;
+async function freshCalendar(m){
+ if(!liveFeed||Date.now()-liveFeed.at>180000){
+  if(!feedPending)feedPending=(async()=>{
+   const upstream=new URL('https://www.seaspraycondos.com/wp-json/lmpm/v1/properties/'+ID+'/dates');
+   upstream.searchParams.set('start',offset(today,1));upstream.searchParams.set('end',offset(today,44));upstream.searchParams.set('pms_id',ID);
+   const r=await fetch(upstream,{mode:'cors',credentials:'omit',signal:AbortSignal.timeout(6500),headers:{Accept:'application/json'}});
+   if(!r.ok)throw Error('Source unavailable');
+   const rows=await r.json();const at=Date.now();
+   const end=offset(jump(first,13)+'-01',-1);
+   const days=convert(rows,today,end,today);
+   if(!Object.values(days).some(d=>d.status!=='unknown'))throw Error('No usable dates returned');
+   liveFeed={days,at};return liveFeed;
+  })().finally(()=>{feedPending=null;});
+  await feedPending;
+ }
+ const days=Object.fromEntries(Object.entries(liveFeed.days).filter(([date])=>date.startsWith(m+'-')));
+ if(days[today])days[today]={...days[today],arrive:false,status:days[today].status==='open'?'restricted':days[today].status};
+ return {unit:'202C',month:m,checkedAt:new Date(liveFeed.at).toISOString(),days};
+}
 function entry(day){return byMonth.get(day.slice(0,7))?.days?.[day];}
 async function load(m,quiet=false){
- if(byMonth.has(m))return true;
+ if(byMonth.has(m)&&Date.now()-Date.parse(byMonth.get(m).checkedAt)<180000)return true;
  if(pending.has(m))return pending.get(m);
- const p=(async()=>{try{const r=await fetch(api+'?month='+encodeURIComponent(m),{headers:{Accept:'application/json'}});if(!r.ok)throw Error();const d=await r.json();if(d.unit!=='202C'||d.month!==m||!d.days||!Number.isFinite(Date.parse(d.checkedAt)))throw Error();byMonth.set(m,d);return true}catch{return false}finally{pending.delete(m)}})();
+ const p=(async()=>{try{try{byMonth.set(m,await freshCalendar(m));return true}catch{}const r=await fetch(api+'?month='+encodeURIComponent(m),{headers:{Accept:'application/json'}});if(!r.ok)throw Error();const d=await r.json();if(d.unit!=='202C'||d.month!==m||!d.days||!Number.isFinite(Date.parse(d.checkedAt)))throw Error();byMonth.set(m,d);return true}catch{return false}finally{pending.delete(m)}})();
  pending.set(m,p);return p;
 }
 async function show(m){month=m;loading=true;draw();const ok=await load(m);if(month===m){loading=false;draw();if(!ok)$('status').textContent='Availability couldn’t be verified right now. No unverified dates are shown as open.'}}
@@ -41,7 +83,7 @@ function draw(){
  $('month').textContent=monthLabel.format(firstOfMonth); $('back').disabled=month===first; $('next').disabled=month===maxMonth;g.replaceChildren();
  for(const w of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']){const s=document.createElement('span');s.className='weekday';s.textContent=w;g.append(s);}
  for(let i=0;i<firstOfMonth.getUTCDay();i++)g.append(document.createElement('span'));
- for(let i=1;i<=days;i++){const key=month+'-'+String(i).padStart(2,'0'),d=entry(key),state=key<today?'unavailable':d?.status||'unknown',b=document.createElement('button');b.className='day '+state+(start&&end&&key>start&&key<end?' inrange':'');b.type='button';b.textContent=i;b.disabled=key<today||!(d?.arrive||(start&&!end&&key>start&&d?.depart));b.setAttribute('aria-label',label(key)+', '+names[state]+(d?.depart&&!d.stay?', checkout possible':''));b.setAttribute('aria-pressed',key===start||key===end?'true':'false');b.addEventListener('click',()=>select(key));g.append(b);}
+ for(let i=1;i<=days;i++){const key=month+'-'+String(i).padStart(2,'0'),d=entry(key),state=key<today?'unavailable':d?.status||'unknown',b=document.createElement('button');b.className='day '+state+(start&&end&&key>start&&key<end?' inrange':'');b.type='button';b.textContent=i;b.disabled=key<=today||!(d?.arrive||(start&&!end&&key>start&&d?.depart));b.setAttribute('aria-label',label(key)+', '+names[state]+(d?.depart&&!d.stay?', checkout possible':''));b.setAttribute('aria-pressed',key===start||key===end?'true':'false');b.addEventListener('click',()=>select(key));g.append(b);}
  $('status').textContent=snapshot?(snapshot.snapshot?'Live refresh unavailable. Last verified snapshot: ':'Last checked against Seaspray: ')+new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:zone}).format(new Date(snapshot.checkedAt))+' Central.':loading?'Checking Seaspray’s calendar…':'No verified availability for this month.';
  $('selection').textContent=(start?label(start)+(end?' → '+label(end):' · '):'')+(start&&end?' · ':'')+info;
 }
