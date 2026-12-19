@@ -37,7 +37,7 @@ window.GUEST_CONFIG = {
     'Condo-specific appliance guides and tips will be added here.'
   ],
   hostEmail: '',                 // Optional: public contact email, e.g. hello@example.com
-  bookingUrl: 'https://www.seaspraycondos.com/',
+  bookingUrl: '/availability',
   reviews: [                   // Add your actual listing review URLs once verified
     // {label: 'Review on Google', url: 'https://...'},
     // {label: 'Review on Vrbo', url: 'https://...'},
