@@ -6,12 +6,8 @@ const DAY=86400000;
 const answer=(status,value)=>Response.json(value,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const fail=(status,message)=>answer(status,{message});
 const goodEmail=s=>typeof s==='string'&&s.length<=254&&emailPattern.test(s);
-const addressList=env=>[env.BOOKING_OWNER_1,env.BOOKING_OWNER_2];
 function ready(env){
- const owners=addressList(env);
- return env.GUESTBOOK_DB&&env.GUESTBOOK_RATE_KEY?.length>=32&&
- /^[a-f0-9]{32}$/.test(env.BOOKING_CF_ACCOUNT||'')&&env.BOOKING_EMAIL_TOKEN&&
- goodEmail(env.BOOKING_SENDER)&&owners.every(goodEmail)&&owners[0].toLowerCase()!==owners[1].toLowerCase();
+ return env.GUESTBOOK_DB&&env.GUESTBOOK_RATE_KEY?.length>=32&&typeof env.BOOKING_MAILER?.fetch==='function';
 }
 const validHost=r=>sites.has(new URL(r.url).hostname);
 export function onRequestGet({env,request}){return answer(200,{open:!!(validHost(request)&&env.BOOKING_OPEN==='true'&&ready(env))});}
@@ -73,14 +69,7 @@ export async function onRequestPost(ctx){
  if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type')||''))return fail(415,'Use the booking request form.');
  let p;try{p=await parse(request);}catch{}
  if(!p||p.website)return fail(400,'Please check your request.');
- if(testMode&&p.inspect==='verify'){
-  try{
-   const r=await fetch('https://api.cloudflare.com/client/v4/user/tokens/verify',{
-    headers:{'Authorization':'Bearer '+env.BOOKING_EMAIL_TOKEN},signal:AbortSignal.timeout(8000),redirect:'error'});
-   const p=await r.json();
-   return answer(200,{credentialStatus:r.status,active:r.ok&&p.success===true&&p.result?.status==='active'});
-  }catch(e){return answer(200,{credentialStatus:'unavailable',type:e?.name==='TimeoutError'?'timeout':'response'});}
- }
+ if(testMode&&p.inspect==='verify')return answer(200,{transport:'native',binding:true});
  const take=(x,n)=>typeof x==='string'&&x.trim().length<=n?x.trim():'';
  const name=testMode?'TEST Guest':take(p.name,100),email=testMode?'test@example.com':take(p.email,254),rawPhone=testMode?'850-555-0142':take(p.phone,32),phone=rawPhone.replace(/[^\d+(). -]/g,'');
  const guests=testMode?2:Number(p.guests),notes=testMode?'Synthetic launch test. Please ignore; no action requested.':take(p.notes,500);
@@ -100,15 +89,12 @@ export async function onRequestPost(ctx){
  const id=crypto.randomUUID().slice(0,8).toUpperCase();
  const subject=(testMode?'TEST: ':'')+'New 202C stay request | '+iso(a)+' to '+iso(b)+' | '+id;
  const message=[(testMode?'TEST ONLY: ':'')+'New booking request for Seaspray Unit 202C','Reference: '+id,'','Check-in: '+iso(a),'Checkout: '+iso(b),'Nights: '+(b-a),'Guests: '+guests,'Availability: '+(verified?'Checked when the request was submitted. Recheck before offering a stay.':'Could not be rechecked automatically. Verify dates with Seaspray before offering a stay.'),'','Guest: '+name,'Email: '+email,'Phone: '+phone,'','Notes: '+(notes||'None'),'','This is a request only. No payment, reservation, or referral was submitted.'].join('\n');
- const to=addressList(env);
  try{
-  const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+env.BOOKING_CF_ACCOUNT+'/email/sending/send',{
-   method:'POST',headers:{'Authorization':'Bearer '+env.BOOKING_EMAIL_TOKEN,'Content-Type':'application/json'},
-   body:JSON.stringify({to,from:env.BOOKING_SENDER,subject,text:message}),signal:AbortSignal.timeout(12000),redirect:'error'});
-  const p=await r.json().catch(()=>null),m=p?.result;
-  const accepted=new Set([...(m?.delivered||[]),...(m?.queued||[])].map(x=>String(x).toLowerCase()));
-  if(r.ok&&p?.success&&m?.message_id&&to.every(x=>accepted.has(x.toLowerCase())))return answer(201,{id});
-  if(testMode)return answer(424,{providerStatus:r.status,accepted:accepted.size,code:p?.errors?.flatMap(x=>Number.isInteger(x?.code)?[x.code]:[])||[],reference:id});
- }catch(e){if(testMode)return answer(424,{providerStatus:'unavailable',type:e?.name==='TimeoutError'?'timeout':'response',reference:id});}
+  const r=await env.BOOKING_MAILER.fetch('https://booking-mail.internal/deliver',{
+   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subject,text:message})});
+  const sent=await r.json().catch(()=>null);
+  if(r.ok&&sent?.ok===true)return answer(201,{id});
+  if(testMode)return answer(424,{providerStatus:r.status,code:/^[A-Za-z0-9_]{1,80}$/.test(sent?.code||'')?sent.code:'unconfirmed',reference:id});
+ }catch{if(testMode)return answer(424,{providerStatus:'unavailable',reference:id});}
  return fail(502,'We couldn’t verify that your request reached both hosts. Your stay is not reserved. Please use Guest Help before sending again.');
 }
