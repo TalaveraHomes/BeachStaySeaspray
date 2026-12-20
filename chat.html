@@ -6,7 +6,7 @@
 <body><header><div><a href="/">Beach Stay Seaspray</a><span>Unit 202C</span></div></header>
 <main><p class="eyebrow">Guest assistance</p><h1>Chat with us</h1><p>Get a quick answer about your stay, or skip straight to help from a person.</p>
 
-<section class="panel" id="people" aria-label="Get help from a person"><div class="actions"><a id="cindy" class="action accent" hidden>Text us</a><a class="action" href="tel:+18004282726">Call the rental office</a><a class="action" href="https://www.seaspraycondos.com/contact-seaspray-beach-vacation-rentals">Office contact info</a></div><p id="sms-hint" class="caption" hidden>Text us about a new stay or beach gear. Your messaging app opens so you can send the text. For cleaning or maintenance, call the rental office.</p><p class="caption">For urgent after-hours issues, use the emergency contact in your arrival instructions or posted at the office.</p></section>
+<section class="panel" id="people" aria-label="Get help from a person"><div class="actions"><a id="cindy" class="action accent" hidden>Chat with us</a><a class="action" href="tel:+18004282726">Call the rental office</a><a class="action" href="https://www.seaspraycondos.com/contact-seaspray-beach-vacation-rentals">Office contact info</a></div><p id="sms-hint" class="caption" hidden>For a new stay or beach gear, tap Chat with us to open your phone’s messaging app. For cleaning or maintenance, call the rental office.</p><p class="caption">For urgent after-hours issues, use the emergency contact in your arrival instructions or posted at the office.</p></section>
 <section class="panel" aria-label="Automated guest guide"><p class="intro"><strong>Ask a question</strong> · Automated help from the 202C guide</p>
 <div class="quick" id="quick" aria-label="Common topics"></div>
 <div id="log" class="chatlog" role="log" aria-live="polite" aria-label="Conversation"></div>
@@ -42,7 +42,7 @@ function lines(id){
   case 'laundry':return a('laundryInstructions','Ask the front desk for laundry access.');
   case 'service':return ['The rental office handles cleaning, maintenance and lockouts. After hours, use the emergency contact in your arrival instructions or posted at the office.'];
   case 'reservation':return ['For changes to an existing reservation, contact the rental office.'];
-  case 'return':return ['Check the 202C calendar right here. The dates are for planning and do not hold or confirm a reservation.',...(phone?['For rates or a returning-guest offer, text your host.']:['You can send a stay request from the calendar.'])];
+  case 'return':return ['Check the 202C calendar right here. The dates are for planning and do not hold or confirm a reservation.',...(phone?['For rates or a returning-guest offer, chat with us.']:['You can send a stay request from the calendar.'])];
   case 'gear':return [phone?'Your host is the best person to ask about toys, chairs and other condo gear.':'The 202C guide doesn’t yet list which toys, chairs or beach gear are stocked. If you need to rent equipment, the rental office can point you in the right direction.'];
   default:return ['I don’t have an answer in the 202C guide. Use the contact options above or try one of the quick topics.'];
  }
@@ -55,9 +55,9 @@ function bubble(kind,items){
 const office=['Call the rental office','tel:+18004282726'], dates=['Check 202C availability','/availability'], guide=['See the guest guide','/#faq'];
 function nextStep(id){
  if(['service','reservation','checkin','checkout','wifi','parking','laundry'].includes(id))return [office];
- if(id==='return')return [dates,...(phone?[['Text us','sms:'+phone]]:[])];
- if(id==='gear'||id==='tv')return phone?[['Text us','sms:'+phone]]:id==='gear'?[office]:[guide,office];
- return [guide,office,...(phone?[['Text us','sms:'+phone]]:[])];
+ if(id==='return')return [dates,...(phone?[['Chat with us','sms:'+phone]]:[])];
+ if(id==='gear'||id==='tv')return phone?[['Chat with us','sms:'+phone]]:id==='gear'?[office]:[guide,office];
+ return [guide,office,...(phone?[['Chat with us','sms:'+phone]]:[])];
 }
 function answer(q,ids=topicsFor(q)){
  bubble('question',[q]);
