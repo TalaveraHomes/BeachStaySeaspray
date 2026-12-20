@@ -6,7 +6,7 @@
 <body><header><div><a href="/">Beach Stay Seaspray</a><span>Unit 202C</span></div></header>
 <main><p class="eyebrow">Guest assistance</p><h1>Chat with us</h1><p>Get a quick answer about your stay, or skip straight to help from a person.</p>
 
-<section class="panel" id="people" aria-label="Get help from a person"><div class="actions"><a id="cindy" class="action accent" hidden>Text Cindy</a><a class="action" href="tel:+18004282726">Call the rental office</a><a class="action" href="https://www.seaspraycondos.com/contact-seaspray-beach-vacation-rentals">Office contact info</a></div><p id="sms-hint" class="caption" hidden>Text Cindy about a new stay or beach gear. Your messaging app opens so you can send the text. For cleaning or maintenance, call the rental office.</p><p class="caption">For urgent after-hours issues, use the emergency contact in your arrival instructions or posted at the office.</p></section>
+<section class="panel" id="people" aria-label="Get help from a person"><div class="actions"><a id="cindy" class="action accent" hidden>Text us</a><a class="action" href="tel:+18004282726">Call the rental office</a><a class="action" href="https://www.seaspraycondos.com/contact-seaspray-beach-vacation-rentals">Office contact info</a></div><p id="sms-hint" class="caption" hidden>Text us about a new stay or beach gear. Your messaging app opens so you can send the text. For cleaning or maintenance, call the rental office.</p><p class="caption">For urgent after-hours issues, use the emergency contact in your arrival instructions or posted at the office.</p></section>
 <section class="panel" aria-label="Automated guest guide"><p class="intro"><strong>Ask a question</strong> · Automated help from the 202C guide</p>
 <div class="quick" id="quick" aria-label="Common topics"></div>
 <div id="log" class="chatlog" role="log" aria-live="polite" aria-label="Conversation"></div>
@@ -55,9 +55,9 @@ function bubble(kind,items){
 const office=['Call the rental office','tel:+18004282726'], dates=['Check 202C availability','/availability'], guide=['See the guest guide','/#faq'];
 function nextStep(id){
  if(['service','reservation','checkin','checkout','wifi','parking','laundry'].includes(id))return [office];
- if(id==='return')return [dates,...(phone?[['Text your host','sms:'+phone]]:[])];
- if(id==='gear'||id==='tv')return phone?[['Text your host','sms:'+phone]]:id==='gear'?[office]:[guide,office];
- return [guide,office,...(phone?[['Text your host','sms:'+phone]]:[])];
+ if(id==='return')return [dates,...(phone?[['Text us','sms:'+phone]]:[])];
+ if(id==='gear'||id==='tv')return phone?[['Text us','sms:'+phone]]:id==='gear'?[office]:[guide,office];
+ return [guide,office,...(phone?[['Text us','sms:'+phone]]:[])];
 }
 function answer(q,ids=topicsFor(q)){
  bubble('question',[q]);
