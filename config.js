@@ -36,6 +36,7 @@ window.GUEST_CONFIG = {
     'Please follow the house rules and property policies provided with your reservation.',
     'Condo-specific appliance guides and tips will be added here.'
   ],
+  hostSms: '+12108182745',       // Approved public number for 202C guest texts
   hostEmail: '',                 // Optional: public contact email, e.g. hello@example.com
   bookingUrl: '/availability',
   reviews: [                   // Add your actual listing review URLs once verified
