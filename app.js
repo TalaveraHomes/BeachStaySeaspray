@@ -1,6 +1,6 @@
 'use strict';
 const config=window.GUEST_CONFIG||{};
-const topicMap=Object.fromEntries([["wifi", "wifi", "Wi-Fi"], ["parking", "car", "Parking"], ["tv", "tv", "TV & remotes"], ["checkin", "door", "Check-in"], ["checkout", "clock", "Check-out"], ["laundry", "wash", "Laundry"], ["service", "service", "Service issues & requests"], ["extras", "house", "House rules"]].map(([id,icon,title])=>[id,{icon,title}]));
+const topicMap=Object.fromEntries([["wifi", "wifi", "Wi-Fi"], ["parking", "car", "Parking"], ["tv", "tv", "TV & remotes"], ["checkin", "door", "Check-in"], ["checkout", "clock", "Check-out"], ["laundry", "wash", "Laundry"], ["service", "service", "Service issues & requests"], ["extras", "house", "House rules"], ["basics", "house", "Inside 202C"]].map(([id,icon,title])=>[id,{icon,title}]));
 const $=id=>document.getElementById(id);
 const create=(tag,text,cls)=>{
   const el=document.createElement(tag);
@@ -75,8 +75,9 @@ function showTopic(id,trigger){
     options.append(link('Call the rental office','tel:+18004282726','primary'),link('Office contact info',directory.office,'secondary'));body.append(options);
     body.append(create('p','For urgent issues after hours, use the emergency contact in your arrival materials or posted at the office.'));
   }else{
-    const keys={parking:'parkingInstructions',tv:'tvInstructions',checkin:'checkinInstructions',checkout:'checkoutChecklist',laundry:'laundryInstructions',extras:'extraInstructions'};
+    const keys={parking:'parkingInstructions',tv:'tvInstructions',checkin:'checkinInstructions',checkout:'checkoutChecklist',laundry:'laundryInstructions',extras:'extraInstructions',basics:'condoBasics'};
     if(id==='checkout')body.append(create('p',config.checkoutTime?'Check out by '+config.checkoutTime+' local time. Follow any different instructions in your reservation.':'Check your reservation for your check-out time.'));
+    if(id==='checkout'&&config.lateCheckoutInstructions)body.append(create('p',config.lateCheckoutInstructions));
     const values=(Array.isArray(config[keys[id]])?config[keys[id]]:[]).filter(x=>typeof x==='string'&&x.trim()&&!/will be (added|posted)|will appear/i.test(x));
     if(values.length){const list=create('ul');values.forEach(v=>list.append(create('li',v)));body.append(list);}
     else body.append(create('p','Check the instructions provided with your reservation. If you need help, contact your host.'));
