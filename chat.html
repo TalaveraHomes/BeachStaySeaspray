@@ -4,36 +4,59 @@
 <style>
 @font-face{font-family:DM;src:url('/dm-sans.woff')}@font-face{font-family:DM;src:url('/dm-sans-bold.woff');font-weight:700}@font-face{font-family:Cormorant;src:url('/cormorant.woff');font-weight:600}*{box-sizing:border-box}body{margin:0;background:#f7f5ef;color:#142e33;font:16px DM,system-ui,sans-serif}a{color:#235259}header{background:#142e33;color:#fff}header div,main{max-width:44rem;margin:auto;padding:1rem 1.1rem}header div{display:flex;justify-content:space-between;align-items:center;gap:1rem}header a{color:inherit;text-decoration:none;font-weight:700}header span,.eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}h1{font:600 clamp(2.55rem,9vw,4rem)/1.01 Cormorant,Georgia;margin:.2rem 0 .55rem}p{line-height:1.5}.eyebrow{color:#754f30;margin:1rem 0 .35rem}.panel{background:white;border:1px solid #e1ddd1;border-radius:1rem;padding:1rem;margin:1rem 0}.intro{margin-top:0}.quick{display:flex;flex-wrap:wrap;gap:.45rem;margin:.65rem 0 1rem}button,.action{cursor:pointer;color:#19383d;background:#f5f2ea;border:1px solid #d9d2c2;padding:.55rem .8rem;border-radius:.5rem;font:inherit;min-height:44px}.action{display:inline-flex;align-items:center;text-decoration:none;font-weight:700}.actions{display:flex;gap:.5rem;flex-wrap:wrap}.accent{background:#173e44;color:white;border-color:#173e44}.chatlog{display:flex;flex-direction:column;gap:.55rem;max-height:23rem;overflow:auto;overscroll-behavior:contain;padding:.1rem;margin:.65rem 0}.bubble{align-self:flex-start;max-width:95%;margin:0;background:#edf3f0;border-radius:.65rem;padding:.55rem .7rem;overflow-wrap:anywhere}.bubble.question{align-self:flex-end;background:#173e44;color:white}.bubble p{margin:.3rem 0}.ask{display:grid;grid-template-columns:1fr auto;gap:.45rem;margin-top:.35rem}.ask input{width:100%;min-width:0;border:1px solid #9a9f9a;border-radius:.5rem;padding:.65rem;font:inherit;color:inherit}.caption{font-size:.87rem;color:#465953}.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #a27634;outline-offset:2px}[hidden]{display:none!important}</style></head>
 <body><header><div><a href="/">Beach Stay Seaspray</a><span>Unit 202C</span></div></header>
-<main><p class="eyebrow">Guest assistance</p><h1>Chat with us</h1><p>Get a quick answer about your stay, or skip straight to help from a person.</p>
+<main><p class="eyebrow">Guest assistance</p><h1>Chat with us</h1><p>Get a quick answer about your stay, or skip straight to help from a person. Looking for a place? <a href="/property-map">Open the property map</a>.</p>
 
 <section class="panel" id="people" aria-label="Get help from a person"><div class="actions"><a id="cindy" class="action accent" hidden>Chat with us</a><a class="action" href="tel:+18004282726">Call the rental office</a><a class="action" href="https://www.seaspraycondos.com/contact-seaspray-beach-vacation-rentals">Office contact info</a></div><p id="sms-hint" class="caption" hidden>For a new stay or beach gear, tap Chat with us to open your phone’s messaging app. For cleaning or maintenance, call the rental office.</p><p class="caption">For urgent after-hours issues, use the emergency contact in your arrival instructions or posted at the office.</p></section>
 <section class="panel" aria-label="Automated guest guide"><p class="intro"><strong>Ask a question</strong> · Automated help from the 202C guide</p>
 <div class="quick" id="quick" aria-label="Common topics"></div>
 <div id="log" class="chatlog" role="log" aria-live="polite" aria-label="Conversation"></div>
-<form id="ask" class="ask" autocomplete="off"><label class="sr" for="question">Your question</label><input id="question" type="text" maxlength="300" placeholder="Ask about parking, Wi-Fi or checkout…" required><button class="accent" type="submit">Ask</button></form>
+<form id="ask" class="ask" autocomplete="off"><label class="sr" for="question">Your question</label><input id="question" type="text" maxlength="300" placeholder="Ask about the pool, laundry, Wi-Fi…" required><button class="accent" type="submit">Ask</button></form>
 <p class="caption">Questions typed here aren’t sent or saved. Please don’t enter payment details, door codes, or other private information.</p><noscript><p>Quick answers need JavaScript. You can still <a href="/#faq">browse the guest guide</a> or use the contact options above.</p></noscript></section><a href="/#faq">Back to the guest guide</a></main>
-<script src="/config.js?v=5"></script>
+<script src="/config.js?v=6"></script><script src="/property-locations.js?v=1"></script>
 <script>
+const spots=new Map((window.SEASPRAY_LOCATIONS||[]).map((x,i)=>[x[0],{name:x[1],text:x[4],number:i+1}]));
 const rules=[
  ['Property help',/\b(emergency|urgent|lock(?:ed)? out|leak(?:ing)?|flood(?:ing)?|smoke|sparks?|fire|no power|no a\/?c|maintenance|repair|broken|not (?:working|clean)|doesn['’]?t work|cleaning|dirty|housekeeping|pest|missing towels|mold|clog(?:ged)?|overflow(?:ing)?|smells? like gas)\b/i,'service'],
  ['Existing reservation',/\b(my|our|existing|current)\s+(?:booking|reservation)\b|\b(cancel(?:lation)?|(?:change|modify) (?:my|our|a|the) (?:reservation|booking))\b/i,'reservation'],
  ['Dates & rates',/\b(availability|available|rates?|discounts?|specials?|prices?|next stay|return stay|book again|new rental|rent again|open dates|vacanc(?:y|ies)|rent(?:al)? dates|book (?:a|for|our next))\b/i,'return'],
+ ['Property map',/\b(property map|site map|amenit(?:y|ies) map|complex map|map|layout of (?:the )?(?:site|complex|property))\b/i,'map'],
+ ['Rental office',/\b(?:office|front desk|reception)\b/i,'office'],
+ ['Gym',/\b(?:gym|fitness(?: room| cent(?:er|re))?|workout room)\b/i,'gym'],
+ ['Towel & linen exchange',/\b(?:(?:towel|linen|sheet)s?\s+exchange|exchange\s+(?:the\s+|my\s+|our\s+)?(?:towels?|linens?|sheets?)|swap\s+(?:my\s+|our\s+)?(?:towels?|linens?|sheets?)|(?:clean|fresh)\s+(?:towels?|linens?|sheets?)|linens)\b/i,'linens'],
+ ['Dumpster',/\b(?:dumpsters?|garbage|trash|rubbish|waste disposal)\b/i,'trash'],
+ ['Dog relief areas',/\b(?:dogs?|pets?|pupp(?:y|ies)|dog relief area)\b/i,'dogs'],
+ ['Courtyard',/\b(?:courtyard|common lawn|central lawn)\b/i,'courtyard'],
+ ['Pool',/\b(?:pool|swimming)\b/i,'pool'],
+ ['Shuffleboard',/\b(?:shuffleboard|shuffle board)\b/i,'shuffleboard'],
+ ['Playground',/\b(?:playground|play ground|play area|play set|swings)\b/i,'playground'],
+ ['BBQ & picnic',/\b(?:bbq|barbecue|barbeque|grill(?:s|ing)?|picnic)\b/i,'bbq'],
+ ['Horseshoes',/\b(?:horseshoes?|horse shoes?)\b/i,'horseshoes'],
+ ['Beach walkovers',/\b(?:walkovers?|walk overs?|boardwalks?|beach access|(?:to|get to|walk to|reach|find|path to|way to) (?:the )?beach)\b/i,'walkovers'],
+ ['Sand volleyball',/\b(?:volleyball|volley ball)\b/i,'volleyball'],
+ ['Unit 202C',/\b(?:(?:where|find|locate|directions?|walk|how do i get).*(?:202\s*c|(?:the|our) (?:unit|condo))|unit 202\s*c location)\b/i,'unit-202c'],
  ['Chairs & beach gear',/\b(toys?|chairs?|umbrellas?|beach gear|beach cart|accessories|boogie boards?|coolers?|beach towels)\b/i,'gear'],
- ['Check-out',/\b(check[\s-]*out|depart(?:ure|ing)?|leave|leaving|trash|dishwasher)\b/i,'checkout'],
+ ['Check-out',/\b(check[\s-]*out|depart(?:ure|ing)?|leave|leaving|dishwasher)\b/i,'checkout'],
  ['Check-in',/\b(check[\s-]*in|arriv(?:e|al|ing)|door|key\s*cards?|keys?|after[\s-]*hours)\b/i,'checkin'],
  ['Wi-Fi',/\b(wi[\s-]*fi|internet|password|network|wireless)\b/i,'wifi'],
  ['Parking',/\b(park(?:ing)?|permit|pass|car|truck|trailer|vehicle)\b/i,'parking'],
  ['TV & remotes',/\b(tv|television|remote|roku|stream(?:ing)?|hdmi|input|channel)\b/i,'tv'],
  ['Laundry',/\b(laundry|washer|dryer|washing|quarters|clothes)\b/i,'laundry'],
- ['Get help',/\b(supplies|towels|service)\b/i,'service']
+ ['Get help',/\b(supplies|service)\b/i,'service']
 ];
-function topicsFor(q){return [...new Set(rules.filter(([,re])=>re.test(q)).map(([, ,id])=>id))]}
+function topicsFor(q){
+ let ids=[...new Set(rules.filter(([,re])=>re.test(q)).map(([, ,id])=>id))];
+ if(ids.some(id=>spots.has(id))&&!/\b(?:rent|book(?:ing)?|dates|stay|reservation|discount|nightly|check[- ]?in)\b/i.test(q))ids=ids.filter(id=>!['return','map'].includes(id));
+ return ids;
+}
 const c=window.GUEST_CONFIG||{}, el=id=>document.getElementById(id), log=el('log');
 const phone=typeof c.hostSms==='string'?c.hostSms.trim():'';
 if(/^\+1\d{10}$/.test(phone)){el('cindy').href='sms:'+phone;el('cindy').hidden=false;el('sms-hint').hidden=false;}
 function lines(id){
  const a=(key,fallback)=>Array.isArray(c[key])&&c[key].length?c[key]:[fallback];
+ const spot=spots.get(id);
+ if(spot)return [spot.text,id==='unit-202c'?'Look for the gold 202C marker on the property map.':spot.name+' is marker '+spot.number+' on the property map.'];
  switch(id){
+  case 'map':return ['Open the aerial property map for Unit 202C, the rental office, laundry, pool, beach walkovers and other amenities.'];
   case 'checkout':return [c.checkoutTime?'Checkout is '+c.checkoutTime+' local time.':'Check your reservation for checkout time.',...a('checkoutChecklist','See the checkout checklist in your arrival instructions.')];
   case 'checkin':return a('checkinInstructions','See the arrival instructions in your booking confirmation.');
   case 'wifi':return ['Check your arrival instructions for the Wi-Fi network and password. If you can’t find them, use the contact in your reservation.'];
@@ -54,6 +77,10 @@ function bubble(kind,items){
 }
 const office=['Call the rental office','tel:+18004282726'], dates=['Check 202C availability','/availability'], guide=['See the guest guide','/#faq'];
 function nextStep(id){
+ if(spots.has(id))return [['Show '+spots.get(id).name.toLowerCase()+' on the map','/property-map#'+id],...(id==='office'?[office]:[])];
+ if(id==='map')return [['Open the property map','/property-map']];
+ if(id==='checkin')return [['Show the rental office on the map','/property-map#office'],office];
+ if(id==='checkout')return [['Show the dumpster on the map','/property-map#trash'],office];
  if(['service','reservation','checkin','checkout','wifi','parking','laundry'].includes(id))return [office];
  if(id==='return')return [dates,...(phone?[['Chat with us','sms:'+phone]]:[])];
  if(id==='gear'||id==='tv')return phone?[['Chat with us','sms:'+phone]]:id==='gear'?[office]:[guide,office];
@@ -67,7 +94,7 @@ function answer(q,ids=topicsFor(q)){
  for(const [label,url] of actions){const a=document.createElement('a');a.className='action';a.href=url;a.textContent=label;group.append(a);}
  card.append(group);log.scrollTop=log.scrollHeight;
 }
-for(const [label,,id] of rules.filter(([, ,key])=>!['service','reservation'].includes(key))){
+for(const [label,,id] of rules.filter(([, ,key])=>!['service','reservation'].includes(key)&&(!spots.has(key)||key==='laundry'))){
  const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>answer(label,[id]));el('quick').append(b);
 }
 el('ask').addEventListener('submit',e=>{e.preventDefault();const q=el('question').value.trim();if(q){answer(q);el('question').value='';}});

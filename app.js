@@ -84,6 +84,8 @@ function showTopic(id,trigger){
     if(id==='tv'&&video){const watch=link('Watch the TV walkthrough',video,'secondary');watch.target='_blank';watch.rel='noopener noreferrer';body.append(watch);}
   }
   if(['checkin','checkout','parking','laundry'].includes(id)){const line=create('div');line.append(link('See Seaspray’s rental policies',directory.policy,'text-action'));body.append(line);}
+  const mapLinks={laundry:['Find coin laundry on the map','/property-map#laundry'],service:['Find the rental office on the map','/property-map#office'],checkin:['Find the rental office on the map','/property-map#office'],checkout:['Find the dumpster on the map','/property-map#trash'],extras:['Open the property map','/property-map']};
+  if(mapLinks[id])body.append(link(...mapLinks[id],'secondary'));
   const help=link('Get more help','#help','text-action');help.addEventListener('click',()=>{dialog.close();setTimeout(()=>$('help-title').focus({preventScroll:true}),0);});
   const footer=create('div',null,'guide-footer');footer.append(help);body.append(footer);
 }
@@ -166,7 +168,7 @@ function directoryFilter(){
   searchResults.forEach(el=>el.remove());searchResults=[];
   let count=0;
   for(const item of directoryLinks){
-    item.hidden=!!words.length&&!matches(item.textContent);
+    item.hidden=!!words.length&&!matches(item.textContent+' '+(item.dataset.terms||''));
     if(!item.hidden)count++;
   }
   if(words.length){

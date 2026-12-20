@@ -26,7 +26,7 @@ window.GUEST_CONFIG = {
     'Check with the rental office if you are bringing a trailer or oversized vehicle.'
   ],
   laundryInstructions: [
-    'The coin laundry is near the back of the rental office. The front desk has quarters.'
+    'The coin laundry is on the first floor across the courtyard from 202C, near the back of the rental office. Ask the front desk for quarters.'
   ],
   beachInstructions: [
     'Follow posted property signs and the designated beach walkovers.',
