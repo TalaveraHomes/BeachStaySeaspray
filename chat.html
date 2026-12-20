@@ -12,13 +12,15 @@
 <div id="log" class="chatlog" role="log" aria-live="polite" aria-label="Conversation"></div>
 <form id="ask" class="ask" autocomplete="off"><label class="sr" for="question">Your question</label><input id="question" type="text" maxlength="300" placeholder="Ask about the pool, laundry, Wi-Fi…" required><button class="accent" type="submit">Ask</button></form>
 <p class="caption">Questions typed here aren’t sent or saved. Please don’t enter payment details, door codes, or other private information.</p><noscript><p>Quick answers need JavaScript. You can still <a href="/#faq">browse the guest guide</a> or use the contact options above.</p></noscript></section><a href="/#faq">Back to the guest guide</a></main>
-<script src="/config.js?v=6"></script><script src="/property-locations.js?v=1"></script>
+<script src="/config.js?v=7"></script><script src="/property-locations.js?v=1"></script>
 <script>
 const spots=new Map((window.SEASPRAY_LOCATIONS||[]).map((x,i)=>[x[0],{name:x[1],text:x[4],number:i+1}]));
 const rules=[
  ['Property help',/\b(emergency|urgent|lock(?:ed)? out|leak(?:ing)?|flood(?:ing)?|smoke|sparks?|fire|no power|no a\/?c|maintenance|repair|broken|not (?:working|clean)|doesn['’]?t work|cleaning|dirty|housekeeping|pest|missing towels|mold|clog(?:ged)?|overflow(?:ing)?|smells? like gas)\b/i,'service'],
  ['Existing reservation',/\b(my|our|existing|current)\s+(?:booking|reservation)\b|\b(cancel(?:lation)?|(?:change|modify) (?:my|our|a|the) (?:reservation|booking))\b/i,'reservation'],
  ['Dates & rates',/\b(availability|available|rates?|discounts?|specials?|prices?|next stay|return stay|book again|new rental|rent again|open dates|vacanc(?:y|ies)|rent(?:al)? dates|book (?:a|for|our next))\b/i,'return'],
+ ['Inside 202C',/\b(?:coffee(?:maker)?|coffee maker|keurig|blender|hair dryers?|beds?|bedrooms?|sleep(?:s|ing)?|starter supplies|paper towels|toilet paper|bar soap|dishwasher detergent|bags of ice|buy ice|ice machine)\b/i,'basics'],
+ ['Late checkout',/\b(?:late|later|extend(?:ed)?)\b.{0,28}\b(?:check[\s-]*out|depart(?:ure|ing)?)\b|\b(?:check[\s-]*out|depart(?:ure|ing)?)\b.{0,28}\b(?:late|later|extend(?:ed)?)\b/i,'latecheckout'],
  ['Property map',/\b(property map|site map|amenit(?:y|ies) map|complex map|map|layout of (?:the )?(?:site|complex|property))\b/i,'map'],
  ['Rental office',/\b(?:office|front desk|reception)\b/i,'office'],
  ['Gym',/\b(?:gym|fitness(?: room| cent(?:er|re))?|workout room)\b/i,'gym'],
@@ -41,11 +43,13 @@ const rules=[
  ['Parking',/\b(park(?:ing)?|permit|pass|car|truck|trailer|vehicle)\b/i,'parking'],
  ['TV & remotes',/\b(tv|television|remote|roku|stream(?:ing)?|hdmi|input|channel)\b/i,'tv'],
  ['Laundry',/\b(laundry|washer|dryer|washing|quarters|clothes)\b/i,'laundry'],
- ['Get help',/\b(supplies|service)\b/i,'service']
+ ['Get help',/\b(?:service|missing supplies|out of supplies)\b/i,'service']
 ];
 function topicsFor(q){
  let ids=[...new Set(rules.filter(([,re])=>re.test(q)).map(([, ,id])=>id))];
  if(ids.some(id=>spots.has(id))&&!/\b(?:rent|book(?:ing)?|dates|stay|reservation|discount|nightly|check[- ]?in)\b/i.test(q))ids=ids.filter(id=>!['return','map'].includes(id));
+ if(ids.includes('latecheckout'))ids=ids.filter(id=>!['checkout','return'].includes(id));
+ if(ids.includes('basics'))ids=ids.filter(id=>!['trash','checkout','laundry'].includes(id));
  return ids;
 }
 const c=window.GUEST_CONFIG||{}, el=id=>document.getElementById(id), log=el('log');
@@ -56,6 +60,8 @@ function lines(id){
  const spot=spots.get(id);
  if(spot)return [spot.text,id==='unit-202c'?'Look for the gold 202C marker on the property map.':spot.name+' is marker '+spot.number+' on the property map.'];
  switch(id){
+  case 'basics':return a('condoBasics','See the 202C guide for what is provided.');
+  case 'latecheckout':return [c.lateCheckoutInstructions||'Ask the rental office whether late checkout is available.'];
   case 'map':return ['Open the aerial property map for Unit 202C, the rental office, laundry, pool, beach walkovers and other amenities.'];
   case 'checkout':return [c.checkoutTime?'Checkout is '+c.checkoutTime+' local time.':'Check your reservation for checkout time.',...a('checkoutChecklist','See the checkout checklist in your arrival instructions.')];
   case 'checkin':return a('checkinInstructions','See the arrival instructions in your booking confirmation.');
@@ -78,6 +84,8 @@ function bubble(kind,items){
 const office=['Call the rental office','tel:+18004282726'], dates=['Check 202C availability','/availability'], guide=['See the guest guide','/#faq'];
 function nextStep(id){
  if(spots.has(id))return [['Show '+spots.get(id).name.toLowerCase()+' on the map','/property-map#'+id],...(id==='office'?[office]:[])];
+ if(id==='basics')return [['See what’s inside 202C','/#basics'],['Find the rental office on the map','/property-map#office']];
+ if(id==='latecheckout')return [office,['See Seaspray’s rental policies','https://www.seaspraycondos.com/property-policies/']];
  if(id==='map')return [['Open the property map','/property-map']];
  if(id==='checkin')return [['Show the rental office on the map','/property-map#office'],office];
  if(id==='checkout')return [['Show the dumpster on the map','/property-map#trash'],office];
