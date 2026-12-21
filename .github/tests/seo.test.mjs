@@ -68,6 +68,8 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /seaspray-hero-beach-boardwalk-emerald-gulf\.webp/);
   assert.match(html, /hero-loop\.mp4/);
   assert.match(html, /amenity-pool\.webp/);
+  assert.doesNotMatch(html, /seaspray-gulf-front-pool-and-beach\.webp/);
+  assert.match(html, /seaspray-gulf-sunset-pier\.webp/);
   assert.match(html, /queen sleeper sofa/);
   assert.match(html, /Courtyard Balcony/);
   assert.doesNotMatch(html, /Gulf-view/i);
