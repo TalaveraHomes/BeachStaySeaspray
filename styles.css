@@ -270,7 +270,20 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .book-page .monthhead button{padding:.35rem .7rem}
 .book-page .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.28rem;text-align:center;margin:.9rem 0}
 .book-page .weekday{font-size:.72rem;font-weight:700;color:#506266}
-.book-page .day{min-width:0;padding:.35rem 0}
+.book-page .day{min-width:0;padding:.28rem .08rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.08rem;min-height:3.2rem}
+.book-page .day-num{font-weight:700;line-height:1}
+.book-page .day-price{font-size:.68rem;font-weight:700;line-height:1;letter-spacing:0}
+.book-page .day.unavailable .day-num,.book-page .day.unknown .day-num{text-decoration:line-through}
+.stay-lines{display:grid;gap:.55rem;margin:1rem 0}
+.stay-lines div{display:flex;justify-content:space-between;gap:1rem;border-top:1px solid #e4d9c6;padding-top:.55rem}
+.stay-lines dt{font-weight:700}
+.stay-lines dd{margin:0;text-align:right;color:var(--muted)}
+.stay-total-line{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:1rem 0 .4rem;font-size:1.15rem}
+.stay-total-line strong{font:400 2rem/1 var(--serif)}
+.first-time{display:inline-flex;align-items:center;gap:.45rem;margin:.4rem 0 .2rem;font-weight:700}
+.rate-card{width:100%;border-collapse:collapse;margin:.8rem 0}
+.rate-card th,.rate-card td{text-align:left;padding:.55rem .35rem;border-top:1px solid #e4d9c6;vertical-align:top}
+.rate-card th{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#715936}
 .book-page .day.open,.book-page .dot.open{background:#e3efe4;color:#163a2e}
 .book-page .day.restricted,.book-page .dot.restricted{background:#f4e8ce;color:#563b19}
 .book-page .day.unavailable,.book-page .dot.unavailable{background:#f0e7e5;color:#704641}
@@ -331,6 +344,11 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
  .home-page .hero-caption{display:none}
  .home-page h1{font-size:clamp(2.4rem,11vw,3.5rem);max-width:none}
  .book-page h1{font-size:clamp(2.2rem,9vw,3rem);max-width:none}
+ .book-page .day{min-height:3rem}
+ .book-page .day-price{font-size:.62rem}
+ .rate-card th,.rate-card td{font-size:.86rem;padding:.5rem .2rem}
+ .stay-lines div{flex-direction:column;gap:.15rem}
+ .stay-lines dd{text-align:left}
  .home-page .hero-subtitle{max-width:22rem;margin-bottom:.35rem}
  .fact-grid,.amenity-grid,.home-split,.home-book,.rate-form,.rate-compare,.book-page .request-fields{grid-template-columns:1fr;display:grid}
  .home-book{align-items:start}

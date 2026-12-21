@@ -26,8 +26,7 @@
 <meta name="twitter:description" content="See open nights for the Okaloosa Island beachfront condo, compare live rates, and send a stay request.">
 <meta name="twitter:image" content="https://beachstayseaspray.com/emerald-coast.webp">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/styles.css?v=8">
-<script defer src="/rates.js?v=2"></script>
+<link rel="stylesheet" href="/styles.css?v=10">
 </head>
 <body class="book-page">
 <header class="mast"><div class="shell mast-inner">
@@ -48,31 +47,27 @@
  <div class="legend"><span><i class="dot open"></i>Available night</span><span><i class="dot restricted"></i>Restrictions apply</span><span><i class="dot unavailable"></i>Unavailable night</span><span><i class="dot unknown"></i>Not verified</span></div>
  <p id="status" class="notice" role="status">Checking Seaspray’s calendar…</p>
  <p id="selection" class="selection" aria-live="polite"></p>
- <p class="notice">A checkout date can be unavailable as an overnight stay. Minimum stays and arrival restrictions can apply. After you request dates here, Seaspray Condominiums’ rental office books and confirms the reservation.</p>
+ <p class="notice">Nightly prices are shown on available dates. A checkout date can be unavailable as an overnight stay. Minimum stay is 3 nights. After you request dates here, Seaspray’s front desk books and confirms the reservation.</p>
 </section>
-<section id="rate-compare-wrap" class="panel book-panel" aria-labelledby="stay-rate-title">
- <p class="eyebrow">LIVE RATE COMPARISON</p>
- <h2 id="stay-rate-title">Seaspray listed rent vs. BeachStay</h2>
- <p class="notice">Preferred guest rates are shown from a verified Seaspray quote for the same dates. Seaspray’s front desk still books and confirms the stay.</p>
- <p id="rate-status" class="rate-status" role="status">Select check-in and checkout dates to compare a verified Seaspray quote.</p>
- <div id="rate-compare" class="rate-compare" hidden>
-  <article>
-   <p class="eyebrow">SEASPRAY LISTED RENT</p>
-   <strong id="rate-listed"></strong>
-   <span>Same condo, same dates</span>
-  </article>
-  <article class="rate-best">
-   <p class="eyebrow">BEACHSTAY RATE</p>
-   <strong id="rate-direct"></strong>
-   <span>Preferred guest rate for the same dates</span>
-  </article>
-  <article>
-   <p class="eyebrow">YOU SAVE</p>
-   <strong id="rate-save"></strong>
-   <span id="rate-meta"></span>
-  </article>
- </div>
- <p id="rate-empty" class="notice">No estimated prices are shown unless Seaspray’s live quote can be verified.</p>
+<section id="stay-total" class="panel book-panel" aria-labelledby="stay-total-title" hidden>
+ <p class="eyebrow">YOUR STAY</p>
+ <h2 id="stay-total-title">Stay total</h2>
+ <p id="snowbird-badge" class="book-offer" hidden>Snowbird Rate</p>
+ <label id="first-time-wrap" class="first-time"><input id="first-time" type="checkbox" checked> First-time guest?</label>
+ <dl id="stay-lines" class="stay-lines"></dl>
+ <p class="stay-total-line"><span>Estimated rent</span><strong id="stay-total-value"></strong></p>
+ <p id="rate-status" class="rate-status" role="status">Select check-in and checkout dates to see the stay total.</p>
+ <p class="notice">Seaspray's standard cleaning fee ($120), booking fee, and Florida/Okaloosa taxes are confirmed directly by Seaspray's front desk when your Owner Guest reservation is finalized.</p>
+</section>
+<section class="panel book-panel" aria-labelledby="rate-card-title">
+ <p class="eyebrow">STANDARD RATES</p>
+ <h2 id="rate-card-title">Seasonal &amp; Snowbird rates</h2>
+ <table class="rate-card">
+  <thead><tr><th>Stay</th><th>Dates</th><th>Rate</th></tr></thead>
+  <tbody id="rate-card-body"></tbody>
+ </table>
+ <p class="notice">Snowbird monthly rates apply to 28 or more consecutive winter nights and are prorated by night. The welcome credit applies to nightly stays only. Minimum stay is 3 nights.</p>
+ <p class="notice">Seaspray's standard cleaning fee ($120), booking fee, and Florida/Okaloosa taxes are confirmed directly by Seaspray's front desk when your Owner Guest reservation is finalized.</p>
 </section>
 <section id="stay-section" class="panel book-panel request-form" aria-labelledby="request-heading" hidden>
 <h2 id="request-heading">Request your stay</h2>
@@ -113,6 +108,8 @@
  <div><strong>BeachStay Seaspray</strong><p>Unit 202C on Okaloosa Island, Fort Walton Beach.</p></div>
  <nav class="footer-links" aria-label="Footer"><a href="/">Homepage</a><a href="/guest-guide">Guest Guide</a></nav>
 </div></footer>
+<script src="/rates-config.js?v=1"></script>
+<script src="/rates.js?v=3"></script>
 <script>
 const $=id=>document.getElementById(id), api='/api/availability', zone='America/Chicago';
 const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(({type,value})=>[type,value])); const today=parts.year+'-'+parts.month+'-'+parts.day;
@@ -174,13 +171,12 @@ async function load(m,quiet=false){
 }
 async function show(m){month=m;loading=true;draw();const ok=await load(m);if(month===m){loading=false;draw();if(!ok)$('status').textContent='Availability couldn’t be verified right now. No unverified dates are shown as open.'}}
 function label(d){return dateLabel.format(dateObj(d));}
-async function loadStayRates(){
+function loadStayRates(){
  const ratesApi=globalThis.BeachStayRates;
- if(!start||!end||!ratesApi)return;
- const guests=Number($('stay-guests')?.value||2);
- $('rate-status').textContent='Checking Seaspray’s listed rate…';
- try{ratesApi.renderQuote(await ratesApi.loadQuote(start,end,guests));}
- catch(err){ratesApi.renderMiss(err.message);}
+ if(!ratesApi)return;
+ if(!start||!end){ratesApi.renderIdle();return;}
+ const firstTime=$('first-time')?.checked!==false;
+ ratesApi.renderStay(ratesApi.quoteStay(start,end,firstTime));
 }
 async function select(k){
  if(sending)return;
@@ -193,7 +189,8 @@ async function select(k){
  if(!d.depart){info='Seaspray does not show this as a checkout date.';draw();return;}
  for(let m=start.slice(0,7);m<=k.slice(0,7);m=jump(m,1)){if(!await load(m,true)){if(start===original){info='Not every night could be verified.';draw();}return;}}
  if(start!==original)return;
- if(n<(entry(start).min||1)){info='A stay starting this date requires at least '+entry(start).min+' nights.';draw();return;}
+ const minimum=Math.max(globalThis.BeachStayRates?.minimumNights?.()||3,entry(start).min||3);
+ if(n<minimum){info='A stay starting this date requires at least '+minimum+' nights.';draw();return;}
  for(let i=daynum(start);i<daynum(k);i++){if(!entry(toDate(i))?.stay){info='One or more nights in that range are unavailable or not verified.';draw();return;}}
  end=k;info='Dates selected. Availability may change until Seaspray confirms your stay.';draw();void loadStayRates();
 }
@@ -202,7 +199,7 @@ function draw(){
  $('month').textContent=monthLabel.format(firstOfMonth); $('back').disabled=month===first; $('next').disabled=month===maxMonth;g.replaceChildren();
  for(const w of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']){const s=document.createElement('span');s.className='weekday';s.textContent=w;g.append(s);}
  for(let i=0;i<firstOfMonth.getUTCDay();i++)g.append(document.createElement('span'));
- for(let i=1;i<=days;i++){const key=month+'-'+String(i).padStart(2,'0'),d=entry(key),state=key<today?'unavailable':d?.status||'unknown',b=document.createElement('button');b.className='day '+state+(start&&end&&key>start&&key<end?' inrange':'');b.type='button';b.textContent=i;b.disabled=key<=today||!(d?.arrive||(start&&!end&&key>start&&d?.depart));b.setAttribute('aria-label',label(key)+', '+names[state]+(d?.depart&&!d.stay?', checkout possible':''));b.setAttribute('aria-pressed',key===start||key===end?'true':'false');b.addEventListener('click',()=>select(key));g.append(b);}
+ for(let i=1;i<=days;i++){const key=month+'-'+String(i).padStart(2,'0'),d=entry(key),state=key<today?'unavailable':d?.status||'unknown',b=document.createElement('button'),num=document.createElement('span'),price=globalThis.BeachStayRates?.nightlyRate?.(key);b.className='day '+state+(start&&end&&key>start&&key<end?' inrange':'');b.type='button';num.className='day-num';num.textContent=i;b.append(num);if(d?.stay&&price){const tag=document.createElement('span');tag.className='day-price';tag.textContent='$'+price;b.append(tag);}b.disabled=key<=today||!(d?.arrive||(start&&!end&&key>start&&d?.depart));b.setAttribute('aria-label',label(key)+', '+names[state]+(d?.stay&&price?', $'+price+' a night':'')+(d?.depart&&!d.stay?', checkout possible':''));b.setAttribute('aria-pressed',key===start||key===end?'true':'false');b.addEventListener('click',()=>select(key));g.append(b);}
  $('status').textContent=snapshot?(snapshot.snapshot?'Live refresh unavailable. Last verified snapshot: ':'Last checked against Seaspray: ')+new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:zone}).format(new Date(snapshot.checkedAt))+' Central.':loading?'Checking Seaspray’s calendar…':'No verified availability for this month.';
  updateRequest();
  $('selection').textContent=(start?label(start)+(end?' → '+label(end):' · '):'')+(start&&end?' · ':'')+info;
@@ -217,7 +214,7 @@ function updateRequest(){
  $('stay-send').disabled=sending;
 }
 fetch('/api/stay-request',{cache:'no-store',headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).then(d=>{requestOpen=d?.open===true;updateRequest();}).catch(()=>{});
-$('stay-guests')?.addEventListener('change',()=>{if(start&&end)void loadStayRates();});
+ $('first-time')?.addEventListener('change',()=>{if(start&&end)loadStayRates();});
 $('stay-form').addEventListener('submit',async e=>{
  e.preventDefault();if(!requestOpen||!start||!end||sending||sentFor===start+':'+end)return;
  const p=Object.fromEntries(new FormData(e.currentTarget));
