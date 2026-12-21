@@ -39,7 +39,7 @@
 <main class="shell book-main">
 <p class="eyebrow">PLAN YOUR STAY</p>
 <h1>Stay as Our Guest</h1>
-<p class="home-lead">Check dates for Unit 202C. When you book through us, you stay as our personal guest with preferred guest rates, while Seaspray’s front desk handles your reservation, payment, and check-in directly.</p>
+<p class="home-lead">Unit 202C is privately owned and managed onsite by Seaspray Condominiums. When you book through us, we confirm and book your reservation using our Owner Referral—giving you preferred guest rates and our personal attention—while Seaspray's front desk coordinates payment and manages your booking and check-in directly.</p>
 <p class="hero-offer book-offer">Preferred guest rates</p>
 <section class="panel book-panel" aria-label="202C monthly calendar">
  <div class="monthhead"><button id="back" type="button" aria-label="Previous month">‹</button><h2 id="month" aria-live="polite"></h2><button id="next" type="button" aria-label="Next month">›</button></div>
@@ -47,7 +47,7 @@
  <div class="legend"><span><i class="dot open"></i>Available night</span><span><i class="dot restricted"></i>Restrictions apply</span><span><i class="dot unavailable"></i>Unavailable night</span><span><i class="dot unknown"></i>Not verified</span></div>
  <p id="status" class="notice" role="status">Checking Seaspray’s calendar…</p>
  <p id="selection" class="selection" aria-live="polite"></p>
- <p class="notice">Nightly prices are shown on available dates. Booked dates are grayed out. Minimum stay is 3 nights. Final dates are confirmed by Seaspray’s front desk upon request.</p>
+ <p class="notice">Nightly prices are shown on available dates. Booked dates are grayed out. Minimum stay is 3 nights.</p>
 </section>
 <section id="stay-total" class="panel book-panel" aria-labelledby="stay-total-title" hidden>
  <p class="eyebrow">YOUR STAY</p>
@@ -57,7 +57,7 @@
  <dl id="stay-lines" class="stay-lines"></dl>
  <p class="stay-total-line"><span>Estimated rent</span><strong id="stay-total-value"></strong></p>
  <p id="rate-status" class="rate-status" role="status">Select check-in and checkout dates to see the stay total.</p>
- <p class="notice">Seaspray's standard cleaning fee ($120), booking fee, and Florida/Okaloosa taxes are confirmed directly by Seaspray's front desk when your Owner Guest reservation is finalized.</p>
+ <p class="notice">We confirm and book your reservation using our Owner Referral; Seaspray's front desk coordinates payment, manages your booking, and confirms standard cleaning ($120), booking fee, and Florida/Okaloosa taxes.</p>
 </section>
 <section class="panel book-panel" aria-labelledby="rate-card-title">
  <p class="eyebrow">STANDARD RATES</p>
@@ -67,7 +67,6 @@
   <tbody id="rate-card-body"></tbody>
  </table>
  <p class="notice">Snowbird monthly rates apply to 28 or more consecutive winter nights and are prorated by night. The welcome credit applies to nightly stays only. Minimum stay is 3 nights.</p>
- <p class="notice">Seaspray's standard cleaning fee ($120), booking fee, and Florida/Okaloosa taxes are confirmed directly by Seaspray's front desk when your Owner Guest reservation is finalized.</p>
 </section>
 <section id="stay-section" class="panel book-panel request-form" aria-labelledby="request-heading" hidden>
 <h2 id="request-heading">Request your stay</h2>
@@ -81,7 +80,7 @@
 <label class="wide">Notes (optional)<textarea name="notes" maxlength="500"></textarea></label>
 <div hidden><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
 </div>
-<p class="notice">When you book through us, you stay as our personal guest with preferred guest rates. Seaspray’s front desk handles your reservation, payment, and check-in directly. No payment is taken on this site.</p>
+<p class="notice">When you book through us, we confirm and book your reservation using our Owner Referral. Seaspray's front desk coordinates payment and manages your booking and check-in directly. No payment is taken on this site.</p>
 <button class="action" id="stay-send" type="submit">Send stay request</button>
 </form>
 <p id="request-result" class="request-result" role="status"></p>
@@ -93,11 +92,11 @@
  <div class="faq-list">
   <article>
    <h3>How does booking through BeachStay work?</h3>
-   <p>When you book through us, you stay as our personal guest with preferred guest rates and our personal attention. Seaspray’s front desk handles your reservation, payment, and check-in directly.</p>
+   <p>When you book through us, we confirm and book your reservation using our Owner Referral, with preferred guest rates and our personal attention. Seaspray's front desk coordinates payment and manages your booking and check-in directly.</p>
   </article>
   <article>
    <h3>Who confirms the reservation?</h3>
-   <p>Seaspray Condominiums’ front desk books and confirms the stay. BeachStay Seaspray helps you request the dates.</p>
+   <p>We confirm and book the reservation using our Owner Referral. Seaspray's front desk coordinates payment and manages the booking.</p>
   </article>
  </div>
 </section>
@@ -187,7 +186,7 @@ function draw(){
  for(const w of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']){const s=document.createElement('span');s.className='weekday';s.textContent=w;g.append(s);}
  for(let i=0;i<firstOfMonth.getUTCDay();i++)g.append(document.createElement('span'));
  for(let i=1;i<=days;i++){const key=month+'-'+String(i).padStart(2,'0'),d=entry(key),state=key<today?'unavailable':d?.status||'unknown',b=document.createElement('button'),num=document.createElement('span'),price=globalThis.BeachStayRates?.nightlyRate?.(key);b.className='day '+state+(start&&end&&key>start&&key<end?' inrange':'');b.type='button';num.className='day-num';num.textContent=i;b.append(num);if(d?.stay&&price){const tag=document.createElement('span');tag.className='day-price';tag.textContent='$'+price;b.append(tag);}b.disabled=key<=today||!(d?.arrive||(start&&!end&&key>start&&d?.depart));b.setAttribute('aria-label',label(key)+', '+names[state]+(d?.stay&&price?', $'+price+' a night':'')+(d?.depart&&!d.stay?', checkout possible':''));b.setAttribute('aria-pressed',key===start||key===end?'true':'false');b.addEventListener('click',()=>select(key));g.append(b);}
- $('status').textContent=snapshot?'Availability synced with Seaspray on '+new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(snapshot.checkedAt))+' · Final dates confirmed by Seaspray\'s front desk upon request.':loading?'Checking the synced Seaspray calendar…':'No verified availability for this month.';
+ $('status').textContent=snapshot?'Availability synced with Seaspray on '+new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(snapshot.checkedAt))+'. We confirm and book your reservation using our Owner Referral; Seaspray\'s front desk coordinates payment, manages your booking, and confirms standard cleaning ($120), booking fee, and Florida/Okaloosa taxes.':loading?'Checking the synced Seaspray calendar…':'No verified availability for this month.';
  updateRequest();
  $('selection').textContent=(start?label(start)+(end?' → '+label(end):' · '):'')+(start&&end?' · ':'')+info;
 }

@@ -59,6 +59,11 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /Check Dates &amp; Rates/);
   assert.match(html, /Stay as Our Guest/);
   assert.match(html, /preferred guest rates/);
+  assert.match(html, /Owner Referral/);
+  assert.match(html, /At Seaspray Resort/);
+  assert.match(html, /Private Beach Access/);
+  assert.match(html, /Resort Sauna/);
+  assert.doesNotMatch(html, /pet-friendly|Gulf-view/i);
   assert.doesNotMatch(html, /10%/);
   assert.match(html, /seaspray-hero-beach-boardwalk-emerald-gulf\.webp/);
   assert.match(html, /Courtyard Balcony/);
@@ -66,6 +71,7 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   const availability = read('availability.html');
   assert.match(availability, /Stay as Our Guest/);
   assert.match(availability, /preferred guest rates/);
+  assert.match(availability, /Owner Referral/);
   assert.match(availability, /front desk/);
   assert.doesNotMatch(availability, /10%/);
   assert.doesNotMatch(read('rates.js'), /10%/);
@@ -77,7 +83,7 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /1530 Miracle Strip Pkwy SE, Unit 202C/);
   assert.match(html, /\+1-210-818-2745/);
   const visible = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  assert.ok(visible.split(' ').length < 250, 'homepage visible copy should stay under 250 words');
+  assert.ok(visible.split(' ').length < 420, 'homepage visible copy should stay concise');
 });
 
 test('guest guide keeps search, stay topics, and help contacts', () => {

@@ -311,7 +311,14 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .stay-glance{padding:1.35rem 0;border-bottom:1px solid #e4d9c6;background:#fffdf8}
 .stay-glance-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;text-align:center}
 .stay-glance p{margin:0;font:400 1.25rem/1.2 var(--serif);color:#18313a}
-.stay-gallery,.stay-book{padding:clamp(2.4rem,6vw,4.6rem) 0}
+.stay-gallery,.stay-book,.stay-amenities{padding:clamp(2.4rem,6vw,4.6rem) 0}
+.stay-amenities{background:#fffdf8;border-block:1px solid #e4d9c6}
+.stay-amenities h2{font-size:clamp(2rem,4vw,3rem);margin:0 0 1.3rem}
+.amenity-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.amenity-cards article{padding:1.1rem 1rem 1rem;border:1px solid #e4d9c6;background:#f7f3eb}
+.amenity-cards svg{width:2rem;height:2rem;fill:none;stroke:#795728;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.amenity-cards h3{font-size:1.35rem;margin:.7rem 0 .35rem}
+.amenity-cards p{margin:0;color:#4b5a60;font-size:.95rem;line-height:1.4}
 .stay-gallery h2,.stay-book h2{font-size:clamp(2rem,4vw,3rem);margin:0 0 1.3rem}
 .portrait-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1rem}
 .landscape-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1.4rem}
@@ -333,13 +340,14 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 @media(max-width:56rem){
  .portrait-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .stay-glance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .amenity-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:46rem){
  .stay-hero{min-height:78vh}
  .stay-hero-copy{margin-bottom:2rem}
  .stay-hero-copy p{font-size:.98rem;letter-spacing:.02em}
  .stay-glance p{font-size:1.05rem}
- .landscape-grid{grid-template-columns:1fr}
+ .landscape-grid,.amenity-cards{grid-template-columns:1fr}
  .home-page .hero-cta,.home-page .hero-caption,.book-page .hero-offer{display:inline-flex}
  .home-page .hero-caption{display:none}
  .home-page h1{font-size:clamp(2.4rem,11vw,3.5rem);max-width:none}
