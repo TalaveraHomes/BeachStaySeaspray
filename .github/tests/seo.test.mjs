@@ -56,7 +56,12 @@ test('public pages have unique titles, descriptions, canonicals, and social tags
 
 test('homepage is conversion-focused and keeps guest guide off the fold', () => {
   const html = read('index.html');
-  assert.match(html, /Check availability/);
+  assert.match(html, /Check Availability &amp; Save 10%/);
+  assert.match(html, /10% less than Seaspray|10% off Seaspray/);
+  assert.match(html, /Owner Referral/);
+  assert.match(html, /booked and confirmed directly with Seaspray/);
+  assert.match(read('availability.html'), /Owner Referral/);
+  assert.match(read('availability.html'), /booked and confirmed directly with Seaspray/);
   assert.match(html, /href="\/guest-guide"/);
   assert.doesNotMatch(html, /Already staying/i);
   assert.doesNotMatch(html, /Open Guest Guide/i);
@@ -67,7 +72,7 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /\+1-210-818-2745/);
   const faqBlock = html.match(/<div class="faq-list">([\s\S]*?)<\/div>/)[1];
   const faq = [...faqBlock.matchAll(/<h3>([^<]+)<\/h3>\s*<p>([^<]+)<\/p>/g)];
-  assert.equal(faq.length, 5);
+  assert.equal(faq.length, 6);
   for (const [, question, answer] of faq) {
     assert.match(html, new RegExp(question.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     assert.match(html, new RegExp(answer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
