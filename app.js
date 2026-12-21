@@ -89,7 +89,7 @@ function showTopic(id,trigger){
   const help=link('Get more help','#help','text-action');help.addEventListener('click',()=>{dialog.close();setTimeout(()=>$('help-title').focus({preventScroll:true}),0);});
   const footer=create('div',null,'guide-footer');footer.append(help);body.append(footer);
 }
-$('help-title').tabIndex=-1;
+if($('help-title'))$('help-title').tabIndex=-1;
 function shareUrl(){const url=new URL(location.href);url.hash='';url.search='';return url.href;}
 async function copyText(value){
   if(!navigator.clipboard?.writeText)return false;

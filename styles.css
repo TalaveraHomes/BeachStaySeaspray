@@ -212,3 +212,41 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
  .directory .topic-grid>.topic{grid-column:span 2}
  .directory .topic-grid>.community-link{grid-column:span 3}
 }
+
+.mast-nav{display:flex;align-items:center;gap:1rem}
+.mast-link{color:var(--warm);text-decoration:none;font-size:.92rem;font-weight:650}
+.mast-quiet{opacity:.78;font-weight:500}
+.footer-links{display:flex;flex-wrap:wrap;gap:.85rem 1.2rem;align-items:center}
+.footer-links a,.footer-inner>a{color:var(--warm)}
+.home-page h1{font-size:clamp(2.7rem,6.4vw,5.1rem);line-height:.92;max-width:14ch}
+.home-page .hero-subtitle{max-width:32rem}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.15rem}
+.hero-cta-secondary{background:transparent}
+.home-section{margin-block:clamp(2.4rem,6vw,5rem)}
+.home-section h2{margin:.2rem 0 1rem}
+.home-lead,.home-section p{max-width:42rem}
+.home-alt{background:#f3eee4}
+.fact-grid,.amenity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.4rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.fact-grid li,.amenity-grid article{border-top:1px solid var(--line);padding-top:.85rem}
+.fact-grid strong,.amenity-grid h3{display:block;font:400 1.7rem/1.05 var(--serif);margin:0 0 .3rem}
+.fact-grid span,.amenity-grid p{color:var(--muted)}
+.home-split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(1.2rem,4vw,3rem);align-items:start}
+.home-photo{margin:0;border:1px solid var(--line);overflow:hidden;background:#e7dfcd}
+.home-photo img{display:block;width:100%;height:auto}
+.home-book{display:flex;justify-content:space-between;gap:1.4rem;align-items:end}
+.home-book-cta{background:var(--deep);color:#fff9ed;border-color:var(--deep)}
+.text-link{color:var(--gold);font-weight:700;text-underline-offset:.2rem}
+.faq-list{display:grid;gap:1.15rem;margin-top:1.2rem}
+.faq-list article{border-top:1px solid var(--line);padding-top:.9rem}
+.faq-list h3{font-size:clamp(1.45rem,3vw,2rem);margin:0 0 .4rem}
+.faq-list p{margin:0;max-width:46rem}
+@media(max-width:46rem){
+ .home-page .hero-cta,.home-page .hero-caption{display:inline-flex}
+ .home-page .hero-caption{display:none}
+ .home-page h1{font-size:clamp(2.35rem,11vw,3.4rem);max-width:none}
+ .home-page .hero-subtitle{max-width:22rem;margin-bottom:.2rem}
+ .fact-grid,.amenity-grid,.home-split,.home-book{grid-template-columns:1fr;display:grid}
+ .home-book{align-items:start}
+ .mast-nav{gap:.7rem}
+ .mast-link{font-size:.84rem}
+}

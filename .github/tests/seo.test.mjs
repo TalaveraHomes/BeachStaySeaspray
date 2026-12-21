@@ -1,0 +1,107 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+const read = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8');
+const pages = {
+  'index.html': {
+    title: 'Beachfront Condo on Okaloosa Island | BeachStay Seaspray 202C',
+    canonical: 'https://beachstayseaspray.com/'
+  },
+  'guest-guide.html': {
+    title: 'Guest Guide for Seaspray 202C | BeachStay Seaspray',
+    canonical: 'https://beachstayseaspray.com/guest-guide'
+  },
+  'availability.html': {
+    title: 'Check Availability | BeachStay Seaspray 202C',
+    canonical: 'https://beachstayseaspray.com/availability'
+  },
+  'property-map.html': {
+    title: 'Property Map | BeachStay Seaspray 202C',
+    canonical: 'https://beachstayseaspray.com/property-map'
+  },
+  'feedback.html': {
+    title: 'Feedback &amp; Reviews | BeachStay Seaspray 202C',
+    canonical: 'https://beachstayseaspray.com/feedback'
+  },
+  'guestbook.html': {
+    title: 'Guest Book | BeachStay Seaspray 202C',
+    canonical: 'https://beachstayseaspray.com/guestbook'
+  },
+  'chat.html': {
+    title: 'Chat with Us | BeachStay Seaspray 202C',
+    canonical: 'https://beachstayseaspray.com/chat'
+  },
+  '404.html': {
+    title: 'Page not found | BeachStay Seaspray 202C',
+    canonical: 'https://beachstayseaspray.com/404.html'
+  }
+};
+
+test('public pages have unique titles, descriptions, canonicals, and social tags', () => {
+  const titles = new Set();
+  for (const [file, expected] of Object.entries(pages)) {
+    const html = read(file);
+    assert.match(html, new RegExp('<title>' + expected.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</title>'));
+    assert.match(html, /<meta name="description" content="[^"]{40,}">/);
+    assert.match(html, new RegExp('<link rel="canonical" href="' + expected.canonical.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '">'));
+    for (const tag of ['og:title', 'og:description', 'og:url', 'og:type', 'og:image', 'twitter:card', 'twitter:title', 'twitter:description', 'twitter:image']) {
+      assert.match(html, new RegExp(tag));
+    }
+    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, file + ' should have one h1');
+    titles.add(expected.title);
+  }
+  assert.equal(titles.size, Object.keys(pages).length);
+});
+
+test('homepage is conversion-focused and keeps guest guide off the fold', () => {
+  const html = read('index.html');
+  assert.match(html, /Check availability/);
+  assert.match(html, /href="\/guest-guide"/);
+  assert.doesNotMatch(html, /Already staying/i);
+  assert.doesNotMatch(html, /Open Guest Guide/i);
+  assert.doesNotMatch(html, /id="directory-search"/);
+  assert.match(html, /"@type": \["VacationRental", "LodgingBusiness"\]/);
+  assert.match(html, /"@type": "FAQPage"/);
+  assert.match(html, /1530 Miracle Strip Pkwy SE, Unit 202C/);
+  assert.match(html, /\+1-210-818-2745/);
+  const faqBlock = html.match(/<div class="faq-list">([\s\S]*?)<\/div>/)[1];
+  const faq = [...faqBlock.matchAll(/<h3>([^<]+)<\/h3>\s*<p>([^<]+)<\/p>/g)];
+  assert.equal(faq.length, 5);
+  for (const [, question, answer] of faq) {
+    assert.match(html, new RegExp(question.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    assert.match(html, new RegExp(answer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  }
+});
+
+test('guest guide keeps search, stay topics, and help contacts', () => {
+  const html = read('guest-guide.html');
+  for (const id of ['directory-search', 'search', 'topics', 'help', 'sheet', 'wifi']) {
+    assert.match(html, new RegExp(id === 'wifi' ? 'data-topic="wifi"' : 'id="' + id + '"'));
+  }
+  for (const topic of ['wifi', 'parking', 'tv', 'checkin', 'checkout', 'laundry', 'service', 'extras']) {
+    assert.match(html, new RegExp('data-topic="' + topic + '"'));
+  }
+  assert.match(html, /tel:\+18004282726/);
+  assert.match(html, /href="\/chat"/);
+});
+
+test('robots and sitemap declare the public site', () => {
+  const robots = read('robots.txt');
+  const sitemap = read('sitemap.xml');
+  assert.match(robots, /Allow: \//);
+  assert.match(robots, /Sitemap: https:\/\/beachstayseaspray.com\/sitemap.xml/);
+  for (const path of ['/', '/guest-guide', '/availability', '/property-map', '/feedback', '/guestbook', '/chat']) {
+    assert.match(sitemap, new RegExp('<loc>https://beachstayseaspray.com' + path.replace('/', '\\/') + '</loc>'));
+  }
+  assert.doesNotMatch(sitemap, /owner-rates/);
+});
+
+test('images on marketing and guide pages have alt text', () => {
+  for (const file of ['index.html', 'guest-guide.html', 'property-map.html']) {
+    const html = read(file);
+    for (const img of html.match(/<img\b[^>]*>/g) || []) {
+      assert.match(img, /\balt="[^"]+"/);
+    }
+  }
+});

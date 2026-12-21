@@ -1,6 +1,18 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142e33"><title>Chat with us | Beach Stay Seaspray</title><link rel="icon" href="/favicon.svg">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142e33"><title>Chat with Us | BeachStay Seaspray 202C</title>
+<meta name="description" content="Get guest help for BeachStay Seaspray Unit 202C, including Wi-Fi, parking, laundry, the property map, and rental office contacts.">
+<link rel="canonical" href="https://beachstayseaspray.com/chat">
+<meta property="og:title" content="Chat with Us | BeachStay Seaspray 202C">
+<meta property="og:description" content="Get guest help for Unit 202C, including Wi-Fi, parking, laundry, and rental office contacts.">
+<meta property="og:url" content="https://beachstayseaspray.com/chat">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://beachstayseaspray.com/emerald-coast.webp">
+<meta property="og:image:alt" content="Sunset over the Emerald Coast near Okaloosa Island, Florida">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Chat with Us | BeachStay Seaspray 202C">
+<meta name="twitter:description" content="Get guest help for Unit 202C, including Wi-Fi, parking, laundry, and rental office contacts.">
+<meta name="twitter:image" content="https://beachstayseaspray.com/emerald-coast.webp"><link rel="icon" href="/favicon.svg">
 <style>
 @font-face{font-family:DM;src:url('/dm-sans.woff')}@font-face{font-family:DM;src:url('/dm-sans-bold.woff');font-weight:700}@font-face{font-family:Cormorant;src:url('/cormorant.woff');font-weight:600}*{box-sizing:border-box}body{margin:0;background:#f7f5ef;color:#142e33;font:16px DM,system-ui,sans-serif}a{color:#235259}header{background:#142e33;color:#fff}header div,main{max-width:44rem;margin:auto;padding:1rem 1.1rem}header div{display:flex;justify-content:space-between;align-items:center;gap:1rem}header a{color:inherit;text-decoration:none;font-weight:700}header span,.eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}h1{font:600 clamp(2.55rem,9vw,4rem)/1.01 Cormorant,Georgia;margin:.2rem 0 .55rem}p{line-height:1.5}.eyebrow{color:#754f30;margin:1rem 0 .35rem}.panel{background:white;border:1px solid #e1ddd1;border-radius:1rem;padding:1rem;margin:1rem 0}.intro{margin-top:0}.quick{display:flex;flex-wrap:wrap;gap:.45rem;margin:.65rem 0 1rem}button,.action{cursor:pointer;color:#19383d;background:#f5f2ea;border:1px solid #d9d2c2;padding:.55rem .8rem;border-radius:.5rem;font:inherit;min-height:44px}.action{display:inline-flex;align-items:center;text-decoration:none;font-weight:700}.actions{display:flex;gap:.5rem;flex-wrap:wrap}.accent{background:#173e44;color:white;border-color:#173e44}.chatlog{display:flex;flex-direction:column;gap:.55rem;max-height:23rem;overflow:auto;overscroll-behavior:contain;padding:.1rem;margin:.65rem 0}.bubble{align-self:flex-start;max-width:95%;margin:0;background:#edf3f0;border-radius:.65rem;padding:.55rem .7rem;overflow-wrap:anywhere}.bubble.question{align-self:flex-end;background:#173e44;color:white}.bubble p{margin:.3rem 0}.ask{display:grid;grid-template-columns:1fr auto;gap:.45rem;margin-top:.35rem}.ask input{width:100%;min-width:0;border:1px solid #9a9f9a;border-radius:.5rem;padding:.65rem;font:inherit;color:inherit}.caption{font-size:.87rem;color:#465953}.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #a27634;outline-offset:2px}[hidden]{display:none!important}</style></head>
 <body><header><div><a href="/">Beach Stay Seaspray</a><span>Unit 202C</span></div></header>
@@ -11,7 +23,7 @@
 <div class="quick" id="quick" aria-label="Common topics"></div>
 <div id="log" class="chatlog" role="log" aria-live="polite" aria-label="Conversation"></div>
 <form id="ask" class="ask" autocomplete="off"><label class="sr" for="question">Your question</label><input id="question" type="text" maxlength="300" placeholder="Ask about the pool, laundry, Wi-Fi…" required><button class="accent" type="submit">Ask</button></form>
-<p class="caption">Questions typed here aren’t sent or saved. Please don’t enter payment details, door codes, or other private information.</p><noscript><p>Quick answers need JavaScript. You can still <a href="/#faq">browse the guest guide</a> or use the contact options above.</p></noscript></section><a href="/#faq">Back to the guest guide</a></main>
+<p class="caption">Questions typed here aren’t sent or saved. Please don’t enter payment details, door codes, or other private information.</p><noscript><p>Quick answers need JavaScript. You can still <a href="/guest-guide#faq">browse the guest guide</a> or use the contact options above.</p></noscript></section><a href="/guest-guide#faq">Back to the guest guide</a></main>
 <script src="/config.js?v=6"></script><script src="/property-locations.js?v=1"></script>
 <script>
 const spots=new Map((window.SEASPRAY_LOCATIONS||[]).map((x,i)=>[x[0],{name:x[1],text:x[4],number:i+1}]));
@@ -75,7 +87,7 @@ function bubble(kind,items){
  for(const t of items){const p=document.createElement('p');p.textContent=t;d.append(p);}
  log.append(d);while(log.children.length>18)log.firstElementChild.remove();log.scrollTop=log.scrollHeight;return d;
 }
-const office=['Call the rental office','tel:+18004282726'], dates=['Check 202C availability','/availability'], guide=['See the guest guide','/#faq'];
+const office=['Call the rental office','tel:+18004282726'], dates=['Check 202C availability','/availability'], guide=['See the guest guide','/guest-guide#faq'];
 function nextStep(id){
  if(spots.has(id))return [['Show '+spots.get(id).name.toLowerCase()+' on the map','/property-map#'+id],...(id==='office'?[office]:[])];
  if(id==='map')return [['Open the property map','/property-map']];

@@ -1,0 +1,4 @@
+# Cloudflare Pages _redirects cannot match hostnames.
+# www → apex 301s are handled in functions/_middleware.js.
+/index.html / 301
+/guest-guide.html /guest-guide 301
