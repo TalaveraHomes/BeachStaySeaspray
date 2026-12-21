@@ -1,0 +1,31 @@
+name: Sync Seaspray availability
+
+on:
+  schedule:
+    - cron: '30 15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch Unit 202C availability
+        run: node scripts/sync-availability.mjs
+      - name: Commit booked dates when they changed
+        run: |
+          if git diff --quiet -- booked-dates.json; then
+            echo "No availability changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add booked-dates.json
+          git commit -m "Sync Unit 202C booked dates from Seaspray"
+          git push

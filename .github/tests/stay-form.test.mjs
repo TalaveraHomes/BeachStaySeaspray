@@ -20,7 +20,7 @@ test('mobile form stays on the calendar, carries chosen dates, and confirms it i
  const s=vm.createContext({document:{getElementById:get,createElement:element},Date,Intl,URL,AbortSignal,
   FormData:class{[Symbol.iterator](){return Object.entries(contacts)[Symbol.iterator]();}},
   fetch:async(url,opt)=>{
-   if(String(url).includes('seaspraycondos.com'))return Response.json(Array.from({length:40},(_,i)=>({date:iso(i+1),property_id:id,disable_check_in:false,disable_check_out:false,mlos:3})));
+   if(String(url).includes('booked-dates.json'))return Response.json({unit:'202C',start:iso(1),end:iso(40),syncedAt:'2026-12-21T14:21:00Z',minimumNights:3,booked:[],noCheckIn:[],noCheckOut:[]});
    if(opt?.method==='POST'){calls.push(JSON.parse(opt.body));return Response.json({id:'TEST202C'},{status:201});}
    return Response.json({open:true});
   }});

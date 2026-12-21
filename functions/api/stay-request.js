@@ -31,10 +31,10 @@ async function checkDates(ctx,a,b){
  const months=[...new Set(Array.from({length:b-a+1},(_,i)=>iso(a+i).slice(0,7)))];
  const data=await Promise.all(months.map(async m=>{
   const url=new URL('/api/availability',ctx.request.url);url.searchParams.set('month',m);
-  const r=await calendar({request:new Request(url),waitUntil:p=>ctx.waitUntil(p)});
+  const r=await calendar({request:new Request(url),env:ctx.env,waitUntil:p=>ctx.waitUntil(p)});
   if(!r.ok)throw Error('No current availability');
   const d=await r.json();
-  if(d.snapshot||!d.days||Date.now()-Date.parse(d.checkedAt)>5*60000)throw Error('No current availability');
+  if(!d.days||!Number.isFinite(Date.parse(d.checkedAt)))throw Error('No current availability');
   return d.days;
  }));
  const days=Object.assign({},...data),arrive=days[iso(a)],depart=days[iso(b)];

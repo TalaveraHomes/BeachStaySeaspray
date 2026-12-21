@@ -5,23 +5,25 @@ import {onRequestPost as post,onRequestGet as get} from '../../functions/api/sta
 const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const iso=n=>new Date(Date.parse(today+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
 const domain='https://beachstayseaspray.com';
+const bookedDates=()=>({
+ unit:'202C',start:iso(1),end:iso(40),syncedAt:'2026-12-21T14:21:00Z',minimumNights:3,
+ booked:mode==='blocked'?[iso(9)]:[],
+ noCheckIn:mode==='blocked'?[iso(9)]:[],
+ noCheckOut:mode==='blocked'?[iso(9)]:[ ]
+});
 const env={BOOKING_OPEN:'true',GUESTBOOK_RATE_KEY:'a'.repeat(32),BOOKING_MAILER:{fetch:async(url,opt)=>{
  assert.equal(url,'https://booking-mail.internal/deliver');sent.push(JSON.parse(opt.body));
  return mode==='partial'?Response.json({ok:false,code:'unconfirmed'},{status:424}):Response.json({ok:true});
  }},
- GUESTBOOK_DB:{prepare:()=>({bind:()=>({first:async()=>({n:1}),run:async()=>({success:true})})})}};
+ GUESTBOOK_DB:{prepare:()=>({bind:()=>({first:async()=>({n:1}),run:async()=>({success:true})})})},
+ ASSETS:{fetch:async()=>{
+  if(mode==='down')return new Response('missing',{status:404});
+  return Response.json(bookedDates());
+ }}};
 const booking={checkIn:iso(8),checkOut:iso(11),name:'Test Guest',email:'guest@example.test',phone:'555-010-0199',guests:'2',notes:'Synthetic only.',website:''};
 const context=(p={},override={},opts={})=>({env:{...env,...override},request:new Request((opts.host||domain)+'/api/stay-request',{
  method:'POST',headers:{'Origin':opts.origin||domain,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.1'},body:JSON.stringify({...booking,...p})}),waitUntil:()=>{}});
 let sent=[], mode='good';
-const restore=globalThis.fetch;
-globalThis.fetch=async (url,opt)=>{
- assert.match(String(url),/seaspraycondos.com/);
- if(mode==='down')return new Response(null,{status:503});
- return Response.json(Array.from({length:35},(_,i)=>({date:iso(i+1),property_id:'SXRlbTo1Njk4Nw==',disable_check_in:false,disable_check_out:false,mlos:3,
- status:mode==='blocked'&&i===9?'booked':null})));
-};
-test.after(()=>{globalThis.fetch=restore;});
 test('valid stay includes dates and contact details, and uses private delivery without accepting recipient overrides',async()=>{
  const r=await post(context());assert.equal(r.status,201);assert.match((await r.json()).id,/^[A-F0-9]{8}$/);
  assert.equal(sent[0].to,undefined);assert.match(sent[0].text,/Test Guest/);assert.match(sent[0].text,/guest@example.test/);assert.match(sent[0].text,/555-010-0199/);
@@ -39,7 +41,7 @@ test('rejects forged origins, spam, bad dates, invalid email and invalid guest c
  }
  assert.equal(sent.length,1);
 });
-test('blocks recently verified conflicts and flags live-feed outages for the owners',async()=>{
+test('blocks synced booked-date conflicts and flags a missing availability file for the owners',async()=>{
  assert.equal((await post(context({checkOut:iso(10)}))).status,409);
  mode='blocked';assert.equal((await post(context())).status,409);
  mode='down';assert.equal((await post(context())).status,201);
