@@ -66,7 +66,11 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.doesNotMatch(html, /pet-friendly|Gulf-view/i);
   assert.doesNotMatch(html, /10%/);
   assert.match(html, /seaspray-hero-beach-boardwalk-emerald-gulf\.webp/);
+  assert.match(html, /hero-loop\.mp4/);
+  assert.match(html, /amenity-pool\.webp/);
+  assert.match(html, /queen sleeper sofa/);
   assert.match(html, /Courtyard Balcony/);
+  assert.doesNotMatch(html, /Gulf-view/i);
   assert.doesNotMatch(html, /Gulf-view balcony|bunk bed/i);
   const availability = read('availability.html');
   assert.match(availability, /Stay as Our Guest/);
@@ -83,7 +87,7 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /1530 Miracle Strip Pkwy SE, Unit 202C/);
   assert.match(html, /\+1-210-818-2745/);
   const visible = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  assert.ok(visible.split(' ').length < 420, 'homepage visible copy should stay concise');
+  assert.ok(visible.split(' ').length < 520, 'homepage visible copy should stay concise');
 });
 
 test('guest guide keeps search, stay topics, and help contacts', () => {
