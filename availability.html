@@ -184,6 +184,7 @@ async function loadStayRates(){
 }
 async function select(k){
  if(sending)return;
+ if(!entry(k))await load(k.slice(0,7),true);
  const d=entry(k); if(!d)return;
  if(!start||end||k<=start){if(!d.arrive){info='Seaspray does not show this as a check-in date.';draw();return;}start=k;end='';$('request-result').textContent='';info='Now choose your checkout date.';draw();return;}
  const original=start,n=daynum(k)-daynum(start);

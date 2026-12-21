@@ -56,10 +56,12 @@ test('public pages have unique titles, descriptions, canonicals, and social tags
 
 test('homepage is conversion-focused and keeps guest guide off the fold', () => {
   const html = read('index.html');
-  assert.match(html, /Check Availability &amp; Save 10%/);
-  assert.match(html, /10% less than Seaspray|10% off Seaspray/);
+  assert.match(html, /Check Dates &amp; Rates/);
   assert.match(html, /Owner Referral/);
-  assert.match(html, /booked and confirmed directly with Seaspray/);
+  assert.match(html, /10% off standard rental rates/);
+  assert.match(html, /seaspray-hero-beach-boardwalk-emerald-gulf\.webp/);
+  assert.match(html, /Courtyard Balcony/);
+  assert.doesNotMatch(html, /Gulf-view balcony|bunk bed/i);
   assert.match(read('availability.html'), /Owner Referral/);
   assert.match(read('availability.html'), /booked and confirmed directly with Seaspray/);
   assert.match(html, /href="\/guest-guide"/);
@@ -67,16 +69,10 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.doesNotMatch(html, /Open Guest Guide/i);
   assert.doesNotMatch(html, /id="directory-search"/);
   assert.match(html, /"@type": \["VacationRental", "LodgingBusiness"\]/);
-  assert.match(html, /"@type": "FAQPage"/);
   assert.match(html, /1530 Miracle Strip Pkwy SE, Unit 202C/);
   assert.match(html, /\+1-210-818-2745/);
-  const faqBlock = html.match(/<div class="faq-list">([\s\S]*?)<\/div>/)[1];
-  const faq = [...faqBlock.matchAll(/<h3>([^<]+)<\/h3>\s*<p>([^<]+)<\/p>/g)];
-  assert.equal(faq.length, 6);
-  for (const [, question, answer] of faq) {
-    assert.match(html, new RegExp(question.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-    assert.match(html, new RegExp(answer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  }
+  const visible = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  assert.ok(visible.split(' ').length < 250, 'homepage visible copy should stay under 250 words');
 });
 
 test('guest guide keeps search, stay topics, and help contacts', () => {
