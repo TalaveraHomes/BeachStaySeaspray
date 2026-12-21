@@ -57,13 +57,18 @@ test('public pages have unique titles, descriptions, canonicals, and social tags
 test('homepage is conversion-focused and keeps guest guide off the fold', () => {
   const html = read('index.html');
   assert.match(html, /Check Dates &amp; Rates/);
-  assert.match(html, /Owner Referral/);
-  assert.match(html, /10% off standard rental rates/);
+  assert.match(html, /Stay as Our Guest/);
+  assert.match(html, /preferred guest rates/);
+  assert.doesNotMatch(html, /10%/);
   assert.match(html, /seaspray-hero-beach-boardwalk-emerald-gulf\.webp/);
   assert.match(html, /Courtyard Balcony/);
   assert.doesNotMatch(html, /Gulf-view balcony|bunk bed/i);
-  assert.match(read('availability.html'), /Owner Referral/);
-  assert.match(read('availability.html'), /booked and confirmed directly with Seaspray/);
+  const availability = read('availability.html');
+  assert.match(availability, /Stay as Our Guest/);
+  assert.match(availability, /preferred guest rates/);
+  assert.match(availability, /front desk/);
+  assert.doesNotMatch(availability, /10%/);
+  assert.doesNotMatch(read('rates.js'), /10%/);
   assert.match(html, /href="\/guest-guide"/);
   assert.doesNotMatch(html, /Already staying/i);
   assert.doesNotMatch(html, /Open Guest Guide/i);

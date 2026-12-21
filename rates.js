@@ -19,7 +19,7 @@ function renderQuote(quote){
  setText('rate-direct',money(quote.beachStayRent));
  setText('rate-save',money(quote.savings));
  setText('rate-meta',quote.nights+(quote.nights===1?' night':' nights')+' · '+quote.guests+(quote.guests===1?' guest':' guests')+' · rent only, before fees and tax');
- setText('rate-status','Verified from Seaspray’s live 202C quote. Request these dates as an Owner Referral to save 10% off Seaspray’s listed rate. Seaspray Condominiums’ rental office books and confirms the reservation.');
+ setText('rate-status','Verified from Seaspray’s live 202C quote. The BeachStay amount is the preferred guest rate for these dates. Seaspray’s front desk books and confirms the reservation.');
  show('rate-compare',true);
  show('rate-empty',false);
 }
