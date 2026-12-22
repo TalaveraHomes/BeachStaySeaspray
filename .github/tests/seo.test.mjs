@@ -67,6 +67,17 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /Private, Gated, and<br> Room to Roam/);
   assert.match(html, /Seaspray is a private, gated property with on-site security during high season\. It sits next to miles of undeveloped beach, made for endless early-morning walks, with plenty of room to spread out even on the busiest days\./);
   assert.match(html, /class="stay-glance"[\s\S]*class="stay-overview"[\s\S]*id="gallery"/);
+  assert.match(html, /What guests say/);
+  assert.match(html, /Rejane Teixeira/);
+  assert.match(html, /Perfect family beach getaway/);
+  assert.match(html, /We loved our stay at this beachfront condo/);
+  assert.match(html, /Gene Wurst/);
+  assert.match(html, /This was a vacation where you go and relax/);
+  assert.match(html, /Priscilla Giacomelli/);
+  assert.match(html, /I highly recommend it—an incredible place for the beach, leisure, and relaxation/);
+  assert.match(html, /https:\/\/www\.facebook\.com\/STENSRUDS\/reviews/);
+  assert.match(html, /Read reviews on Facebook/);
+  assert.doesNotMatch(html, /Bryan Shreve|aggregateRating|star rating|5-star|4\.9/i);
   assert.match(html, /At Seaspray Resort/);
   assert.match(html, /Private Beach Access/);
   assert.match(html, /Resort Sauna/);
@@ -109,8 +120,11 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /"@type": \["VacationRental", "LodgingBusiness"\]/);
   assert.match(html, /1530 Miracle Strip Pkwy SE, Unit 202C/);
   assert.match(html, /\+1-210-818-2745/);
-  const visible = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  assert.ok(visible.split(' ').length < 520, 'homepage visible copy should stay concise');
+  const marketing = html.replace(/<section class="stay-reviews"[\s\S]*?<\/section>/, ' ');
+  const visible = marketing.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  assert.ok(visible.split(' ').length < 520, 'homepage marketing copy should stay concise');
+  assert.match(availability, /Read reviews on Facebook/);
+  assert.match(availability, /Priscilla Giacomelli/);
 });
 
 test('guest guide keeps search, stay topics, and help contacts', () => {
