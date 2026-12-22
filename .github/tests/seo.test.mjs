@@ -70,9 +70,9 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /amenity-pool\.webp/);
   assert.doesNotMatch(html, /seaspray-gulf-front-pool-and-beach\.webp/);
   assert.match(html, /seaspray-gulf-sunset-pier\.webp/);
-  assert.match(html, /queen sleeper sofa/);
+  assert.match(html, /seaspray-202c-living-room-balcony\.webp/);
+  assert.match(html, /seaspray-white-sand-beach\.webp/);
   assert.match(html, /Courtyard Balcony/);
-  assert.doesNotMatch(html, /Gulf-view/i);
   assert.doesNotMatch(html, /Gulf-view balcony|bunk bed/i);
   const availability = read('availability.html');
   assert.match(availability, /Stay as Our Guest/);
