@@ -298,8 +298,9 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .book-page .request-book:disabled{opacity:.72;cursor:not-allowed}
 .book-page .stay-summary{scroll-margin-top:5.5rem}
 .book-page .stay-dates,.book-page .stay-nights{margin:.15rem 0;font-weight:700}
-.book-page .stay-savings{display:inline-flex;margin:.55rem 0 .2rem;padding:.35rem .65rem;background:#e7f3ea;color:#163a2e;font-weight:750}
-.book-page .seaspray-total{margin:.15rem 0 .4rem;color:#6a787c;text-decoration:line-through}
+.book-page .stay-savings{display:inline-flex;margin:.85rem 0 .35rem;padding:.45rem .8rem;background:#1f6b4a;color:#f4e2b8;font-weight:800;letter-spacing:.01em}
+.book-page .stay-total-amounts{display:inline-flex;align-items:baseline;gap:.55rem}
+.book-page .seaspray-total{color:#6a787c;text-decoration:line-through;font-size:1.05rem}
 .book-modal{border:0;padding:0;background:transparent;width:min(calc(100% - 1.5rem),34rem);max-height:min(92vh,46rem);margin:auto}
 .book-modal::backdrop{background:#0b1c25d9}
 .book-modal-card{position:relative;background:#fffdfa;border:1px solid #e0d3bc;padding:1.15rem 1.1rem 1.25rem;max-height:min(92vh,46rem);overflow:auto}

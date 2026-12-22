@@ -26,7 +26,7 @@
 <meta name="twitter:description" content="See open nights for the Okaloosa Island beachfront condo, compare live rates, and send a stay request.">
 <meta name="twitter:image" content="https://beachstayseaspray.com/emerald-coast.webp">
 <link rel="icon" href="/favicon.ico?v=3" sizes="any"><link rel="icon" href="/favicon-32x32.png?v=3" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3"><link rel="manifest" href="/site.webmanifest?v=3">
-<link rel="stylesheet" href="/styles.css?v=25">
+<link rel="stylesheet" href="/styles.css?v=26">
 </head>
 <body class="book-page">
 <header class="mast"><div class="shell mast-inner">
@@ -52,10 +52,9 @@
  <p id="stay-dates" class="stay-dates"></p>
  <p id="stay-nights" class="stay-nights"></p>
  <p id="snowbird-badge" class="book-offer" hidden>Snowbird Rate</p>
- <p id="stay-savings" class="stay-savings" hidden></p>
  <dl id="stay-lines" class="stay-lines"></dl>
- <p class="stay-total-line"><span id="stay-total-label">Estimated total</span><strong id="stay-total-value"></strong></p>
- <p id="seaspray-total" class="seaspray-total" hidden></p>
+ <p id="stay-savings" class="stay-savings" hidden></p>
+ <p class="stay-total-line"><span id="stay-total-label">Estimated total</span><span class="stay-total-amounts"><s id="seaspray-total" class="seaspray-total" hidden></s><strong id="stay-total-value"></strong></span></p>
  <p id="rate-status" class="rate-status" role="status">Select check-in and checkout dates to see the stay total.</p>
  <p class="notice">This request does not reserve the stay.</p>
  <button class="action request-book" id="book-now" type="button" hidden>Book Now</button>
@@ -67,7 +66,7 @@
   <div class="book-modal-summary">
    <p id="modal-dates" class="request-date"></p>
    <p id="modal-savings" class="stay-savings" hidden></p>
-   <p class="stay-total-line"><span>All-in Total</span><strong id="modal-total"></strong></p>
+   <p class="stay-total-line"><span>All-in Total</span><span class="stay-total-amounts"><s id="modal-seaspray-total" class="seaspray-total" hidden></s><strong id="modal-total"></strong></span></p>
   </div>
   <form id="stay-form">
   <div class="request-fields">
@@ -120,7 +119,7 @@
  <nav class="footer-links" aria-label="Footer"><a href="/">Homepage</a><a href="/guest-guide">Guest Guide</a></nav>
 </div></footer>
 <script src="/rates-config.js?v=2"></script>
-<script src="/rates.js?v=5"></script>
+<script src="/rates.js?v=6"></script>
 <script>
 const $=id=>document.getElementById(id), api='/api/availability', zone='America/Chicago';
 const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(({type,value})=>[type,value])); const today=parts.year+'-'+parts.month+'-'+parts.day;
@@ -179,6 +178,24 @@ function loadStayRates(){
  ratesApi.renderStay(stayQuote);
  void loadSeasprayComparison();
 }
+async function seasprayListedRent(arrival,departure,guests){
+ try{
+  const r=await fetch('/api/202c-rates?arrival='+encodeURIComponent(arrival)+'&departure='+encodeURIComponent(departure)+'&guests='+guests,{headers:{Accept:'application/json'}});
+  const data=await r.json();
+  const rent=Number(data?.quote?.listedRent)/100;
+  if(data?.verified&&rent>0)return rent;
+ }catch{}
+ try{
+  const quoteUrl=new URL('https://www.seaspraycondos.com/wp-json/lmpm/v1/properties/SXRlbTo1Njk4Nw==/property-items/search');
+  for(const [key,value] of Object.entries({page:1,size:50,exclusive:'false',start:arrival,end:departure,startDate:arrival,endDate:departure,adults:guests,pms_id:'SXRlbTo1Njk4Nw==',listing_type:1}))
+   quoteUrl.searchParams.set(key,value);
+  const r=await fetch(quoteUrl,{headers:{Accept:'application/json'}});
+  const quote=await r.json();
+  const rent=Number(quote?.cost_summary?.item?.subtotal?.deal);
+  if(quote?.property_id==='SXRlbTo1Njk4Nw=='&&quote.start_date===arrival&&quote.end_date===departure&&quote.unavailable===false&&rent>0)return rent;
+ }catch{}
+ return 0;
+}
 async function loadSeasprayComparison(){
  const ratesApi=globalThis.BeachStayRates;
  const token=++compareToken;
@@ -187,11 +204,8 @@ async function loadSeasprayComparison(){
  if(!stayQuote||stayQuote.snowbird||!ratesApi)return;
  try{
   const guests=Number($('stay-guests')?.value)||2;
-  const r=await fetch('/api/202c-rates?arrival='+encodeURIComponent(start)+'&departure='+encodeURIComponent(end)+'&guests='+guests,{headers:{Accept:'application/json'}});
-  const data=await r.json();
-  if(token!==compareToken||!data?.verified||!data.quote)return;
-  const seasprayRent=Number(data.quote.listedRent)/100;
-  if(!(seasprayRent>0))return;
+  const seasprayRent=await seasprayListedRent(start,end,guests);
+  if(token!==compareToken||!(seasprayRent>0))return;
   const seaspray=ratesApi.allInFromRent(seasprayRent,stayQuote.nights);
   staySavings=ratesApi.savingsAgainst(stayQuote.total,seaspray.total);
   ratesApi.renderSavings(staySavings);
@@ -240,6 +254,11 @@ function fillModalSummary(){
  if(modalSavings){
   modalSavings.hidden=!staySavings;
   modalSavings.textContent=staySavings?$('stay-savings').textContent:'';
+ }
+ const modalSeaspray=$('modal-seaspray-total');
+ if(modalSeaspray){
+  modalSeaspray.hidden=!staySavings;
+  modalSeaspray.textContent=staySavings?globalThis.BeachStayRates.money(staySavings.seasprayTotal):'';
  }
 }
 function openBookModal(){

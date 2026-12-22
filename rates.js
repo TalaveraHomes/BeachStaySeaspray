@@ -125,7 +125,7 @@ function renderSavings(savings){
   return;
  }
  badge.hidden=false;
- badge.textContent='Save '+savings.percent+'% ('+money(savings.amount)+') vs. Seaspray';
+ badge.textContent=savings.percent+'% off · Save '+money(savings.amount)+' vs. Seaspray';
  seaspray.hidden=false;
  seaspray.textContent=money(savings.seasprayTotal);
 }

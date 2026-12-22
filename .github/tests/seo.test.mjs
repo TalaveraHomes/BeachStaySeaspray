@@ -111,6 +111,8 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.doesNotMatch(availability, /mailto:/);
   assert.match(availability, /Online stay requests are not open yet/);
   assert.match(availability, /We'll confirm availability and lock in your Owner Referral rate—usually within minutes/);
+  assert.match(availability, /seaspraycondos\.com\/wp-json\/lmpm\/v1\/properties/);
+  assert.match(read('rates.js'), /% off · Save /);
   assert.doesNotMatch(availability, /ASAP|Automatic sending activates on beachstayseaspray\.com/);
   assert.doesNotMatch(availability, /10%/);
   assert.doesNotMatch(read('rates.js'), /10%/);

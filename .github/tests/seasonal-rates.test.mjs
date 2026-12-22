@@ -75,4 +75,11 @@ test('savings badge requires a real all-in discount of at least 1 percent and 1 
   const savings=rates.savingsAgainst(736.05,900);
   assert.equal(savings.amount,163.95);
   assert.equal(savings.percent,18);
+  const july=rates.quoteStay('2027-07-09','2027-07-16');
+  assert.equal(july.total,3308.49);
+  const seaspray=rates.allInFromRent(2929,7);
+  assert.equal(seaspray.total,3620.37);
+  const live=rates.savingsAgainst(july.total,seaspray.total);
+  assert.equal(live.amount,311.88);
+  assert.equal(live.percent,9);
 });
