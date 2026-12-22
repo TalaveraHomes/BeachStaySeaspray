@@ -340,9 +340,9 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .stay-book .stay-cta{margin:.4rem 0 1.1rem}
 .stay-trust{font-size:.95rem}
 .stay-trust a{color:#f4e2b8}
-.lightbox{position:relative;border:0;padding:0;background:transparent;max-width:min(96vw,52rem);margin:auto}
+.lightbox{position:relative;border:0;padding:0;background:transparent;width:max-content;max-width:min(96vw,72rem);margin:auto}
 .lightbox::backdrop{background:#0b1c25d9}
-.lightbox img{display:block;width:auto;max-width:96vw;height:auto;max-height:86vh;object-fit:contain;background:#10272f;margin:0 auto}
+.lightbox img{display:block;width:auto;max-width:min(96vw,72rem);height:auto;max-height:86vh;object-fit:contain;background:#10272f;margin:0 auto}
 .lightbox-close{position:absolute;top:.6rem;right:.6rem;border:0;background:#10272fcc;color:#fff;padding:.4rem .7rem}
 @media(max-width:56rem){
  .room-grid,.place-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
