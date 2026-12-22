@@ -332,10 +332,10 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 @media (prefers-reduced-motion: reduce){
  .stay-hero-video{display:none}
 }
-.stay-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#10272f22 0%,#10272f55 42%,#0b2028d9 100%)}
+.stay-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#10272f00 0%,#10272f14 46%,#0b20284d 78%,#0b202873 100%)}
 .stay-hero-copy{width:min(calc(100% - 3rem),72rem);margin:0 auto 3.2rem}
-.stay-home h1{max-width:none;font-size:clamp(2.3rem,5.4vw,4.4rem);line-height:.95;margin:0 0 .7rem;color:#fffdf8}
-.stay-hero-copy p{margin:0 0 1.15rem;font-size:1.05rem;letter-spacing:.04em;color:#f4ead8}
+.stay-home h1{max-width:none;font-size:clamp(2.3rem,5.4vw,4.4rem);line-height:.95;margin:0 0 .7rem;color:#fffdf8;text-shadow:0 1px 2px #0b2028d9,0 8px 22px #0b2028a6}
+.stay-hero-copy p{margin:0 0 1.15rem;font-size:1.05rem;letter-spacing:.04em;color:#fff8ea;text-shadow:0 1px 2px #0b2028d9,0 6px 16px #0b202899}
 .stay-cta{display:inline-flex;align-items:center;justify-content:center;min-height:2.9rem;padding:.55rem 1.15rem;background:#f4e2b8;color:#10272f;text-decoration:none;font-weight:700;border:1px solid #f4e2b8}
 .stay-cta:hover{background:#fffdf8}
 .stay-glance{padding:1.35rem 0;border-bottom:1px solid #e4d9c6;background:#fffdf8}
@@ -347,12 +347,10 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .stay-gallery,.stay-book,.stay-amenities{padding:clamp(2.4rem,6vw,4.6rem) 0}
 .stay-amenities{background:#fffdf8;border-block:1px solid #e4d9c6}
 .stay-amenities h2{font-size:clamp(2rem,4vw,3rem);margin:0 0 1.3rem}
-.grounds-photos{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:1.15rem;align-items:start;margin:0 0 1.3rem}
-.grounds-aerial,.grounds-courtyard{margin:0}
-.grounds-aerial .photo-open,.grounds-courtyard .photo-open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.grounds-aerial{margin:0 0 1.3rem}
+.grounds-aerial .photo-open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .grounds-aerial img{display:block;width:100%;height:auto;aspect-ratio:1600/1676;object-fit:contain;object-position:center;background:#e7dfcd}
-.grounds-courtyard img{display:block;width:100%;height:auto;object-fit:contain;object-position:center;background:#e7dfcd}
-.grounds-aerial figcaption,.grounds-courtyard figcaption{margin-top:.5rem;color:#4b5a60}
+.grounds-aerial figcaption{margin-top:.5rem;color:#4b5a60}
 .amenity-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
 .amenity-cards article{padding:0 0 1rem;border:1px solid #e4d9c6;background:#f7f3eb;overflow:hidden}
 .amenity-cards img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:#e7dfcd}
@@ -362,7 +360,6 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .amenity-cards .amenity-feature img{aspect-ratio:1248/832;object-fit:contain;object-position:center}
 .stay-gallery h2,.stay-book h2{font-size:clamp(2rem,4vw,3rem);margin:0 0 1.3rem}
 .room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.15rem 1rem}
-.stay-gallery .sunset-banner,.stay-gallery .place-banner{margin:1.8rem 0 0}
 .stay-gallery figure{margin:0}
 .stay-gallery .photo-open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .room-grid img,.place-banner img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:#e7dfcd}
@@ -370,6 +367,9 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .stay-gallery figcaption{margin-top:.5rem;color:#4b5a60}
 .stay-gallery figcaption strong{display:block;color:#18313a;font-size:.98rem;font-weight:700}
 .stay-gallery figcaption span{display:block;margin-top:.2rem;font-size:.88rem;line-height:1.4}
+.stay-amenities .place-banner,.stay-amenities .sunset-banner{margin:1.3rem 0 0}
+.stay-amenities .place-banner .photo-open,.stay-amenities .sunset-banner .photo-open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.stay-amenities .place-banner figcaption,.stay-amenities .sunset-banner figcaption{margin-top:.5rem;color:#4b5a60}
 .stay-reviews{padding:clamp(2.4rem,6vw,4.6rem) 0;background:#fffdf8;border-top:1px solid #e4d9c6}
 .stay-reviews h2{font-size:clamp(2rem,4vw,3rem);margin:0 0 1.3rem}
 .review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
@@ -404,9 +404,6 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
  .room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .stay-glance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .amenity-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
- .grounds-photos{grid-template-columns:1fr}
- .grounds-courtyard .photo-open{width:min(100%,20rem);margin-inline:auto}
- .grounds-courtyard figcaption{text-align:center}
 }
 @media(max-width:46rem){
  .stay-hero{min-height:78vh}
