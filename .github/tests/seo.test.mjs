@@ -92,6 +92,8 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /amenity-pool\.webp/);
   assert.match(html, /amenity-courtyard\.webp/);
   assert.match(html, /seaspray-aerial-grounds\.webp\?v=2/);
+  assert.match(html, /src="\/seaspray-aerial\.webp"/);
+  assert.match(html, /Courtyard lawns, pool, and beach walkovers/);
   assert.match(html, /Open Courtyard Lawn/);
   assert.doesNotMatch(html, /dog-friendly|pet-friendly/i);
   assert.doesNotMatch(html, /Palm-Lined Courtyard/);
@@ -175,4 +177,19 @@ test('images on marketing and guide pages have alt text', () => {
       assert.match(img, /\balt="[^"]+"/);
     }
   }
+});
+
+test('public pages include Facebook and Instagram follow links', () => {
+  for (const file of ['index.html', 'guest-guide.html', 'availability.html', 'property-map.html', 'feedback.html', 'guestbook.html', 'chat.html', '404.html']) {
+    const html = read(file);
+    assert.match(html, /https:\/\/www\.facebook\.com\/STENSRUDS\//);
+    assert.match(html, /https:\/\/www\.instagram\.com\/beachstayseaspray\//);
+    assert.match(html, /aria-label="BeachStay Seaspray on Facebook"/);
+    assert.match(html, /aria-label="BeachStay Seaspray on Instagram"/);
+    assert.match(html, /target="_blank" rel="noopener noreferrer"/);
+  }
+  const home = read('index.html');
+  assert.match(home, /class="stay-follow"/);
+  assert.match(home, /class="footer-social"/);
+  assert.doesNotMatch(home, /Courtyard lawns, pool, and beach walkovers[\s\S]{0,40}\b0[1-9]\b/);
 });
