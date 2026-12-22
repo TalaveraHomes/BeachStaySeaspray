@@ -92,8 +92,9 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /amenity-pool\.webp/);
   assert.match(html, /amenity-courtyard\.webp/);
   assert.match(html, /seaspray-aerial-grounds\.webp\?v=2/);
-  assert.match(html, /src="\/seaspray-aerial\.webp"/);
-  assert.match(html, /Courtyard lawns, pool, and beach walkovers/);
+  assert.match(html, /Courtyard lawns, pool, and Gulf beachfront/);
+  assert.doesNotMatch(html, /seaspray-aerial\.webp/);
+  assert.doesNotMatch(html, /Courtyard lawns, pool, and beach walkovers/);
   assert.match(html, /Open Courtyard Lawn/);
   assert.doesNotMatch(html, /dog-friendly|pet-friendly/i);
   assert.doesNotMatch(html, /Palm-Lined Courtyard/);
@@ -103,6 +104,22 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /seaspray-white-sand-beach\.webp/);
   assert.match(html, /Courtyard Balcony/);
   assert.doesNotMatch(html, /Gulf-view balcony|bunk bed/i);
+  const unitGallery = html.match(/id="gallery"[\s\S]*?<\/section>/)[0];
+  const resortGallery = html.match(/class="stay-amenities"[\s\S]*?<\/section>/)[0];
+  assert.doesNotMatch(unitGallery, /seaspray-white-sand-beach\.webp|seaspray-gulf-sunset-pier\.webp/);
+  assert.match(resortGallery, /seaspray-white-sand-beach\.webp/);
+  assert.match(resortGallery, /seaspray-gulf-sunset-pier\.webp/);
+  const unitOrder = ['Living Room', 'Living Room to Balcony', 'Dining Area', 'Full Kitchen', 'Primary Bedroom', 'Full Bathroom', 'Second Bedroom', 'Courtyard Balcony'];
+  const resortOrder = ['Courtyard lawns, pool, and Gulf beachfront', 'Open Courtyard Lawn', 'Picnic Deck &amp; Grills', 'Playground', 'Fitness Center (Gym)', 'Resort Sauna', 'Beachfront Pool &amp; Sun Deck', 'Private Beach Access', 'White-Sand Beach', 'Okaloosa Island Sunsets'];
+  for (const [section, labels] of [[unitGallery, unitOrder], [resortGallery, resortOrder]]) {
+    let cursor = 0;
+    for (const label of labels) {
+      const next = section.indexOf(label, cursor);
+      assert.ok(next >= 0, label + ' should appear in gallery order');
+      cursor = next + label.length;
+    }
+  }
+  assert.match(read('property-map.html'), /src="\/seaspray-aerial\.webp"/);
   const availability = read('availability.html');
   assert.match(availability, /Stay as Our Guest/);
   assert.match(availability, /preferred guest rates/);
@@ -191,5 +208,5 @@ test('public pages include Facebook and Instagram follow links', () => {
   const home = read('index.html');
   assert.match(home, /class="stay-follow"/);
   assert.match(home, /class="footer-social"/);
-  assert.doesNotMatch(home, /Courtyard lawns, pool, and beach walkovers[\s\S]{0,40}\b0[1-9]\b/);
+  assert.doesNotMatch(home, /\b0[1-9]\b/);
 });
