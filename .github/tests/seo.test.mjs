@@ -1,0 +1,178 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+const read = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8');
+const pages = {
+  'index.html': {
+    title: 'Beachfront Condo on Okaloosa Island | BeachStay Seaspray 202C',
+    canonical: 'https://beachstayseaspray.com/'
+  },
+  'guest-guide.html': {
+    title: 'Guest Guide for Seaspray 202C | BeachStay Seaspray',
+    canonical: 'https://beachstayseaspray.com/guest-guide'
+  },
+  'availability.html': {
+    title: 'Check Availability | BeachStay Seaspray 202C',
+    canonical: 'https://beachstayseaspray.com/availability'
+  },
+  'property-map.html': {
+    title: 'Property Map | BeachStay Seaspray 202C',
+    canonical: 'https://beachstayseaspray.com/property-map'
+  },
+  'feedback.html': {
+    title: 'Feedback &amp; Reviews | BeachStay Seaspray 202C',
+    canonical: 'https://beachstayseaspray.com/feedback'
+  },
+  'guestbook.html': {
+    title: 'Guest Book | BeachStay Seaspray 202C',
+    canonical: 'https://beachstayseaspray.com/guestbook'
+  },
+  'chat.html': {
+    title: 'Chat with Us | BeachStay Seaspray 202C',
+    canonical: 'https://beachstayseaspray.com/chat'
+  },
+  '404.html': {
+    title: 'Page not found | BeachStay Seaspray 202C',
+    canonical: 'https://beachstayseaspray.com/404.html'
+  }
+};
+
+test('public pages have unique titles, descriptions, canonicals, and social tags', () => {
+  const titles = new Set();
+  for (const [file, expected] of Object.entries(pages)) {
+    const html = read(file);
+    assert.match(html, new RegExp('<title>' + expected.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</title>'));
+    assert.match(html, /<meta name="description" content="[^"]{40,}">/);
+    assert.match(html, new RegExp('<link rel="canonical" href="' + expected.canonical.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '">'));
+    for (const tag of ['og:title', 'og:description', 'og:url', 'og:type', 'og:image', 'twitter:card', 'twitter:title', 'twitter:description', 'twitter:image']) {
+      assert.match(html, new RegExp(tag));
+    }
+    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, file + ' should have one h1');
+    assert.match(html, /favicon\.ico\?v=3/);
+    assert.match(html, /apple-touch-icon\.png\?v=3/);
+    assert.match(html, /site\.webmanifest\?v=3/);
+    assert.doesNotMatch(html, /favicon\.svg"/);
+    titles.add(expected.title);
+  }
+  assert.equal(titles.size, Object.keys(pages).length);
+});
+
+test('homepage is conversion-focused and keeps guest guide off the fold', () => {
+  const html = read('index.html');
+  assert.match(html, /Check Dates &amp; Rates/);
+  assert.match(html, /Stay as Our Guest/);
+  assert.match(html, /preferred guest rates/);
+  assert.match(html, /Owner Referral/);
+  assert.match(html, /Private, Gated, and<br> Room to Roam/);
+  assert.match(html, /Seaspray is a private, gated property with on-site security during high season\. It sits next to miles of undeveloped beach, made for endless early-morning walks, with plenty of room to spread out even on the busiest days\./);
+  assert.match(html, /class="stay-glance"[\s\S]*class="stay-overview"[\s\S]*id="gallery"/);
+  assert.match(html, /What guests say/);
+  assert.match(html, /GUEST REVIEWS/);
+  assert.doesNotMatch(html, /VERIFIED ON FACEBOOK/);
+  assert.equal((html.match(/aria-label="5 out of 5 stars"/g) || []).length, 3);
+  assert.equal((html.match(/★★★★★/g) || []).length, 3);
+  assert.match(html, /Rejane Teixeira/);
+  assert.match(html, /Perfect family beach getaway/);
+  assert.match(html, /We loved our stay at this beachfront condo/);
+  assert.match(html, /Gene Wurst/);
+  assert.match(html, /This was a vacation where you go and relax/);
+  assert.match(html, /Priscilla Giacomelli/);
+  assert.match(html, /I highly recommend it—an incredible place for the beach, leisure, and relaxation/);
+  assert.match(html, /https:\/\/www\.facebook\.com\/STENSRUDS\/reviews/);
+  assert.match(html, /Read reviews on Facebook/);
+  assert.doesNotMatch(html, /Bryan Shreve|aggregateRating|4\.9/i);
+  assert.match(html, /At Seaspray Resort/);
+  assert.match(html, /Private Beach Access/);
+  assert.match(html, /Resort Sauna/);
+  assert.doesNotMatch(html, /pet-friendly|Gulf-view/i);
+  assert.doesNotMatch(html, /10%/);
+  assert.match(html, /seaspray-hero-beach-boardwalk-emerald-gulf\.webp/);
+  assert.match(html, /hero-loop\.mp4/);
+  assert.match(html, /amenity-pool\.webp/);
+  assert.match(html, /amenity-courtyard\.webp/);
+  assert.match(html, /seaspray-aerial-grounds\.webp\?v=2/);
+  assert.match(html, /Open Courtyard Lawn/);
+  assert.doesNotMatch(html, /dog-friendly|pet-friendly/i);
+  assert.doesNotMatch(html, /Palm-Lined Courtyard/);
+  assert.doesNotMatch(html, /seaspray-gulf-front-pool-and-beach\.webp/);
+  assert.match(html, /seaspray-gulf-sunset-pier\.webp/);
+  assert.match(html, /seaspray-202c-living-room-balcony\.webp/);
+  assert.match(html, /seaspray-white-sand-beach\.webp/);
+  assert.match(html, /Courtyard Balcony/);
+  assert.doesNotMatch(html, /Gulf-view balcony|bunk bed/i);
+  const availability = read('availability.html');
+  assert.match(availability, /Stay as Our Guest/);
+  assert.match(availability, /preferred guest rates/);
+  assert.match(availability, /Owner Referral/);
+  assert.match(availability, /front desk/);
+  assert.match(availability, /Book Now/);
+  assert.match(availability, /id="stay-total"[\s\S]*id="book-modal"[\s\S]*class="legend/);
+  assert.doesNotMatch(availability, /First-time guest|Welcome Credit|welcome credit/i);
+  assert.doesNotMatch(read('rates.js'), /welcomeCredit|First-time|Welcome Credit/);
+  assert.doesNotMatch(read('rates-config.js'), /welcomeCredit/);
+  assert.match(availability, /\/api\/stay-request/);
+  assert.match(availability, /name="website"/);
+  assert.match(availability, /Request sent\. Reference/);
+  assert.doesNotMatch(availability, /mailto:/);
+  assert.match(availability, /Online stay requests are not open yet/);
+  assert.match(availability, /We'll confirm availability and lock in your Owner Referral rate—usually within minutes/);
+  assert.match(availability, /seaspraycondos\.com\/wp-json\/lmpm\/v1\/properties/);
+  assert.match(read('rates.js'), /% off · Save /);
+  assert.doesNotMatch(availability, /ASAP|Automatic sending activates on beachstayseaspray\.com/);
+  assert.doesNotMatch(availability, /10%/);
+  assert.doesNotMatch(read('rates.js'), /10%/);
+  assert.match(html, /href="\/guest-guide"/);
+  assert.doesNotMatch(html, /Already staying/i);
+  assert.doesNotMatch(html, /Open Guest Guide/i);
+  assert.doesNotMatch(html, /id="directory-search"/);
+  assert.match(html, /"@type": \["VacationRental", "LodgingBusiness"\]/);
+  assert.match(html, /1530 Miracle Strip Pkwy SE, Unit 202C/);
+  assert.match(html, /\+1-210-818-2745/);
+  const marketing = html.replace(/<section class="stay-reviews"[\s\S]*?<\/section>/, ' ');
+  const visible = marketing.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  assert.ok(visible.split(' ').length < 520, 'homepage marketing copy should stay concise');
+  assert.match(availability, /Read reviews on Facebook/);
+  assert.match(availability, /Priscilla Giacomelli/);
+});
+
+test('guest guide keeps search, stay topics, and help contacts', () => {
+  const html = read('guest-guide.html');
+  for (const id of ['directory-search', 'search', 'topics', 'help', 'sheet', 'wifi']) {
+    assert.match(html, new RegExp(id === 'wifi' ? 'data-topic="wifi"' : 'id="' + id + '"'));
+  }
+  for (const topic of ['wifi', 'parking', 'tv', 'checkin', 'checkout', 'laundry', 'service', 'extras']) {
+    assert.match(html, new RegExp('data-topic="' + topic + '"'));
+  }
+  assert.match(html, /tel:\+18004282726/);
+  assert.match(html, /href="\/chat"/);
+});
+
+test('site icons use the approved boardwalk photo', () => {
+  const svg = read('favicon.svg');
+  assert.doesNotMatch(svg, /#0a3348|#a8d9d0/);
+  assert.match(svg, /data:image\/png;base64,/);
+  const manifest = JSON.parse(read('site.webmanifest'));
+  assert.equal(manifest.icons.length, 2);
+  for (const icon of manifest.icons) assert.match(icon.src, /favicon-(192|512)x(192|512)\.png\?v=3/);
+});
+
+test('robots and sitemap declare the public site', () => {
+  const robots = read('robots.txt');
+  const sitemap = read('sitemap.xml');
+  assert.match(robots, /Allow: \//);
+  assert.match(robots, /Sitemap: https:\/\/beachstayseaspray.com\/sitemap.xml/);
+  for (const path of ['/', '/guest-guide', '/availability', '/property-map', '/feedback', '/guestbook', '/chat']) {
+    assert.match(sitemap, new RegExp('<loc>https://beachstayseaspray.com' + path.replace('/', '\\/') + '</loc>'));
+  }
+  assert.doesNotMatch(sitemap, /owner-rates/);
+});
+
+test('images on marketing and guide pages have alt text', () => {
+  for (const file of ['index.html', 'guest-guide.html', 'property-map.html']) {
+    const html = read(file);
+    for (const img of html.match(/<img\b[^>]*>/g) || []) {
+      assert.match(img, /\balt="[^"]+"/);
+    }
+  }
+});

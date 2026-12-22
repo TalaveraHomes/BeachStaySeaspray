@@ -1,0 +1,12 @@
+{
+  "name": "BeachStay Seaspray",
+  "short_name": "Seaspray 202C",
+  "icons": [
+    {"src": "/favicon-192x192.png?v=3", "sizes": "192x192", "type": "image/png"},
+    {"src": "/favicon-512x512.png?v=3", "sizes": "512x512", "type": "image/png"}
+  ],
+  "theme_color": "#10272f",
+  "background_color": "#f7f5ef",
+  "display": "browser",
+  "start_url": "/"
+}

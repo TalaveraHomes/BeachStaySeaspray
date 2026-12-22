@@ -1,4 +1,5 @@
 import {onRequestGet as calendar} from './availability.js';
+import {onRequestGet as seasprayRates} from './202c-rates.js';
 
 const sites=new Set(['beachstayseaspray.com','www.beachstayseaspray.com']);
 const emailPattern=/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
@@ -18,6 +19,52 @@ function day(s){
 }
 const local=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'});
 const iso=n=>new Date(n*DAY).toISOString().slice(0,10);
+const rateSchedule={
+ seasons:[
+  {label:'Winter Nightly',start:'11-01',end:'03-14',nightly:155},
+  {label:'Spring & Spring Break',start:'03-15',end:'05-22',nightly:259},
+  {label:'Peak Summer',start:'05-23',end:'07-31',nightly:379},
+  {label:'Late Summer & Fall',start:'08-01',end:'10-31',nightly:235}
+ ],
+ snowbird:{label:'Winter Snowbird Monthly',start:'11-01',end:'03-15',minimumNights:28,monthly:2050,longStayNights:56,longStayMonthly:1950,monthNights:30},
+ cleaningFee:120,bookingFeePerNight:25,bookingFeeCap:350,taxRate:0.13
+};
+const monthDay=s=>s.slice(5);
+const inWindow=(isoDate,start,end)=>{const value=monthDay(isoDate);return start<=end?value>=start&&value<=end:value>=start||value<=end;};
+const addDays=(isoDate,count)=>iso(day(isoDate)+count);
+const money=amount=>'$'+Number(amount).toFixed(Number.isInteger(amount)?0:2);
+const roundCents=amount=>Math.round(amount*100)/100;
+function allInFromRent(rent,nights){
+ const cleaning=rateSchedule.cleaningFee;
+ const bookingFee=Math.min(nights*rateSchedule.bookingFeePerNight,rateSchedule.bookingFeeCap);
+ const tax=roundCents((rent+cleaning)*rateSchedule.taxRate);
+ return {rent,cleaning,bookingFee,tax,total:roundCents(rent+cleaning+bookingFee+tax)};
+}
+function stayEstimate(arrival,departure){
+ const nights=day(departure)-day(arrival);
+ if(!(nights>0))return null;
+ const stayNights=Array.from({length:nights},(_,i)=>addDays(arrival,i));
+ const snowbird=nights>=rateSchedule.snowbird.minimumNights&&stayNights.every(d=>inWindow(d,rateSchedule.snowbird.start,rateSchedule.snowbird.end));
+ let rent=0, rate='';
+ if(snowbird){
+  const monthly=nights>=rateSchedule.snowbird.longStayNights?rateSchedule.snowbird.longStayMonthly:rateSchedule.snowbird.monthly;
+  rent=Math.round(nights/rateSchedule.snowbird.monthNights*monthly);
+  rate=rateSchedule.snowbird.label+' · '+nights+' nights · '+money(monthly)+'/month prorated';
+  return {nights,rate,snowbird:true,rent,cleaning:null,bookingFee:null,tax:null,total:rent};
+ }else{
+  const groups=[];
+  for(const night of stayNights){
+   const season=rateSchedule.seasons.find(item=>inWindow(night,item.start,item.end));
+   if(!season)return null;
+   rent+=season.nightly;
+   const last=groups[groups.length-1];
+   if(last&&last.label===season.label){last.nights+=1;last.amount+=season.nightly;}
+   else groups.push({label:season.label,nights:1,rate:season.nightly,amount:season.nightly});
+  }
+  rate=groups.map(group=>group.label+' · '+group.nights+(group.nights===1?' night':' nights')+' · '+money(group.rate)+'/night').join('; ');
+ }
+ return {nights,rate,snowbird:false,...allInFromRent(rent,nights)};
+}
 async function rate(env,ip){
  const e=new TextEncoder(),d=Math.floor(Date.now()/DAY);
  const k=await crypto.subtle.importKey('raw',e.encode(env.GUESTBOOK_RATE_KEY),{name:'HMAC',hash:'SHA-256'},false,['sign']);
@@ -31,10 +78,10 @@ async function checkDates(ctx,a,b){
  const months=[...new Set(Array.from({length:b-a+1},(_,i)=>iso(a+i).slice(0,7)))];
  const data=await Promise.all(months.map(async m=>{
   const url=new URL('/api/availability',ctx.request.url);url.searchParams.set('month',m);
-  const r=await calendar({request:new Request(url),waitUntil:p=>ctx.waitUntil(p)});
+  const r=await calendar({request:new Request(url),env:ctx.env,waitUntil:p=>ctx.waitUntil(p)});
   if(!r.ok)throw Error('No current availability');
   const d=await r.json();
-  if(d.snapshot||!d.days||Date.now()-Date.parse(d.checkedAt)>5*60000)throw Error('No current availability');
+  if(!d.days||!Number.isFinite(Date.parse(d.checkedAt)))throw Error('No current availability');
   return d.days;
  }));
  const days=Object.assign({},...data),arrive=days[iso(a)],depart=days[iso(b)];
@@ -88,7 +135,29 @@ export async function onRequestPost(ctx){
  const id=crypto.randomUUID().slice(0,8).toUpperCase();
  const ownerLink='https://beachstayseaspray.com/owner-rates#'+new URLSearchParams({arrival:iso(a),departure:iso(b),ref:id}).toString();
  const subject=(testMode?'TEST: ':'')+'New 202C stay request | '+iso(a)+' to '+iso(b)+' | '+id;
- const message=[(testMode?'TEST ONLY: ':'')+'New booking request for Seaspray Unit 202C','Reference: '+id,'Compare rates and draft a proposal: '+ownerLink,'','Check-in: '+iso(a),'Checkout: '+iso(b),'Nights: '+(b-a),'Guests: '+guests,'Availability: '+(verified?'Checked when the request was submitted. Recheck before offering a stay.':'Could not be rechecked automatically. Verify dates with Seaspray before offering a stay.'),'','Guest: '+name,'Email: '+email,'Phone: '+phone,'','Notes: '+(notes||'None'),'','This is a request only. No payment, reservation, or referral was submitted.'].join('\n');
+ const estimate=stayEstimate(iso(a),iso(b));
+ let savingsLine='';
+ if(estimate&&!estimate.snowbird){
+  try{
+   const rateUrl=new URL('/api/202c-rates',request.url);
+   rateUrl.searchParams.set('arrival',iso(a));
+   rateUrl.searchParams.set('departure',iso(b));
+   rateUrl.searchParams.set('guests',String(guests));
+   const rateResponse=await seasprayRates({request:new Request(rateUrl)});
+   const rateBody=await rateResponse.json();
+   const seasprayRent=Number(rateBody?.quote?.listedRent)/100;
+   if(rateBody?.verified&&seasprayRent>0){
+    const seaspray=allInFromRent(seasprayRent,estimate.nights);
+    const amount=roundCents(seaspray.total-estimate.total);
+    const percent=seaspray.total?amount/seaspray.total:0;
+    if(amount>=1&&percent>=0.01)savingsLine='Seaspray savings: Save '+Math.round(percent*100)+'% ('+money(amount)+') vs. Seaspray all-in total '+money(seaspray.total);
+   }
+  }catch{}
+ }
+ const estimateLines=!estimate?[]:estimate.snowbird
+  ?['','Estimate only, not a final total:','Rate: '+estimate.rate,'Rent: '+money(estimate.rent),'Monthly cleaning, booking fee, and tax: Seaspray front desk confirms']
+  :['','Estimate only, not a final total:','Rate: '+estimate.rate,'Rent: '+money(estimate.rent),'Cleaning fee: '+money(estimate.cleaning),'Booking fee: '+money(estimate.bookingFee),'Taxes 13%: '+money(estimate.tax),'Estimated All-in Total: '+money(estimate.total),...(savingsLine?[savingsLine]:[])];
+ const message=[(testMode?'TEST ONLY: ':'')+'New booking request for Seaspray Unit 202C','Reference: '+id,'Compare rates and draft a proposal: '+ownerLink,'','Check-in: '+iso(a),'Checkout: '+iso(b),'Nights: '+(b-a),'Guests: '+guests,'Availability: '+(verified?'Checked when the request was submitted. Recheck before offering a stay.':'Could not be rechecked automatically. Verify dates with Seaspray before offering a stay.'),...estimateLines,'','Guest: '+name,'Email: '+email,'Phone: '+phone,'','Notes: '+(notes||'None'),'','This is a request only. No payment, reservation, or referral was submitted.'].join('\n');
  try{
   const r=await env.BOOKING_MAILER.fetch('https://booking-mail.internal/deliver',{
    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subject,text:message})});
