@@ -26,7 +26,7 @@
 <meta name="twitter:description" content="See open nights for the Okaloosa Island beachfront condo, compare live rates, and send a stay request.">
 <meta name="twitter:image" content="https://beachstayseaspray.com/emerald-coast.webp">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/styles.css?v=10">
+<link rel="stylesheet" href="/styles.css?v=22">
 </head>
 <body class="book-page">
 <header class="mast"><div class="shell mast-inner">
@@ -44,21 +44,40 @@
 <section class="panel book-panel" aria-label="202C monthly calendar">
  <div class="monthhead"><button id="back" type="button" aria-label="Previous month">‹</button><h2 id="month" aria-live="polite"></h2><button id="next" type="button" aria-label="Next month">›</button></div>
  <div id="calendar" class="grid" aria-label="Calendar dates"></div>
- <div class="legend"><span><i class="dot open"></i>Available night</span><span><i class="dot restricted"></i>Restrictions apply</span><span><i class="dot unavailable"></i>Unavailable night</span><span><i class="dot unknown"></i>Not verified</span></div>
- <p id="status" class="notice" role="status">Checking Seaspray’s calendar…</p>
  <p id="selection" class="selection" aria-live="polite"></p>
- <p class="notice">Nightly prices are shown on available dates. Booked dates are grayed out. Minimum stay is 3 nights.</p>
 </section>
-<section id="stay-total" class="panel book-panel" aria-labelledby="stay-total-title" hidden>
+<section id="stay-total" class="panel book-panel stay-summary" aria-labelledby="stay-total-title" hidden>
  <p class="eyebrow">YOUR STAY</p>
  <h2 id="stay-total-title">Stay total</h2>
+ <p id="stay-dates" class="stay-dates"></p>
+ <p id="stay-nights" class="stay-nights"></p>
  <p id="snowbird-badge" class="book-offer" hidden>Snowbird Rate</p>
  <label id="first-time-wrap" class="first-time"><input id="first-time" type="checkbox" checked> First-time guest?</label>
  <dl id="stay-lines" class="stay-lines"></dl>
+ <p id="stay-credit" class="stay-credit" hidden></p>
  <p class="stay-total-line"><span>Estimated rent</span><strong id="stay-total-value"></strong></p>
  <p id="rate-status" class="rate-status" role="status">Select check-in and checkout dates to see the stay total.</p>
- <p class="notice">We confirm and book your reservation using our Owner Referral; Seaspray's front desk coordinates payment, manages your booking, and confirms standard cleaning ($120), booking fee, and Florida/Okaloosa taxes.</p>
+ <p class="notice">Cleaning, booking fee, and taxes are added. Seaspray's front desk confirms those amounts. This request does not reserve the stay.</p>
 </section>
+<section id="stay-section" class="panel book-panel request-form" aria-labelledby="request-heading" hidden>
+<h2 id="request-heading">Request to Book</h2>
+<p id="request-dates" class="request-date" aria-live="polite">Choose your check-in and checkout dates above.</p>
+<form id="stay-form" hidden>
+<div class="request-fields">
+<label>Your name<input name="name" autocomplete="name" maxlength="100" required></label>
+<label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+<label>Phone number<input name="phone" type="tel" autocomplete="tel" maxlength="32" required></label>
+<label>Guests<select id="stay-guests" name="guests" required><option value="">Select guests</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+<label class="wide">Message (optional)<textarea name="notes" maxlength="500"></textarea></label>
+</div>
+<p class="notice">Request to Book opens an email to the owners for the Owner Referral. Send that email to reach them. This does not reserve or confirm the stay. No payment is taken on this site.</p>
+<button class="action request-book" id="stay-send" type="submit">Request to Book</button>
+</form>
+<p id="request-result" class="request-result" role="status"></p>
+</section>
+<div class="legend book-legend"><span><i class="dot open"></i>Available</span><span><i class="dot restricted"></i>Restrictions</span><span><i class="dot unavailable"></i>Unavailable</span><span><i class="dot unknown"></i>Not verified</span></div>
+<p id="status" class="notice" role="status">Checking Seaspray’s calendar…</p>
+<p class="notice">Nightly prices are shown on available dates. Booked dates are grayed out. Minimum stay is 3 nights.</p>
 <section class="panel book-panel" aria-labelledby="rate-card-title">
  <p class="eyebrow">STANDARD RATES</p>
  <h2 id="rate-card-title">Seasonal &amp; Snowbird rates</h2>
@@ -68,24 +87,6 @@
  </table>
  <p class="notice">Snowbird monthly rates apply to 28 or more consecutive winter nights and are prorated by night. The welcome credit applies to nightly stays only. Minimum stay is 3 nights.</p>
 </section>
-<section id="stay-section" class="panel book-panel request-form" aria-labelledby="request-heading" hidden>
-<h2 id="request-heading">Request your stay</h2>
-<p id="request-dates" class="request-date" aria-live="polite">Choose your check-in and checkout dates above.</p>
-<form id="stay-form" hidden>
-<div class="request-fields">
-<label>Your name<input name="name" autocomplete="name" maxlength="100" required></label>
-<label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
-<label>Phone number<input name="phone" type="tel" autocomplete="tel" maxlength="32" required></label>
-<label>Guests<select id="stay-guests" name="guests" required><option value="">Select guests</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
-<label class="wide">Notes (optional)<textarea name="notes" maxlength="500"></textarea></label>
-<div hidden><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
-</div>
-<p class="notice">When you book through us, we confirm and book your reservation using our Owner Referral. Seaspray's front desk coordinates payment and manages your booking and check-in directly. No payment is taken on this site.</p>
-<button class="action" id="stay-send" type="submit">Send stay request</button>
-</form>
-<p id="request-result" class="request-result" role="status"></p>
-</section>
-<p id="not-open" class="notice">Online stay requests are not open yet.</p>
 <section class="panel book-panel" aria-labelledby="avail-faq-title">
  <p class="eyebrow">BEFORE YOU REQUEST</p>
  <h2 id="avail-faq-title">Stay as Our Guest</h2>
@@ -108,7 +109,7 @@
  <nav class="footer-links" aria-label="Footer"><a href="/">Homepage</a><a href="/guest-guide">Guest Guide</a></nav>
 </div></footer>
 <script src="/rates-config.js?v=1"></script>
-<script src="/rates.js?v=3"></script>
+<script src="/rates.js?v=4"></script>
 <script>
 const $=id=>document.getElementById(id), api='/api/availability', zone='America/Chicago';
 const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(({type,value})=>[type,value])); const today=parts.year+'-'+parts.month+'-'+parts.day;
@@ -116,7 +117,8 @@ const dateObj=s=>new Date(s+'T00:00:00Z'), ymd=d=>d.toISOString().slice(0,10), d
 const toDate=n=>ymd(new Date(n*86400000));
 function jump(month,delta){const d=dateObj(month+'-01');d.setUTCMonth(d.getUTCMonth()+delta);return ymd(d).slice(0,7);}
 const first=today.slice(0,7), maxMonth=jump(first,12);
-let month=first, start='', end='', info='', loading=false, requestOpen=false, sending=false, sentFor=''; const byMonth=new Map(), pending=new Map();
+let month=first, start='', end='', info='', loading=false; const byMonth=new Map(), pending=new Map();
+const ownerEmails='eric@talavera-homes.com,cindystensrudrealtor@gmail.com';
 const dateLabel=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}), monthLabel=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
 const names={open:'available',restricted:'restrictions apply',unavailable:'unavailable for an overnight stay',unknown:'not verified'};
 function offset(iso,n){const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
@@ -165,10 +167,9 @@ function loadStayRates(){
  ratesApi.renderStay(ratesApi.quoteStay(start,end,firstTime));
 }
 async function select(k){
- if(sending)return;
  if(!entry(k))await load(k.slice(0,7),true);
  const d=entry(k); if(!d)return;
- if(!start||end||k<=start){if(!d.arrive){info='Seaspray does not show this as a check-in date.';draw();return;}start=k;end='';$('request-result').textContent='';info='Now choose your checkout date.';draw();return;}
+ if(!start||end||k<=start){if(!d.arrive){info='Seaspray does not show this as a check-in date.';draw();return;}start=k;end='';$('request-result').textContent='';info='Now choose your checkout date.';draw();loadStayRates();return;}
  const original=start,n=daynum(k)-daynum(start);
  if(n<1||n>62){info='For stays longer than 62 nights, contact guest assistance.';draw();return;}
  if(entry(start).max&&n>entry(start).max){info='A stay starting this date allows at most '+entry(start).max+' nights.';draw();return;}
@@ -178,7 +179,8 @@ async function select(k){
  const minimum=Math.max(globalThis.BeachStayRates?.minimumNights?.()||3,entry(start).min||3);
  if(n<minimum){info='A stay starting this date requires at least '+minimum+' nights.';draw();return;}
  for(let i=daynum(start);i<daynum(k);i++){if(!entry(toDate(i))?.stay){info='One or more nights in that range are unavailable or not verified.';draw();return;}}
- end=k;info='Dates selected. Availability may change until Seaspray confirms your stay.';draw();void loadStayRates();
+ end=k;info='Dates selected. Review the stay total below. This does not reserve the stay.';draw();void loadStayRates();
+ $('stay-total')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function draw(){
  const firstOfMonth=dateObj(month+'-01'),days=new Date(Date.UTC(firstOfMonth.getUTCFullYear(),firstOfMonth.getUTCMonth()+1,0)).getUTCDate(),g=$('calendar'),snapshot=byMonth.get(month);
@@ -186,35 +188,63 @@ function draw(){
  for(const w of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']){const s=document.createElement('span');s.className='weekday';s.textContent=w;g.append(s);}
  for(let i=0;i<firstOfMonth.getUTCDay();i++)g.append(document.createElement('span'));
  for(let i=1;i<=days;i++){const key=month+'-'+String(i).padStart(2,'0'),d=entry(key),state=key<today?'unavailable':d?.status||'unknown',b=document.createElement('button'),num=document.createElement('span'),price=globalThis.BeachStayRates?.nightlyRate?.(key);b.className='day '+state+(start&&end&&key>start&&key<end?' inrange':'');b.type='button';num.className='day-num';num.textContent=i;b.append(num);if(d?.stay&&price){const tag=document.createElement('span');tag.className='day-price';tag.textContent='$'+price;b.append(tag);}b.disabled=key<=today||!(d?.arrive||(start&&!end&&key>start&&d?.depart));b.setAttribute('aria-label',label(key)+', '+names[state]+(d?.stay&&price?', $'+price+' a night':'')+(d?.depart&&!d.stay?', checkout possible':''));b.setAttribute('aria-pressed',key===start||key===end?'true':'false');b.addEventListener('click',()=>select(key));g.append(b);}
- $('status').textContent=snapshot?'Availability synced with Seaspray on '+new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(snapshot.checkedAt))+'. We confirm and book your reservation using our Owner Referral; Seaspray\'s front desk coordinates payment, manages your booking, and confirms standard cleaning ($120), booking fee, and Florida/Okaloosa taxes.':loading?'Checking the synced Seaspray calendar…':'No verified availability for this month.';
+ $('status').textContent=snapshot?'Availability synced with Seaspray on '+new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(snapshot.checkedAt))+'.':loading?'Checking the synced Seaspray calendar…':'No verified availability for this month.';
  updateRequest();
  $('selection').textContent=(start?label(start)+(end?' → '+label(end):' · '):'')+(start&&end?' · ':'')+info;
 }
+function currentQuote(){
+ const firstTime=$('first-time')?.checked!==false;
+ return globalThis.BeachStayRates?.quoteStay?.(start,end,firstTime)||null;
+}
 function updateRequest(){
- $('stay-section').hidden=!requestOpen;
- $('not-open').hidden=requestOpen;
  const selected=Boolean(start&&end);
  const n=selected?daynum(end)-daynum(start):0;
+ $('stay-section').hidden=!selected;
  $('request-dates').textContent=selected?label(start)+' to '+label(end)+' · '+n+(n===1?' night':' nights'):'Choose your check-in and checkout dates above.';
- $('stay-form').hidden=!selected||sentFor===start+':'+end;
- $('stay-send').disabled=sending;
+ $('stay-form').hidden=!selected;
 }
-fetch('/api/stay-request',{cache:'no-store',headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).then(d=>{requestOpen=d?.open===true;updateRequest();}).catch(()=>{});
- $('first-time')?.addEventListener('change',()=>{if(start&&end)loadStayRates();});
-$('stay-form').addEventListener('submit',async e=>{
- e.preventDefault();if(!requestOpen||!start||!end||sending||sentFor===start+':'+end)return;
- const p=Object.fromEntries(new FormData(e.currentTarget));
- p.checkIn=start;p.checkOut=end;
- sending=true;updateRequest();$('request-result').textContent='Sending your request…';
- try{
-  const r=await fetch('/api/stay-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p),signal:AbortSignal.timeout(45000)});
-  const d=await r.json();
-  if(r.status===201&&typeof d.id==='string'){
-   sentFor=start+':'+end;$('stay-form').reset();
-   $('request-result').textContent='Request sent. Reference '+d.id+'. Your hosts will follow up. Your stay is not reserved yet.';
-  }else $('request-result').textContent=d.message||'We couldn’t send your request. Please use Guest Help.';
- }catch{$('request-result').textContent='We couldn’t verify that your request was sent. Please use Guest Help before trying again.';}
- finally{sending=false;updateRequest();}
+function requestMailto(fields,quote){
+ const money=globalThis.BeachStayRates.money;
+ const firstTime=quote.snowbird?'No':(quote.firstTime?'Yes':'No');
+ const lines=[
+  'Owner Referral request for Seaspray Unit 202C',
+  '',
+  'Check-in: '+quote.arrival,
+  'Checkout: '+quote.departure,
+  'Nights: '+quote.nights,
+  'Rate: '+quote.groups.map(group=>group.label+' · '+group.detail).join('; '),
+  'First-time guest: '+firstTime,
+  'Welcome credit: '+(quote.credit?money(quote.credit):'$0'),
+  'Estimated rent: '+money(quote.total),
+  '',
+  'Guest name: '+fields.name,
+  'Email: '+fields.email,
+  'Phone: '+fields.phone,
+  'Guests: '+fields.guests,
+  'Message: '+(fields.notes||'None'),
+  '',
+  'This is a request only. The stay is not reserved or confirmed.'
+ ];
+ return 'mailto:'+ownerEmails+'?subject='+encodeURIComponent('Owner Referral request | Unit 202C | '+quote.arrival+' to '+quote.departure)+'&body='+encodeURIComponent(lines.join('\n'));
+}
+$('first-time')?.addEventListener('change',()=>{if(start&&end)loadStayRates();});
+$('stay-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ if(!start||!end)return;
+ const quote=currentQuote();
+ if(!quote){$('request-result').textContent='Choose valid dates to prepare this request.';return;}
+ const fields=Object.fromEntries(new FormData(e.currentTarget));
+ fields.name=String(fields.name||'').trim();
+ fields.email=String(fields.email||'').trim();
+ fields.phone=String(fields.phone||'').trim();
+ fields.notes=String(fields.notes||'').trim();
+ if(!fields.name||!fields.email||!fields.phone||!fields.guests){
+  $('request-result').textContent='Enter your name, email, phone, and number of guests.';
+  return;
+ }
+ location.href=requestMailto(fields,quote);
+ $('request-result').textContent='Your email app should open with this request. Send the email to reach the owners. Your stay is not reserved or confirmed.';
+ $('request-result').scrollIntoView({behavior:'smooth',block:'nearest'});
 });
 $('back').addEventListener('click',()=>show(jump(month,-1)));$('next').addEventListener('click',()=>show(jump(month,1)));show(month);
 </script>

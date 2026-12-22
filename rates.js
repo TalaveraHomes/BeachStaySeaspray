@@ -69,6 +69,10 @@ function renderStay(quote){
  if(badge)badge.hidden=!quote.snowbird;
  const toggleWrap=el('first-time-wrap');
  if(toggleWrap)toggleWrap.hidden=quote.snowbird;
+ const dateLabel=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
+ const asDate=iso=>dateLabel.format(new Date(iso+'T00:00:00Z'));
+ setText('stay-dates',asDate(quote.arrival)+' to '+asDate(quote.departure));
+ setText('stay-nights',quote.nights+(quote.nights===1?' night':' nights'));
  const lines=el('stay-lines');
  if(lines){
   lines.replaceChildren();
@@ -81,18 +85,14 @@ function renderStay(quote){
    row.append(term,detail);
    lines.append(row);
   }
-  if(quote.credit){
-   const row=document.createElement('div');
-   const term=document.createElement('dt');
-   const detail=document.createElement('dd');
-   term.textContent='First-Time Guest Welcome Credit';
-   detail.textContent='-'+money(quote.credit);
-   row.append(term,detail);
-   lines.append(row);
-  }
+ }
+ const credit=el('stay-credit');
+ if(credit){
+  credit.hidden=!quote.credit;
+  credit.textContent=quote.credit?'First-time guest welcome credit: -'+money(quote.credit):'';
  }
  setText('stay-total-value',money(quote.total));
- setText('rate-status',quote.nights+(quote.nights===1?' night':' nights')+' · estimated rent before cleaning, booking fee, and tax.');
+ setText('rate-status','Estimated rent before cleaning, booking fee, and taxes.');
 }
 
 function renderIdle(){

@@ -85,6 +85,10 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(availability, /preferred guest rates/);
   assert.match(availability, /Owner Referral/);
   assert.match(availability, /front desk/);
+  assert.match(availability, /Request to Book/);
+  assert.match(availability, /id="stay-total"[\s\S]*id="stay-section"[\s\S]*class="legend/);
+  assert.match(availability, /mailto:/);
+  assert.doesNotMatch(availability, /Online stay requests are not open yet/);
   assert.doesNotMatch(availability, /10%/);
   assert.doesNotMatch(read('rates.js'), /10%/);
   assert.match(html, /href="\/guest-guide"/);
