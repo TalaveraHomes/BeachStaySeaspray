@@ -49,9 +49,9 @@ test('public pages have unique titles, descriptions, canonicals, and social tags
       assert.match(html, new RegExp(tag));
     }
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, file + ' should have one h1');
-    assert.match(html, /favicon\.ico\?v=2/);
-    assert.match(html, /apple-touch-icon\.png\?v=2/);
-    assert.match(html, /site\.webmanifest\?v=2/);
+    assert.match(html, /favicon\.ico\?v=3/);
+    assert.match(html, /apple-touch-icon\.png\?v=3/);
+    assert.match(html, /site\.webmanifest\?v=3/);
     assert.doesNotMatch(html, /favicon\.svg"/);
     titles.add(expected.title);
   }
@@ -128,7 +128,7 @@ test('site icons use the approved boardwalk photo', () => {
   assert.match(svg, /data:image\/png;base64,/);
   const manifest = JSON.parse(read('site.webmanifest'));
   assert.equal(manifest.icons.length, 2);
-  for (const icon of manifest.icons) assert.match(icon.src, /favicon-(192|512)x(192|512)\.png\?v=2/);
+  for (const icon of manifest.icons) assert.match(icon.src, /favicon-(192|512)x(192|512)\.png\?v=3/);
 });
 
 test('robots and sitemap declare the public site', () => {
