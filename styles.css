@@ -315,6 +315,9 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .stay-glance{padding:1.35rem 0;border-bottom:1px solid #e4d9c6;background:#fffdf8}
 .stay-glance-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;text-align:center}
 .stay-glance p{margin:0;font:400 1.25rem/1.2 var(--serif);color:#18313a}
+.stay-overview{padding:clamp(2.2rem,5.5vw,3.8rem) 0 0}
+.stay-overview h2{font-size:clamp(2rem,4vw,3rem);margin:0 0 .85rem;max-width:16ch}
+.stay-overview p{margin:0;max-width:40rem;color:#3d4f54;font-size:1.08rem;line-height:1.55}
 .stay-gallery,.stay-book,.stay-amenities{padding:clamp(2.4rem,6vw,4.6rem) 0}
 .stay-amenities{background:#fffdf8;border-block:1px solid #e4d9c6}
 .stay-amenities h2{font-size:clamp(2rem,4vw,3rem);margin:0 0 1.3rem}
@@ -355,6 +358,8 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
  .stay-hero-copy{margin-bottom:2rem}
  .stay-hero-copy p{font-size:.98rem;letter-spacing:.02em}
  .stay-glance p{font-size:1.05rem}
+ .stay-overview h2{max-width:none}
+ .stay-overview p{font-size:1.02rem}
  .amenity-cards,.room-grid{grid-template-columns:1fr}
  .sunset-banner img{aspect-ratio:16/9;max-height:280px}
  .home-page .hero-cta,.home-page .hero-caption,.book-page .hero-offer{display:inline-flex}
