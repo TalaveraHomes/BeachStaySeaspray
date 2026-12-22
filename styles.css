@@ -325,11 +325,10 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .amenity-cards p{margin:0 1rem;color:#4b5a60;font-size:.95rem;line-height:1.4}
 .stay-gallery h2,.stay-book h2{font-size:clamp(2rem,4vw,3rem);margin:0 0 1.3rem}
 .room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.15rem 1rem}
-.stay-gallery .sunset-banner,.stay-gallery .place-pair{margin:1.8rem 0 0}
+.stay-gallery .sunset-banner,.stay-gallery .place-banner{margin:1.8rem 0 0}
 .stay-gallery figure{margin:0}
 .stay-gallery .photo-open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .room-grid img,.place-banner img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:#e7dfcd}
-.place-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .sunset-banner img{display:block;width:100%;height:auto;max-height:460px;aspect-ratio:21/9;object-fit:cover;object-position:center 55%;background:#e7dfcd}
 .stay-gallery figcaption{margin-top:.5rem;color:#4b5a60}
 .stay-gallery figcaption strong{display:block;color:#18313a;font-size:.98rem;font-weight:700}
@@ -345,7 +344,7 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .lightbox img{display:block;width:auto;max-width:min(96vw,72rem);height:auto;max-height:86vh;object-fit:contain;background:#10272f;margin:0 auto}
 .lightbox-close{position:absolute;top:.6rem;right:.6rem;border:0;background:#10272fcc;color:#fff;padding:.4rem .7rem}
 @media(max-width:56rem){
- .room-grid,.place-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .stay-glance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .amenity-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -354,7 +353,7 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
  .stay-hero-copy{margin-bottom:2rem}
  .stay-hero-copy p{font-size:.98rem;letter-spacing:.02em}
  .stay-glance p{font-size:1.05rem}
- .amenity-cards,.room-grid,.place-pair{grid-template-columns:1fr}
+ .amenity-cards,.room-grid{grid-template-columns:1fr}
  .sunset-banner img{aspect-ratio:16/9;max-height:280px}
  .home-page .hero-cta,.home-page .hero-caption,.book-page .hero-offer{display:inline-flex}
  .home-page .hero-caption{display:none}
