@@ -337,6 +337,10 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .stay-gallery,.stay-book,.stay-amenities{padding:clamp(2.4rem,6vw,4.6rem) 0}
 .stay-amenities{background:#fffdf8;border-block:1px solid #e4d9c6}
 .stay-amenities h2{font-size:clamp(2rem,4vw,3rem);margin:0 0 1.3rem}
+.grounds-aerial{margin:0 0 1.3rem}
+.grounds-aerial .photo-open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.grounds-aerial img{display:block;width:100%;height:auto;aspect-ratio:1600/1676;object-fit:contain;object-position:center;background:#e7dfcd}
+.grounds-aerial figcaption{margin-top:.5rem;color:#4b5a60}
 .amenity-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
 .amenity-cards article{padding:0 0 1rem;border:1px solid #e4d9c6;background:#f7f3eb;overflow:hidden}
 .amenity-cards img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:#e7dfcd}
