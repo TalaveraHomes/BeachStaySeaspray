@@ -60,7 +60,7 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /Stay as Our Guest/);
   assert.match(html, /preferred guest rates/);
   assert.match(html, /Owner Referral/);
-  assert.match(html, /Private, Gated, and Room to Roam/);
+  assert.match(html, /Private, Gated, and<br> Room to Roam/);
   assert.match(html, /Seaspray is a private, gated property with on-site security during high season\. It sits next to miles of undeveloped beach, made for endless early-morning walks, with plenty of room to spread out even on the busiest days\./);
   assert.match(html, /class="stay-glance"[\s\S]*class="stay-overview"[\s\S]*id="gallery"/);
   assert.match(html, /At Seaspray Resort/);
