@@ -298,12 +298,20 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .book-page .request-book:disabled{opacity:.72;cursor:not-allowed}
 .book-page .stay-summary{scroll-margin-top:5.5rem}
 .book-page .stay-dates,.book-page .stay-nights{margin:.15rem 0;font-weight:700}
-.book-page .stay-credit{margin:.35rem 0 0;font-weight:700}
+.book-page .stay-savings{display:inline-flex;margin:.55rem 0 .2rem;padding:.35rem .65rem;background:#e7f3ea;color:#163a2e;font-weight:750}
+.book-page .seaspray-total{margin:.15rem 0 .4rem;color:#6a787c;text-decoration:line-through}
+.book-modal{border:0;padding:0;background:transparent;width:min(calc(100% - 1.5rem),34rem);max-height:min(92vh,46rem);margin:auto}
+.book-modal::backdrop{background:#0b1c25d9}
+.book-modal-card{position:relative;background:#fffdfa;border:1px solid #e0d3bc;padding:1.15rem 1.1rem 1.25rem;max-height:min(92vh,46rem);overflow:auto}
+.book-modal-close{position:absolute;top:.55rem;right:.55rem;border:0;background:transparent;font-size:1.6rem;line-height:1;padding:.2rem .45rem}
+.book-modal h2{margin:.1rem 2rem .7rem 0}
+.book-modal-summary{margin:0 0 1rem;padding:.75rem .8rem;background:#f7f3eb}
+.book-disclaimer{font-weight:700;color:#18313a}
 .book-page .book-legend{margin:1rem 0 .45rem}
 .book-page .request-fields input,.book-page .request-fields select,.book-page .request-fields textarea{display:block;width:100%;margin-top:.3rem;padding:.55rem .65rem;border:1px solid #d7ddd8;background:#fff}
 .book-page .request-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .book-page .request-fields .wide{grid-column:1/-1}
-.book-page .request-fields textarea{min-height:6rem;resize:vertical}
+.book-page .request-fields textarea{min-height:4.2rem;resize:vertical}
 .book-page a{color:#24505b}
 .book-page .mast a,.book-page .site-footer a{color:var(--warm)}
 .stay-home{background:#f7f3eb}

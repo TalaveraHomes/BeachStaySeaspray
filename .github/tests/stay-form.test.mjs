@@ -11,9 +11,12 @@ const iso=n=>new Date(Date.parse(today+'T00:00:00Z')+n*86400000).toISOString().s
 
 function boot({host='beachstayseaspray.com', open=true, post}={}){
  const all=new Map(), calls=[];
- const element=()=>({handlers:{},nodes:[],hidden:false,disabled:false,checked:true,textContent:'',
+ const element=()=>({handlers:{},nodes:[],hidden:false,disabled:false,checked:true,textContent:'',open:false,
   replaceChildren(){this.nodes=[];},
-  append(x){this.nodes.push(x);},setAttribute(){},reset(){this.resetDone=true;},
+  append(x){this.nodes.push(x);},setAttribute(name){if(name==='open')this.open=true;},
+  removeAttribute(name){if(name==='open')this.open=false;},
+  showModal(){this.open=true;},close(){this.open=false;},
+  reset(){this.resetDone=true;},
   scrollIntoView(){this.scrolled=true;},
   addEventListener(e,f){this.handlers[e]=f;}});
  const get=x=>{if(!all.has(x))all.set(x,element());return all.get(x);};
@@ -28,6 +31,7 @@ function boot({host='beachstayseaspray.com', open=true, post}={}){
   FormData:class{[Symbol.iterator](){return Object.entries(contacts)[Symbol.iterator]();}},
   fetch:async(url,opt)=>{
    if(String(url).includes('booked-dates.json'))return Response.json({unit:'202C',start:iso(1),end:iso(40),syncedAt:'2026-12-21T14:21:00Z',minimumNights:3,booked:[],noCheckIn:[],noCheckOut:[]});
+   if(String(url).includes('/api/202c-rates'))return Response.json({verified:false});
    if(String(url).includes('/api/stay-request')&&opt?.method==='POST'){
     calls.push(JSON.parse(opt.body));
     return post?post():Response.json({id:'TEST202C'},{status:201});
@@ -42,29 +46,29 @@ function boot({host='beachstayseaspray.com', open=true, post}={}){
 test('mobile form stays on the calendar, carries chosen dates, and confirms it is only a request',async()=>{
  const {get,calls,location,s}=boot();
  await wait();
- assert.equal(get('stay-section').hidden,true);
- assert.equal(get('stay-form').hidden,true);
+ assert.equal(get('book-now').hidden,true);
  assert.match(page,/Phone number<input[^>]*required>/);
  assert.match(page,/Email address<input[^>]*required>/);
  assert.match(page,/name="website"/);
- assert.match(page,/Request to Book/);
- assert.match(page,/id="stay-total"[\s\S]*id="stay-section"[\s\S]*class="legend/);
- assert.doesNotMatch(page,/mailto:|email app should open/i);
+ assert.match(page,/Book Now/);
+ assert.match(page,/id="stay-total"[\s\S]*id="book-modal"[\s\S]*class="legend/);
+ assert.match(page,/Your request goes directly to the owner/);
+ assert.doesNotMatch(page,/mailto:|First-time guest|Welcome Credit/i);
  await vm.runInContext('select('+JSON.stringify(iso(8))+')',s);
- assert.equal(get('stay-form').hidden,true);
+ assert.equal(get('book-now').hidden,true);
  await vm.runInContext('select('+JSON.stringify(iso(11))+')',s);
- assert.equal(get('stay-section').hidden,false);
- assert.equal(get('stay-form').hidden,false);
  assert.equal(get('stay-total').hidden,false);
  assert.equal(get('stay-total').scrolled,true);
- assert.match(get('request-dates').textContent,/3 nights/);
+ assert.equal(get('book-now').hidden,false);
  assert.match(get('stay-nights').textContent,/3 nights/);
+ get('book-now').handlers.click();
+ assert.equal(get('book-modal').open,true);
  await get('stay-form').handlers.submit({preventDefault(){},currentTarget:get('stay-form')});
  assert.equal(location.href,'');
- assert.deepEqual(calls,[{name:'Test Guest',email:'guest@example.test',phone:'850-555-0172',guests:'2',notes:'Late arrival',website:'',checkIn:iso(8),checkOut:iso(11),firstTime:true}]);
+ assert.deepEqual(calls,[{name:'Test Guest',email:'guest@example.test',phone:'850-555-0172',guests:'2',notes:'Late arrival',website:'',checkIn:iso(8),checkOut:iso(11)}]);
  assert.match(get('request-result').textContent,/Request sent\. Reference TEST202C/);
  assert.match(get('request-result').textContent,/not reserved/);
- assert.equal(get('stay-form').hidden,true);
+ assert.equal(get('book-now').hidden,true);
 });
 
 test('preview hosts keep the request layout visible and do not submit',async()=>{
@@ -73,14 +77,15 @@ test('preview hosts keep the request layout visible and do not submit',async()=>
  await vm.runInContext('select('+JSON.stringify(iso(8))+')',s);
  await vm.runInContext('select('+JSON.stringify(iso(11))+')',s);
  assert.equal(get('stay-total').hidden,false);
- assert.equal(get('stay-section').hidden,false);
- assert.equal(get('stay-form').hidden,false);
+ assert.equal(get('book-now').hidden,false);
+ get('book-now').handlers.click();
+ assert.equal(get('book-modal').open,true);
  assert.equal(get('preview-send-note').hidden,false);
  assert.equal(get('stay-send').disabled,false);
  assert.equal(get('not-open').hidden,true);
  await get('stay-form').handlers.submit({preventDefault(){},currentTarget:get('stay-form')});
  assert.equal(calls.length,0);
- assert.match(get('request-result').textContent,/Automatic sending activates on beachstayseaspray\.com/);
+ assert.match(get('request-result').textContent,/preview does not send the request/);
 });
 
 test('production hides the form when stay requests are closed',async()=>{
@@ -89,6 +94,6 @@ test('production hides the form when stay requests are closed',async()=>{
  await vm.runInContext('select('+JSON.stringify(iso(8))+')',s);
  await vm.runInContext('select('+JSON.stringify(iso(11))+')',s);
  assert.equal(get('stay-total').hidden,false);
- assert.equal(get('stay-section').hidden,true);
+ assert.equal(get('book-now').hidden,true);
  assert.equal(get('not-open').hidden,false);
 });

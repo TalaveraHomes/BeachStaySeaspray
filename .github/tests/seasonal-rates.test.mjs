@@ -21,46 +21,58 @@ test('seasonal nightly rates follow the published calendar',()=>{
   assert.equal(rates.nightlyRate('2026-11-01'),155);
 });
 
-test('stay totals add each night and apply the first-time welcome credit',()=>{
-  const shortStay=rates.quoteStay('2027-01-10','2027-01-13',true);
+test('nightly stays add cleaning, capped booking fee, and 13 percent tax on rent plus cleaning',()=>{
+  const shortStay=rates.quoteStay('2027-01-10','2027-01-13');
   assert.equal(shortStay.nights,3);
   assert.equal(shortStay.rent,465);
-  assert.equal(shortStay.credit,75);
-  assert.equal(shortStay.total,390);
+  assert.equal(shortStay.cleaning,120);
+  assert.equal(shortStay.bookingFee,75);
+  assert.equal(shortStay.tax,76.05);
+  assert.equal(shortStay.total,736.05);
   assert.equal(shortStay.snowbird,false);
+  assert.equal(shortStay.credit,undefined);
 
-  const longer=rates.quoteStay('2027-06-10','2027-06-15',true);
+  const longer=rates.quoteStay('2027-06-10','2027-06-15');
   assert.equal(longer.nights,5);
   assert.equal(longer.rent,1895);
-  assert.equal(longer.credit,150);
-  assert.equal(longer.total,1745);
+  assert.equal(longer.bookingFee,125);
+  assert.equal(longer.tax,Math.round((1895+120)*0.13*100)/100);
+  assert.equal(longer.total,Math.round((1895+120+125+longer.tax)*100)/100);
 
-  const returning=rates.quoteStay('2027-01-10','2027-01-13',false);
-  assert.equal(returning.credit,0);
-  assert.equal(returning.total,465);
+  const capped=rates.quoteStay('2027-06-01','2027-06-16');
+  assert.equal(capped.nights,15);
+  assert.equal(capped.bookingFee,350);
 });
 
 test('stays that cross a season boundary use each night’s own rate',()=>{
-  const quote=rates.quoteStay('2027-03-14','2027-03-17',true);
+  const quote=rates.quoteStay('2027-03-14','2027-03-17');
   assert.equal(quote.nights,3);
   assert.equal(quote.rent,155+259+259);
-  assert.equal(quote.credit,75);
+  assert.equal(quote.cleaning,120);
 });
 
 test('winter stays of 28 nights or more use the prorated snowbird rate',()=>{
-  const month=rates.quoteStay('2027-01-04','2027-02-01',true);
+  const month=rates.quoteStay('2027-01-04','2027-02-01');
   assert.equal(month.nights,28);
   assert.equal(month.snowbird,true);
-  assert.equal(month.credit,0);
   assert.equal(month.rent,Math.round(28/30*2050));
+  assert.equal(month.cleaning,null);
+  assert.equal(month.total,month.rent);
 
-  const fullMonth=rates.quoteStay('2027-01-01','2027-01-31',true);
+  const fullMonth=rates.quoteStay('2027-01-01','2027-01-31');
   assert.equal(fullMonth.nights,30);
   assert.equal(fullMonth.rent,2050);
 
-  const twoMonths=rates.quoteStay('2027-01-01','2027-02-26',true);
+  const twoMonths=rates.quoteStay('2027-01-01','2027-02-26');
   assert.equal(twoMonths.nights,56);
   assert.equal(twoMonths.snowbird,true);
   assert.equal(twoMonths.rent,Math.round(56/30*1950));
-  assert.equal(twoMonths.credit,0);
+});
+
+test('savings badge requires a real all-in discount of at least 1 percent and 1 dollar',()=>{
+  assert.equal(rates.savingsAgainst(736.05,736.05),null);
+  assert.equal(rates.savingsAgainst(736.05,740),null);
+  const savings=rates.savingsAgainst(736.05,900);
+  assert.equal(savings.amount,163.95);
+  assert.equal(savings.percent,18);
 });

@@ -1,6 +1,6 @@
 'use strict';
 (function(){
-const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2});
 const money=amount=>dollars.format(amount);
 function el(id){return document.getElementById(id);}
 function setText(id,value){const node=el(id);if(node)node.textContent=value;}
@@ -26,14 +26,17 @@ function nightlyRate(iso){
  const season=seasonFor(iso);
  return season?season.nightly:null;
 }
-function welcomeCredit(nights,firstTime,snowbird){
- const credit=config().welcomeCredit;
- if(!firstTime||snowbird)return 0;
- if(nights>=credit.longStayMinNights)return credit.longStayAmount;
- if(nights>=credit.shortStayMinNights&&nights<=credit.shortStayMaxNights)return credit.shortStayAmount;
- return 0;
+function roundCents(amount){
+ return Math.round(amount*100)/100;
 }
-function quoteStay(arrival,departure,firstTime){
+function allInFromRent(rent,nights){
+ const rates=config();
+ const cleaning=rates.cleaningFee;
+ const bookingFee=Math.min(nights*rates.bookingFeePerNight,rates.bookingFeeCap);
+ const tax=roundCents((rent+cleaning)*rates.taxRate);
+ return {rent,cleaning,bookingFee,tax,total:roundCents(rent+cleaning+bookingFee+tax)};
+}
+function quoteStay(arrival,departure){
  const rates=config();
  const nights=nightCount(arrival,departure);
  if(nights<1)return null;
@@ -46,19 +49,26 @@ function quoteStay(arrival,departure,firstTime){
   const monthly=nights>=rates.snowbird.longStayNights?rates.snowbird.longStayMonthly:rates.snowbird.monthly;
   rent=Math.round(nights/rates.snowbird.monthNights*monthly);
   groups.push({label:rates.snowbird.label,detail:nights+' nights · '+money(monthly)+'/month prorated',amount:rent});
- }else{
-  for(const day of stayNights){
-   const season=seasonFor(day);
-   if(!season)return null;
-   rent+=season.nightly;
-   const last=groups[groups.length-1];
-   if(last&&last.id===season.id){last.nights+=1;last.amount+=season.nightly;}
-   else groups.push({id:season.id,label:season.label,nights:1,amount:season.nightly,rate:season.nightly});
-  }
-  for(const group of groups)group.detail=group.nights+(group.nights===1?' night':' nights')+' · '+money(group.rate)+'/night';
+  return {arrival,departure,nights,snowbird:true,rent,cleaning:null,bookingFee:null,tax:null,total:rent,groups};
  }
- const credit=welcomeCredit(nights,firstTime!==false,snowbirdStay);
- return {arrival,departure,nights,snowbird:snowbirdStay,rent,credit,total:rent-credit,groups,firstTime:firstTime!==false&&!snowbirdStay};
+ for(const day of stayNights){
+  const season=seasonFor(day);
+  if(!season)return null;
+  rent+=season.nightly;
+  const last=groups[groups.length-1];
+  if(last&&last.id===season.id){last.nights+=1;last.amount+=season.nightly;}
+  else groups.push({id:season.id,label:season.label,nights:1,amount:season.nightly,rate:season.nightly});
+ }
+ for(const group of groups)group.detail=group.nights+(group.nights===1?' night':' nights')+' · '+money(group.rate)+'/night';
+ const priced=allInFromRent(rent,nights);
+ return {arrival,departure,nights,snowbird:false,groups,...priced};
+}
+function savingsAgainst(ourTotal,seasprayTotal){
+ if(!(ourTotal>0)||!(seasprayTotal>0))return null;
+ const amount=roundCents(seasprayTotal-ourTotal);
+ const percent=seasprayTotal?amount/seasprayTotal:0;
+ if(amount<1||percent<0.01)return null;
+ return {amount,percent:Math.round(percent*100),seasprayTotal};
 }
 
 function renderStay(quote){
@@ -67,8 +77,6 @@ function renderStay(quote){
  box.hidden=false;
  const badge=el('snowbird-badge');
  if(badge)badge.hidden=!quote.snowbird;
- const toggleWrap=el('first-time-wrap');
- if(toggleWrap)toggleWrap.hidden=quote.snowbird;
  const dateLabel=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
  const asDate=iso=>dateLabel.format(new Date(iso+'T00:00:00Z'));
  setText('stay-dates',asDate(quote.arrival)+' to '+asDate(quote.departure));
@@ -76,28 +84,56 @@ function renderStay(quote){
  const lines=el('stay-lines');
  if(lines){
   lines.replaceChildren();
-  for(const group of quote.groups){
+  const rows=quote.snowbird
+   ? [['Rent',money(quote.rent)]]
+   : [
+     ['Rent',money(quote.rent)],
+     ['Cleaning fee',money(quote.cleaning)],
+     ['Booking fee',money(quote.bookingFee)],
+     ['Taxes 13%',money(quote.tax)]
+    ];
+  for(const [label,value] of rows){
    const row=document.createElement('div');
    const term=document.createElement('dt');
    const detail=document.createElement('dd');
-   term.textContent=group.label;
-   detail.textContent=group.detail+' · '+money(group.amount);
+   term.textContent=label;
+   detail.textContent=value;
    row.append(term,detail);
    lines.append(row);
   }
  }
- const credit=el('stay-credit');
- if(credit){
-  credit.hidden=!quote.credit;
-  credit.textContent=quote.credit?'First-time guest welcome credit: -'+money(quote.credit):'';
- }
+ setText('stay-total-label',quote.snowbird?'Monthly rent':'Estimated total');
  setText('stay-total-value',money(quote.total));
- setText('rate-status','Estimated rent before cleaning, booking fee, and taxes.');
+ setText('rate-status',quote.snowbird
+  ?"Seaspray's front desk confirms monthly cleaning, booking fee, and tax."
+  :'Estimated all-in total for this Owner Referral stay.');
+ const savings=el('stay-savings');
+ if(savings)savings.hidden=true;
+ const seaspray=el('seaspray-total');
+ if(seaspray){seaspray.hidden=true;seaspray.textContent='';}
+}
+
+function renderSavings(savings){
+ const badge=el('stay-savings');
+ const seaspray=el('seaspray-total');
+ if(!badge||!seaspray)return;
+ if(!savings){
+  badge.hidden=true;
+  badge.textContent='';
+  seaspray.hidden=true;
+  seaspray.textContent='';
+  return;
+ }
+ badge.hidden=false;
+ badge.textContent='Save '+savings.percent+'% ('+money(savings.amount)+') vs. Seaspray';
+ seaspray.hidden=false;
+ seaspray.textContent=money(savings.seasprayTotal);
 }
 
 function renderIdle(){
  const box=el('stay-total');
  if(box)box.hidden=true;
+ renderSavings(null);
  setText('rate-status','Select check-in and checkout dates to see the stay total.');
 }
 
@@ -108,8 +144,7 @@ function renderRateCard(){
  body.replaceChildren();
  const rows=[
   ...rates.seasons.map(season=>[season.label,season.start,season.end,money(season.nightly)+'/night']),
-  [rates.snowbird.label,rates.snowbird.start,rates.snowbird.end,money(rates.snowbird.monthly)+'/month · '+money(rates.snowbird.longStayMonthly)+'/month for 2+ months'],
-  ['First-Time Guest Welcome Credit','Nightly stays','',money(rates.welcomeCredit.shortStayAmount)+' off 3–4 nights · '+money(rates.welcomeCredit.longStayAmount)+' off 5+ nights']
+  [rates.snowbird.label,rates.snowbird.start,rates.snowbird.end,money(rates.snowbird.monthly)+'/month · '+money(rates.snowbird.longStayMonthly)+'/month for 2+ months']
  ];
  const labels={
   '11-01':'Nov 1','03-14':'Mar 14','03-15':'Mar 15','05-22':'May 22','05-23':'May 23','07-31':'Jul 31','08-01':'Aug 1','10-31':'Oct 31'
@@ -126,7 +161,7 @@ function renderRateCard(){
  }
 }
 
-window.BeachStayRates={nightlyRate,quoteStay,renderStay,renderIdle,renderRateCard,money,minimumNights:()=>config().minimumNights};
+window.BeachStayRates={nightlyRate,quoteStay,allInFromRent,savingsAgainst,renderStay,renderSavings,renderIdle,renderRateCard,money,minimumNights:()=>config().minimumNights};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderRateCard);
 else renderRateCard();
 })();
