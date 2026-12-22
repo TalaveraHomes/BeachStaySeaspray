@@ -78,8 +78,7 @@
   <label class="wide">Notes (optional)<textarea name="notes" maxlength="500"></textarea></label>
   <div hidden><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
   </div>
-  <p class="notice book-disclaimer">Your request goes directly to the owner—not an automated booking engine. We'll confirm availability and lock in your Owner Referral rate ASAP (usually within minutes). Once the reservation is confirmed, payment is handled directly by Seaspray. No payment is collected on this site.</p>
-  <p id="preview-send-note" class="notice" hidden>Automatic sending activates on beachstayseaspray.com.</p>
+  <p class="notice book-disclaimer">Your request goes directly to the owner—not an automated booking engine. We'll confirm availability and lock in your Owner Referral rate—usually within minutes. Once the reservation is confirmed, payment is handled directly by Seaspray. No payment is collected on this site.</p>
   <button class="action request-book" id="stay-send" type="submit">Submit request</button>
   </form>
   <p id="request-result" class="request-result" role="status"></p>
@@ -230,7 +229,6 @@ function updateRequest(){
  const canBook=requestOpen||previewReview;
  if($('book-now'))$('book-now').hidden=!canBook||!selected||sentFor===start+':'+end;
  $('not-open').hidden=canBook;
- if($('preview-send-note'))$('preview-send-note').hidden=!previewReview;
  $('stay-send').disabled=sending;
 }
 function fillModalSummary(){

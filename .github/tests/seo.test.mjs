@@ -110,7 +110,8 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(availability, /Request sent\. Reference/);
   assert.doesNotMatch(availability, /mailto:/);
   assert.match(availability, /Online stay requests are not open yet/);
-  assert.match(availability, /Automatic sending activates on beachstayseaspray\.com/);
+  assert.match(availability, /We'll confirm availability and lock in your Owner Referral rate—usually within minutes/);
+  assert.doesNotMatch(availability, /ASAP|Automatic sending activates on beachstayseaspray\.com/);
   assert.doesNotMatch(availability, /10%/);
   assert.doesNotMatch(read('rates.js'), /10%/);
   assert.match(html, /href="\/guest-guide"/);

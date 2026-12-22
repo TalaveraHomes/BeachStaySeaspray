@@ -53,8 +53,10 @@ test('mobile form stays on the calendar, carries chosen dates, and confirms it i
  assert.match(page,/Book Now/);
  assert.match(page,/id="stay-total"[\s\S]*id="book-modal"[\s\S]*class="legend/);
  assert.match(page,/Your request goes directly to the owner/);
+ assert.match(page,/We'll confirm availability and lock in your Owner Referral rate—usually within minutes/);
  assert.match(page,/Once the reservation is confirmed, payment is handled directly by Seaspray/);
  assert.match(page,/No payment is collected on this site/);
+ assert.doesNotMatch(page,/ASAP|Automatic sending activates on beachstayseaspray\.com/);
  assert.doesNotMatch(page,/mailto:|First-time guest|Welcome Credit/i);
  await vm.runInContext('select('+JSON.stringify(iso(8))+')',s);
  assert.equal(get('book-now').hidden,true);
@@ -82,7 +84,6 @@ test('preview hosts keep the request layout visible and do not submit',async()=>
  assert.equal(get('book-now').hidden,false);
  get('book-now').handlers.click();
  assert.equal(get('book-modal').open,true);
- assert.equal(get('preview-send-note').hidden,false);
  assert.equal(get('stay-send').disabled,false);
  assert.equal(get('not-open').hidden,true);
  await get('stay-form').handlers.submit({preventDefault(){},currentTarget:get('stay-form')});
