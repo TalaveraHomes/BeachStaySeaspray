@@ -26,7 +26,7 @@
 <meta name="twitter:description" content="See open nights for the Okaloosa Island beachfront condo, compare live rates, and send a stay request.">
 <meta name="twitter:image" content="https://beachstayseaspray.com/emerald-coast.webp">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/styles.css?v=22">
+<link rel="stylesheet" href="/styles.css?v=23">
 </head>
 <body class="book-page">
 <header class="mast"><div class="shell mast-inner">
@@ -69,12 +69,15 @@
 <label>Phone number<input name="phone" type="tel" autocomplete="tel" maxlength="32" required></label>
 <label>Guests<select id="stay-guests" name="guests" required><option value="">Select guests</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
 <label class="wide">Message (optional)<textarea name="notes" maxlength="500"></textarea></label>
+<div hidden><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
 </div>
-<p class="notice">Request to Book opens an email to the owners for the Owner Referral. Send that email to reach them. This does not reserve or confirm the stay. No payment is taken on this site.</p>
+<p class="notice">Submitting sends the booking request directly to the owners for the Owner Referral. No email app is needed. This is a request, not an instant booking confirmation. No payment is taken on this site.</p>
+<p id="preview-send-note" class="notice" hidden>Automatic sending activates on beachstayseaspray.com.</p>
 <button class="action request-book" id="stay-send" type="submit">Request to Book</button>
 </form>
 <p id="request-result" class="request-result" role="status"></p>
 </section>
+<p id="not-open" class="notice" hidden>Online stay requests are not open yet.</p>
 <div class="legend book-legend"><span><i class="dot open"></i>Available</span><span><i class="dot restricted"></i>Restrictions</span><span><i class="dot unavailable"></i>Unavailable</span><span><i class="dot unknown"></i>Not verified</span></div>
 <p id="status" class="notice" role="status">Checking Seaspray’s calendar…</p>
 <p class="notice">Nightly prices are shown on available dates. Booked dates are grayed out. Minimum stay is 3 nights.</p>
@@ -117,8 +120,8 @@ const dateObj=s=>new Date(s+'T00:00:00Z'), ymd=d=>d.toISOString().slice(0,10), d
 const toDate=n=>ymd(new Date(n*86400000));
 function jump(month,delta){const d=dateObj(month+'-01');d.setUTCMonth(d.getUTCMonth()+delta);return ymd(d).slice(0,7);}
 const first=today.slice(0,7), maxMonth=jump(first,12);
-let month=first, start='', end='', info='', loading=false; const byMonth=new Map(), pending=new Map();
-const ownerEmails='eric@talavera-homes.com,cindystensrudrealtor@gmail.com';
+let month=first, start='', end='', info='', loading=false, requestOpen=false, previewReview=false, sending=false, sentFor=''; const byMonth=new Map(), pending=new Map();
+const productionHost=location.hostname==='beachstayseaspray.com'||location.hostname==='www.beachstayseaspray.com';
 const dateLabel=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}), monthLabel=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
 const names={open:'available',restricted:'restrictions apply',unavailable:'unavailable for an overnight stay',unknown:'not verified'};
 function offset(iso,n){const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
@@ -167,6 +170,7 @@ function loadStayRates(){
  ratesApi.renderStay(ratesApi.quoteStay(start,end,firstTime));
 }
 async function select(k){
+ if(sending)return;
  if(!entry(k))await load(k.slice(0,7),true);
  const d=entry(k); if(!d)return;
  if(!start||end||k<=start){if(!d.arrive){info='Seaspray does not show this as a check-in date.';draw();return;}start=k;end='';$('request-result').textContent='';info='Now choose your checkout date.';draw();loadStayRates();return;}
@@ -199,52 +203,41 @@ function currentQuote(){
 function updateRequest(){
  const selected=Boolean(start&&end);
  const n=selected?daynum(end)-daynum(start):0;
- $('stay-section').hidden=!selected;
+ const canShowForm=requestOpen||previewReview;
+ $('stay-section').hidden=!canShowForm||!selected;
+ $('not-open').hidden=canShowForm;
+ if($('preview-send-note'))$('preview-send-note').hidden=!previewReview;
  $('request-dates').textContent=selected?label(start)+' to '+label(end)+' · '+n+(n===1?' night':' nights'):'Choose your check-in and checkout dates above.';
- $('stay-form').hidden=!selected;
+ $('stay-form').hidden=!selected||sentFor===start+':'+end;
+ $('stay-send').disabled=sending;
 }
-function requestMailto(fields,quote){
- const money=globalThis.BeachStayRates.money;
- const firstTime=quote.snowbird?'No':(quote.firstTime?'Yes':'No');
- const lines=[
-  'Owner Referral request for Seaspray Unit 202C',
-  '',
-  'Check-in: '+quote.arrival,
-  'Checkout: '+quote.departure,
-  'Nights: '+quote.nights,
-  'Rate: '+quote.groups.map(group=>group.label+' · '+group.detail).join('; '),
-  'First-time guest: '+firstTime,
-  'Welcome credit: '+(quote.credit?money(quote.credit):'$0'),
-  'Estimated rent: '+money(quote.total),
-  '',
-  'Guest name: '+fields.name,
-  'Email: '+fields.email,
-  'Phone: '+fields.phone,
-  'Guests: '+fields.guests,
-  'Message: '+(fields.notes||'None'),
-  '',
-  'This is a request only. The stay is not reserved or confirmed.'
- ];
- return 'mailto:'+ownerEmails+'?subject='+encodeURIComponent('Owner Referral request | Unit 202C | '+quote.arrival+' to '+quote.departure)+'&body='+encodeURIComponent(lines.join('\n'));
-}
+fetch('/api/stay-request',{cache:'no-store',headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).then(d=>{
+ requestOpen=d?.open===true;
+ previewReview=!requestOpen&&!productionHost;
+ updateRequest();
+}).catch(()=>{previewReview=!productionHost;updateRequest();});
 $('first-time')?.addEventListener('change',()=>{if(start&&end)loadStayRates();});
-$('stay-form').addEventListener('submit',e=>{
+$('stay-form').addEventListener('submit',async e=>{
  e.preventDefault();
- if(!start||!end)return;
- const quote=currentQuote();
- if(!quote){$('request-result').textContent='Choose valid dates to prepare this request.';return;}
- const fields=Object.fromEntries(new FormData(e.currentTarget));
- fields.name=String(fields.name||'').trim();
- fields.email=String(fields.email||'').trim();
- fields.phone=String(fields.phone||'').trim();
- fields.notes=String(fields.notes||'').trim();
- if(!fields.name||!fields.email||!fields.phone||!fields.guests){
-  $('request-result').textContent='Enter your name, email, phone, and number of guests.';
+ if(previewReview){
+  $('request-result').textContent='Automatic sending activates on beachstayseaspray.com. This preview does not send the request.';
+  $('request-result').scrollIntoView({behavior:'smooth',block:'nearest'});
   return;
  }
- location.href=requestMailto(fields,quote);
- $('request-result').textContent='Your email app should open with this request. Send the email to reach the owners. Your stay is not reserved or confirmed.';
- $('request-result').scrollIntoView({behavior:'smooth',block:'nearest'});
+ if(!requestOpen||!start||!end||sending||sentFor===start+':'+end)return;
+ const p=Object.fromEntries(new FormData(e.currentTarget));
+ p.checkIn=start;p.checkOut=end;
+ p.firstTime=$('first-time')?.checked!==false;
+ sending=true;updateRequest();$('request-result').textContent='Sending your request…';
+ try{
+  const r=await fetch('/api/stay-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p),signal:AbortSignal.timeout(45000)});
+  const d=await r.json();
+  if(r.status===201&&typeof d.id==='string'){
+   sentFor=start+':'+end;$('stay-form').reset();
+   $('request-result').textContent='Request sent. Reference '+d.id+'. Your hosts will follow up. Your stay is not reserved yet.';
+  }else $('request-result').textContent=d.message||'We couldn’t send your request. Please use Guest Help.';
+ }catch{$('request-result').textContent='We couldn’t verify that your request was sent. Please use Guest Help before trying again.';}
+ finally{sending=false;updateRequest();$('request-result').scrollIntoView({behavior:'smooth',block:'nearest'});}
 });
 $('back').addEventListener('click',()=>show(jump(month,-1)));$('next').addEventListener('click',()=>show(jump(month,1)));show(month);
 </script>

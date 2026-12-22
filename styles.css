@@ -295,6 +295,7 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .book-page .selection,.book-page .request-date,.book-page .request-result{font-weight:700}
 .book-page .action{display:inline-flex;align-items:center;justify-content:center;min-height:2.8rem;padding:.55rem .95rem;border:1px solid #193f44;background:#193f44;color:#fff;text-decoration:none;font-weight:700}
 .book-page .request-book{width:100%;min-height:3.15rem;margin-top:.35rem;font-size:1.05rem}
+.book-page .request-book:disabled{opacity:.72;cursor:not-allowed}
 .book-page .stay-summary{scroll-margin-top:5.5rem}
 .book-page .stay-dates,.book-page .stay-nights{margin:.15rem 0;font-weight:700}
 .book-page .stay-credit{margin:.35rem 0 0;font-weight:700}
