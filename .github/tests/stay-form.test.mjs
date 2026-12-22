@@ -53,6 +53,8 @@ test('mobile form stays on the calendar, carries chosen dates, and confirms it i
  assert.match(page,/Book Now/);
  assert.match(page,/id="stay-total"[\s\S]*id="book-modal"[\s\S]*class="legend/);
  assert.match(page,/Your request goes directly to the owner/);
+ assert.match(page,/Once the reservation is confirmed, payment is handled directly by Seaspray/);
+ assert.match(page,/No payment is collected on this site/);
  assert.doesNotMatch(page,/mailto:|First-time guest|Welcome Credit/i);
  await vm.runInContext('select('+JSON.stringify(iso(8))+')',s);
  assert.equal(get('book-now').hidden,true);
