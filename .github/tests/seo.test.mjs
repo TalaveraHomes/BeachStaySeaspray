@@ -49,6 +49,10 @@ test('public pages have unique titles, descriptions, canonicals, and social tags
       assert.match(html, new RegExp(tag));
     }
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, file + ' should have one h1');
+    assert.match(html, /favicon\.ico\?v=2/);
+    assert.match(html, /apple-touch-icon\.png\?v=2/);
+    assert.match(html, /site\.webmanifest\?v=2/);
+    assert.doesNotMatch(html, /favicon\.svg"/);
     titles.add(expected.title);
   }
   assert.equal(titles.size, Object.keys(pages).length);
@@ -116,6 +120,15 @@ test('guest guide keeps search, stay topics, and help contacts', () => {
   }
   assert.match(html, /tel:\+18004282726/);
   assert.match(html, /href="\/chat"/);
+});
+
+test('site icons use the approved boardwalk photo', () => {
+  const svg = read('favicon.svg');
+  assert.doesNotMatch(svg, /#0a3348|#a8d9d0/);
+  assert.match(svg, /data:image\/png;base64,/);
+  const manifest = JSON.parse(read('site.webmanifest'));
+  assert.equal(manifest.icons.length, 2);
+  for (const icon of manifest.icons) assert.match(icon.src, /favicon-(192|512)x(192|512)\.png\?v=2/);
 });
 
 test('robots and sitemap declare the public site', () => {
