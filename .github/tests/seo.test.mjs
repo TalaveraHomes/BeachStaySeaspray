@@ -91,7 +91,8 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /seaspray-hero-gulf-drone\.webp/);
   assert.match(html, /hero-loop\.mp4/);
   assert.match(html, /styles\.css\?v=32/);
-  assert.match(html, /hero-loop\.mp4\?v=3/);
+  assert.match(html, /hero-loop\.mp4\?v=4/);
+  assert.match(html, /seaspray-hero-gulf-drone\.webp\?v=3/);
   assert.match(read('styles.css'), /\.stay-hero::after\{[^}]*#0b202873/);
   assert.match(read('styles.css'), /@media \(min-width:46\.01rem\)\{\s*\.stay-hero\{min-height:min\(64vh,36rem\)\}/);
   assert.match(read('styles.css'), /@media\(max-width:46rem\)\{\s*\.stay-hero\{min-height:min\(58svh,32rem\)\}/);
