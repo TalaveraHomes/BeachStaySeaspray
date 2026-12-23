@@ -1,10 +1,15 @@
 #!/usr/bin/env node
-import {execFileSync} from 'node:child_process';
 import {readFileSync, writeFileSync, existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 
 const ID = 'SXRlbTo1Njk4Nw==';
 const OUT = resolve('booked-dates.json');
+const SOURCE_HEADERS = {
+  Accept: 'application/json',
+  'Accept-Language': 'en-US,en;q=0.9',
+  Referer: 'https://www.seaspraycondos.com/vacation-rental-search/202c/',
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+};
 
 function arg(name) {
   const index = process.argv.indexOf(name);
@@ -18,7 +23,7 @@ function chicagoToday(now = new Date()) {
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
-function sourceUrl(now = new Date()) {
+export function sourceUrl(now = new Date()) {
   const start = chicagoToday(now);
   const end = `${Number(start.slice(0, 4)) + 1}-12-31`;
   return `https://www.seaspraycondos.com/wp-json/lmpm/v1/properties/${ID}/dates?start=${start}&end=${end}&pms_id=${ID}`;
@@ -54,12 +59,10 @@ export function buildBookedDates(rows, syncedAt) {
   const booked = [];
   const noCheckIn = [];
   const noCheckOut = [];
-  let minimumNights = 3;
   for (const row of [...rows].sort((a, b) => a.date.localeCompare(b.date))) {
     if (row.status === 'booked') booked.push(row.date);
     if (row.disable_check_in) noCheckIn.push(row.date);
     if (row.disable_check_out) noCheckOut.push(row.date);
-    if (Number.isInteger(row.mlos) && row.mlos > 0) minimumNights = Math.max(minimumNights, row.mlos === 3 ? 3 : minimumNights);
   }
   return {
     unit: '202C',
@@ -85,15 +88,39 @@ function availabilityKey(data) {
   });
 }
 
-function readSource() {
-  const input = arg('--input');
-  if (input) return readFileSync(resolve(input), 'utf8');
-  return execFileSync('curl', ['-fsSL', '--max-time', '30', '-H', 'Accept: application/json', sourceUrl()], {encoding: 'utf8'});
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-function main() {
+async function fetchSource() {
+  let lastError = 'Seaspray availability could not be fetched.';
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const response = await fetch(sourceUrl(), {
+        headers: SOURCE_HEADERS,
+        redirect: 'follow',
+        signal: AbortSignal.timeout(30000)
+      });
+      const text = await response.text();
+      if (response.ok && text.trim().startsWith('[')) return text;
+      lastError = `Seaspray availability request failed with HTTP ${response.status}.`;
+    } catch (error) {
+      lastError = error.message || String(error);
+    }
+    if (attempt < 3) await sleep(attempt * 1500);
+  }
+  throw new Error(lastError);
+}
+
+async function readSource() {
+  const input = arg('--input');
+  if (input) return readFileSync(resolve(input), 'utf8');
+  return fetchSource();
+}
+
+async function main() {
   const syncedAt = arg('--synced-at') || new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
-  const next = buildBookedDates(parseAvailability(readSource()), syncedAt);
+  const next = buildBookedDates(parseAvailability(await readSource()), syncedAt);
   if (existsSync(OUT)) {
     const current = JSON.parse(readFileSync(OUT, 'utf8'));
     if (availabilityKey(current) === availabilityKey(next)) {
@@ -108,9 +135,8 @@ function main() {
 import {pathToFileURL} from 'node:url';
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  try { main(); }
-  catch (error) {
+  main().catch(error => {
     console.error(error.message || error);
     process.exit(1);
-  }
+  });
 }

@@ -11,7 +11,7 @@ const bookedDates=()=>({
  noCheckIn:mode==='blocked'?[iso(9)]:[],
  noCheckOut:mode==='blocked'?[iso(9)]:[ ]
 });
-const env={BOOKING_OPEN:'true',GUESTBOOK_RATE_KEY:'a'.repeat(32),BOOKING_MAILER:{fetch:async(url,opt)=>{
+const env={BOOKING_OPEN:'true',AVAILABILITY_LIVE:'false',GUESTBOOK_RATE_KEY:'a'.repeat(32),BOOKING_MAILER:{fetch:async(url,opt)=>{
  assert.equal(url,'https://booking-mail.internal/deliver');sent.push(JSON.parse(opt.body));
  return mode==='partial'?Response.json({ok:false,code:'unconfirmed'},{status:424}):Response.json({ok:true});
  }},

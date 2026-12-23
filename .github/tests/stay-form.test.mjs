@@ -30,6 +30,7 @@ function boot({host='beachstayseaspray.com', open=true, post}={}){
   BeachStayRates:ratesContext.window.BeachStayRates,
   FormData:class{[Symbol.iterator](){return Object.entries(contacts)[Symbol.iterator]();}},
   fetch:async(url,opt)=>{
+   if(String(url).includes('/api/availability'))return new Response('unavailable',{status:502});
    if(String(url).includes('booked-dates.json'))return Response.json({unit:'202C',start:iso(1),end:iso(40),syncedAt:'2026-12-21T14:21:00Z',minimumNights:3,booked:[],noCheckIn:[],noCheckOut:[]});
    if(String(url).includes('/api/202c-rates'))return Response.json({verified:false});
    if(String(url).includes('/api/stay-request')&&opt?.method==='POST'){
