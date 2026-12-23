@@ -326,8 +326,8 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .book-page a{color:#24505b}
 .book-page .mast a,.book-page .site-footer a{color:var(--warm)}
 .stay-home{background:#f7f3eb}
-.stay-hero{position:relative;min-height:min(88vh,46rem);display:grid;align-items:end;color:#fffdf8;isolation:isolate}
-.stay-hero img,.stay-hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;z-index:-2}
+.stay-hero{position:relative;min-height:min(64vh,36rem);display:grid;align-items:end;color:#fffdf8;isolation:isolate}
+.stay-hero img,.stay-hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 60%;z-index:-2}
 .stay-hero-poster{z-index:-3}
 @media (prefers-reduced-motion: reduce){
  .stay-hero-video{display:none}
@@ -405,8 +405,11 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
  .stay-glance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .amenity-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media (min-width:46.01rem){
+ .stay-hero{min-height:min(64vh,36rem)}
+}
 @media(max-width:46rem){
- .stay-hero{min-height:78vh}
+ .stay-hero{min-height:min(58svh,32rem)}
  .stay-hero-copy{margin-bottom:2rem}
  .stay-hero-copy p{font-size:.98rem;letter-spacing:.02em}
  .stay-glance p{font-size:1.05rem}
