@@ -2,7 +2,7 @@ name: Sync Seaspray availability
 
 on:
   schedule:
-    - cron: '30 15 * * *'
+    - cron: '15 */4 * * *'
   workflow_dispatch:
 
 permissions:
