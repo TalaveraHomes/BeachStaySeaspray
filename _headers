@@ -3,3 +3,12 @@
 
 /sitemap.xml
   Content-Type: application/xml; charset=utf-8
+
+/booked-dates.json
+  Cache-Control: no-store
+
+/availability
+  Cache-Control: no-cache
+
+/availability.html
+  Cache-Control: no-cache

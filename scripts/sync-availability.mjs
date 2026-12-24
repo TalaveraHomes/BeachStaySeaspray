@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 import {readFileSync, writeFileSync, existsSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {
+  PROPERTY_ID as ID,
+  SOURCE_HEADERS,
+  calendarEnd,
+  fetchPublicPayload,
+  publicDateUrls
+} from '../seaspray-public.js';
 
-const ID = 'SXRlbTo1Njk4Nw==';
 const OUT = resolve('booked-dates.json');
-const SOURCE_HEADERS = {
-  Accept: 'application/json',
-  'Accept-Language': 'en-US,en;q=0.9',
-  Referer: 'https://www.seaspraycondos.com/vacation-rental-search/202c/',
-  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
-};
 
 function arg(name) {
   const index = process.argv.indexOf(name);
@@ -25,8 +26,12 @@ function chicagoToday(now = new Date()) {
 
 export function sourceUrl(now = new Date()) {
   const start = chicagoToday(now);
-  const end = `${Number(start.slice(0, 4)) + 1}-12-31`;
-  return `https://www.seaspraycondos.com/wp-json/lmpm/v1/properties/${ID}/dates?start=${start}&end=${end}&pms_id=${ID}`;
+  return publicDateUrls(start, calendarEnd(start))[0];
+}
+
+export function sourceUrls(now = new Date()) {
+  const start = chicagoToday(now);
+  return publicDateUrls(start, calendarEnd(start));
 }
 
 function validDate(value) {
@@ -88,28 +93,61 @@ function availabilityKey(data) {
   });
 }
 
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+async function launchBrowser(chromium) {
+  const options = {headless: true, args: ['--disable-blink-features=AutomationControlled']};
+  try {
+    return await chromium.launch({...options, channel: 'chrome'});
+  } catch {
+    return await chromium.launch(options);
+  }
+}
+
+export async function fetchWithBrowser(urls) {
+  const {chromium} = await import('playwright');
+  const browser = await launchBrowser(chromium);
+  try {
+    const page = await browser.newPage({userAgent: SOURCE_HEADERS['User-Agent']});
+    await page.goto('https://www.seaspraycondos.com/vacation-rental-search/202c/', {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000
+    });
+    for (let i = 0; i < 20 && /just a moment/i.test(await page.title()); i++) {
+      await page.waitForTimeout(1500);
+    }
+    let lastError = 'Browser calendar fetch failed.';
+    for (const url of urls) {
+      try {
+        const text = await page.evaluate(async ({source, accept}) => {
+          const response = await fetch(source, {headers: {Accept: accept}});
+          return await response.text();
+        }, {source: url, accept: 'application/json'});
+        if (String(text || '').trim().startsWith('[')) return text;
+        lastError = 'Browser calendar response was not a JSON array.';
+      } catch (error) {
+        lastError = error.message || String(error);
+      }
+      try {
+        const response = await page.goto(url, {waitUntil: 'domcontentloaded', timeout: 30000});
+        const text = await response.text();
+        if (String(text || '').trim().startsWith('[')) return text;
+      } catch (error) {
+        lastError = error.message || String(error);
+      }
+    }
+    throw new Error(lastError);
+  } finally {
+    await browser.close();
+  }
 }
 
 async function fetchSource() {
-  let lastError = 'Seaspray availability could not be fetched.';
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    try {
-      const response = await fetch(sourceUrl(), {
-        headers: SOURCE_HEADERS,
-        redirect: 'follow',
-        signal: AbortSignal.timeout(30000)
-      });
-      const text = await response.text();
-      if (response.ok && text.trim().startsWith('[')) return text;
-      lastError = `Seaspray availability request failed with HTTP ${response.status}.`;
-    } catch (error) {
-      lastError = error.message || String(error);
-    }
-    if (attempt < 3) await sleep(attempt * 1500);
+  const urls = sourceUrls();
+  try {
+    return await fetchPublicPayload(urls, {timeout: 20000, startsWith: '[', rounds: 3});
+  } catch (error) {
+    if (!process.argv.includes('--browser')) throw error;
+    return fetchWithBrowser(urls);
   }
-  throw new Error(lastError);
 }
 
 async function readSource() {
@@ -131,8 +169,6 @@ async function main() {
   writeFileSync(OUT, JSON.stringify(next, null, 2) + '\n');
   console.log(`Wrote ${OUT} for ${next.start} through ${next.end}.`);
 }
-
-import {pathToFileURL} from 'node:url';
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main().catch(error => {
