@@ -25,7 +25,7 @@
 <meta name="twitter:description" content="A 2-bedroom beachfront condo on Okaloosa Island. Sleeps 8. Check dates and rates for Unit 202C.">
 <meta name="twitter:image" content="https://beachstayseaspray.com/images/seaspray-hero-beach-boardwalk-emerald-gulf.webp">
 <link rel="icon" href="/favicon.ico?v=3" sizes="any"><link rel="icon" href="/favicon-32x32.png?v=3" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3"><link rel="manifest" href="/site.webmanifest?v=3">
-<link rel="stylesheet" href="/styles.css?v=32">
+<link rel="stylesheet" href="/styles.css?v=34">
 <link rel="preload" href="/images/seaspray-hero-gulf-drone.webp?v=3" as="image">
 <link rel="preload" href="/cormorant.woff" as="font" type="font/woff" crossorigin>
 <script type="application/ld+json">
@@ -62,6 +62,12 @@
 </head>
 <body class="home-page stay-home">
 <a class="skip" href="#gallery">Skip to photos</a>
+<aside class="promo-bar" data-winter-promo>
+ <div class="shell promo-bar-inner">
+  <p><span class="promo-badge">January Special</span> Jan 1 – Jan 31 · $1,400</p>
+  <a href="/availability?promo=winter-getaway">Request Jan 1–31 Stay</a>
+ </div>
+</aside>
 <header class="mast"><div class="shell mast-inner">
  <a class="wordmark" href="/" aria-label="BeachStay Seaspray 202C"><span>BeachStay<small>SEASPRAY · 202C</small></span></a>
  <nav class="mast-nav" aria-label="Primary">
@@ -74,10 +80,20 @@
  <video class="stay-hero-video" autoplay muted loop playsinline preload="metadata" poster="/images/seaspray-hero-gulf-drone.webp?v=3" aria-hidden="true">
   <source src="/images/hero-loop.mp4?v=4" type="video/mp4">
  </video>
- <div class="stay-hero-copy">
-  <h1 id="welcome-title">Seaspray 202C · Okaloosa Island</h1>
-  <p>2 Bedrooms · Sleeps 8 · Beachfront Condo</p>
-  <a class="stay-cta" href="/availability">Check Dates &amp; Rates</a>
+ <div class="stay-hero-inner">
+  <div class="stay-hero-copy">
+   <h1 id="welcome-title">Seaspray 202C · Okaloosa Island</h1>
+   <p>2 Bedrooms · Sleeps 8 · Beachfront Condo</p>
+   <a class="stay-cta" href="/availability">Check Dates &amp; Rates</a>
+  </div>
+  <aside class="hero-promo" data-winter-promo aria-labelledby="winter-promo-title">
+   <p class="hero-promo-ribbon">January special</p>
+   <h2 id="winter-promo-title">Winter Beach Getaway</h2>
+   <p class="hero-promo-price"><span>Only</span> $1,400</p>
+   <p class="hero-promo-stay">Jan 1 – Jan 31, 2027</p>
+   <p class="hero-promo-specs">2 Bedrooms · 1 Bath · Sleeps 8<br>Private beach · Beachfront pool</p>
+   <a class="hero-promo-cta" href="/availability?promo=winter-getaway">Request Jan 1–31 Stay</a>
+  </aside>
  </div>
 </section>
 <main>
@@ -237,6 +253,11 @@
  });
  box.querySelector('.lightbox-close').addEventListener('click',()=>box.close());
  box.addEventListener('click',e=>{if(e.target===box)box.close();});
+})();
+(function(){
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const parts=today.split('-').map(Number);
+ if(parts[0]>2027||(parts[0]===2027&&parts[1]>=1))document.querySelectorAll('[data-winter-promo]').forEach(el=>{el.hidden=true;});
 })();
 </script>
 </body></html>

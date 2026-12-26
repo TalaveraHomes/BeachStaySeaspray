@@ -20,5 +20,14 @@ window.BeachStayRateConfig = {
     longStayNights: 56,
     longStayMonthly: 1950,
     monthNights: 30
+  },
+  winterGetaway: {
+    id: 'winter-getaway',
+    label: 'Winter Beach Getaway',
+    arrival: '2027-01-01',
+    departure: '2027-01-31',
+    price: 1400,
+    dateLabel: 'Jan 1 – Jan 31, 2027',
+    note: 'Winter Beach Getaway special, January 1–31, 2027, $1,400.'
   }
 };
