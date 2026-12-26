@@ -11,7 +11,7 @@ const iso=n=>new Date(Date.parse(today+'T00:00:00Z')+n*86400000).toISOString().s
 
 function boot({host='beachstayseaspray.com', open=true, post}={}){
  const all=new Map(), calls=[];
- const element=()=>({handlers:{},nodes:[],hidden:false,disabled:false,checked:true,textContent:'',open:false,
+ const element=()=>({handlers:{},nodes:[],hidden:false,disabled:false,checked:true,textContent:'',value:'',open:false,
   replaceChildren(){this.nodes=[];},
   append(x){this.nodes.push(x);},setAttribute(name){if(name==='open')this.open=true;},
   removeAttribute(name){if(name==='open')this.open=false;},
@@ -25,13 +25,13 @@ function boot({host='beachstayseaspray.com', open=true, post}={}){
  vm.createContext(ratesContext);
  vm.runInContext(readFileSync(new URL('../../rates-config.js',import.meta.url),'utf8'),ratesContext);
  vm.runInContext(readFileSync(new URL('../../rates.js',import.meta.url),'utf8'),ratesContext);
- const location={href:'',hostname:host};
- const s=vm.createContext({document:{getElementById:get,createElement:element},Date,Intl,URL,AbortSignal,location,
+ const location={href:'',hostname:host,search:''};
+ const s=vm.createContext({document:{getElementById:get,createElement:element,querySelectorAll:()=>[]},Date,Intl,URL,URLSearchParams,AbortSignal,location,
   BeachStayRates:ratesContext.window.BeachStayRates,
   FormData:class{[Symbol.iterator](){return Object.entries(contacts)[Symbol.iterator]();}},
   fetch:async(url,opt)=>{
    if(String(url).includes('/api/availability'))return new Response('unavailable',{status:502});
-   if(String(url).includes('booked-dates.json'))return Response.json({unit:'202C',start:iso(1),end:iso(40),syncedAt:'2026-12-21T14:21:00Z',minimumNights:3,booked:[],noCheckIn:[],noCheckOut:[]});
+   if(String(url).includes('booked-dates.json'))return Response.json({unit:'202C',start:'2026-12-23',end:'2027-10-31',syncedAt:'2026-12-21T14:21:00Z',minimumNights:3,booked:[],noCheckIn:[],noCheckOut:[]});
    if(String(url).includes('/api/202c-rates'))return Response.json({verified:false});
    if(String(url).includes('/api/stay-request')&&opt?.method==='POST'){
     calls.push(JSON.parse(opt.body));
@@ -90,6 +90,19 @@ test('preview hosts keep the request layout visible and do not submit',async()=>
  await get('stay-form').handlers.submit({preventDefault(){},currentTarget:get('stay-form')});
  assert.equal(calls.length,0);
  assert.match(get('request-result').textContent,/preview does not send the request/);
+});
+
+test('January promo preselects the Winter Beach Getaway stay and fills the request note',async()=>{
+ const {get,s}=boot();
+ s.location.search='?promo=winter-getaway';
+ await wait();
+ await vm.runInContext('applyWinterPromo(false)',s);
+ await wait();
+ assert.equal(await vm.runInContext('start',s),'2027-01-01');
+ assert.equal(await vm.runInContext('end',s),'2027-01-31');
+ assert.match(get('stay-total-value').textContent,/\$1,400/);
+ assert.match(get('stay-notes').value,/Winter Beach Getaway special/);
+ assert.equal(get('book-now').hidden,false);
 });
 
 test('production hides the form when stay requests are closed',async()=>{

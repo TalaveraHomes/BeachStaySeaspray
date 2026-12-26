@@ -59,14 +59,28 @@ test('winter stays of 28 nights or more use the prorated snowbird rate',()=>{
   assert.equal(month.cleaning,null);
   assert.equal(month.total,month.rent);
 
-  const fullMonth=rates.quoteStay('2027-01-01','2027-01-31');
-  assert.equal(fullMonth.nights,30);
-  assert.equal(fullMonth.rent,2050);
+  const nearbyMonth=rates.quoteStay('2027-01-02','2027-02-01');
+  assert.equal(nearbyMonth.nights,30);
+  assert.equal(nearbyMonth.snowbird,true);
+  assert.equal(nearbyMonth.rent,2050);
 
   const twoMonths=rates.quoteStay('2027-01-01','2027-02-26');
   assert.equal(twoMonths.nights,56);
   assert.equal(twoMonths.snowbird,true);
   assert.equal(twoMonths.rent,Math.round(56/30*1950));
+});
+
+test('January 1 to January 31 uses the Winter Beach Getaway special',()=>{
+  const promo=rates.quoteStay('2027-01-01','2027-01-31');
+  assert.equal(promo.nights,30);
+  assert.equal(promo.promo,true);
+  assert.equal(promo.snowbird,false);
+  assert.equal(promo.total,1400);
+  assert.equal(promo.cleaning,null);
+  assert.equal(promo.tax,null);
+  const otherJanuary=rates.quoteStay('2027-01-10','2027-01-13');
+  assert.equal(otherJanuary.promo,undefined);
+  assert.equal(otherJanuary.total,736.05);
 });
 
 test('savings badge requires a real all-in discount of at least 1 percent and 1 dollar',()=>{

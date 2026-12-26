@@ -26,9 +26,15 @@
 <meta name="twitter:description" content="See open nights for the Okaloosa Island beachfront condo, compare live rates, and send a stay request.">
 <meta name="twitter:image" content="https://beachstayseaspray.com/emerald-coast.webp">
 <link rel="icon" href="/favicon.ico?v=3" sizes="any"><link rel="icon" href="/favicon-32x32.png?v=3" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3"><link rel="manifest" href="/site.webmanifest?v=3">
-<link rel="stylesheet" href="/styles.css?v=32">
+<link rel="stylesheet" href="/styles.css?v=33">
 </head>
 <body class="book-page">
+<aside class="promo-bar" data-winter-promo>
+ <div class="shell promo-bar-inner">
+  <p><strong>Winter Beach Getaway</strong> · Jan 1 – Jan 31, 2027 · $1,400</p>
+  <a href="/availability?promo=winter-getaway">Request Jan 1–31 Stay</a>
+ </div>
+</aside>
 <header class="mast"><div class="shell mast-inner">
  <a class="wordmark" href="/" aria-label="BeachStay Seaspray 202C"><span>BeachStay<small>SEASPRAY · 202C</small></span></a>
  <nav class="mast-nav" aria-label="Primary">
@@ -37,6 +43,17 @@
  </nav>
 </div></header>
 <main class="shell book-main">
+<section class="winter-promo winter-promo-book" data-winter-promo aria-labelledby="winter-promo-title">
+ <div class="winter-promo-card">
+  <p class="eyebrow">UNIT 202C</p>
+  <h2 id="winter-promo-title">Winter Beach Getaway</h2>
+  <p class="winter-promo-dates">Jan 1 – Jan 31, 2027</p>
+  <p class="winter-promo-price">$1,400</p>
+  <p>2 Bedrooms · 1 Bath · Sleeps 8 · Private beach · Beachfront pool</p>
+  <p class="winter-promo-note">This $1,400 special is for check-in January 1 and checkout January 31, 2027. Other dates keep the seasonal and snowbird rates below.</p>
+  <button class="stay-cta" id="winter-promo-cta" type="button">Request Jan 1–31 Stay</button>
+ </div>
+</section>
 <p class="eyebrow">PLAN YOUR STAY</p>
 <h1>Stay as Our Guest</h1>
 <p class="home-lead">Unit 202C is privately owned and managed onsite by Seaspray Condominiums. When you book through us, we confirm and book your reservation using our Owner Referral—giving you preferred guest rates and our personal attention—while Seaspray's front desk coordinates payment and manages your booking and check-in directly.</p>
@@ -66,7 +83,7 @@
   <div class="book-modal-summary">
    <p id="modal-dates" class="request-date"></p>
    <p id="modal-savings" class="stay-savings" hidden></p>
-   <p class="stay-total-line"><span>All-in Total</span><span class="stay-total-amounts"><s id="modal-seaspray-total" class="seaspray-total" hidden></s><strong id="modal-total"></strong></span></p>
+   <p class="stay-total-line"><span id="modal-total-label">All-in Total</span><span class="stay-total-amounts"><s id="modal-seaspray-total" class="seaspray-total" hidden></s><strong id="modal-total"></strong></span></p>
   </div>
   <form id="stay-form">
   <div class="request-fields">
@@ -74,7 +91,7 @@
   <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
   <label>Phone number<input name="phone" type="tel" autocomplete="tel" maxlength="32" required></label>
   <label>Guests<select id="stay-guests" name="guests" required><option value="">Select guests</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
-  <label class="wide">Notes (optional)<textarea name="notes" maxlength="500"></textarea></label>
+  <label class="wide">Notes (optional)<textarea id="stay-notes" name="notes" maxlength="500"></textarea></label>
   <div hidden><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
   </div>
   <p class="notice book-disclaimer">Your request goes directly to the owner—not an automated booking engine. We'll confirm availability and lock in your Owner Referral rate—usually within minutes. Once the reservation is confirmed, payment is handled directly by Seaspray. No payment is collected on this site.</p>
@@ -87,6 +104,7 @@
 <div class="legend book-legend"><span><i class="dot open"></i>Available</span><span><i class="dot restricted"></i>Restrictions</span><span><i class="dot unavailable"></i>Unavailable</span><span><i class="dot unknown"></i>Not verified</span></div>
 <p id="status" class="notice" role="status">Checking Seaspray’s calendar…</p>
 <p class="notice">Nightly prices are shown on available dates. Booked dates are grayed out. Minimum stay is 3 nights.</p>
+<p class="notice" data-winter-promo>Calendar nightly amounts are the standard winter rate. The Winter Beach Getaway special is $1,400 only for check-in January 1 and checkout January 31, 2027.</p>
 <section class="panel book-panel" aria-labelledby="rate-card-title">
  <p class="eyebrow">STANDARD RATES</p>
  <h2 id="rate-card-title">Seasonal &amp; Snowbird rates</h2>
@@ -124,8 +142,8 @@
   </nav>
  </div>
 </div></footer>
-<script src="/rates-config.js?v=2"></script>
-<script src="/rates.js?v=6"></script>
+<script src="/rates-config.js?v=3"></script>
+<script src="/rates.js?v=7"></script>
 <script>
 const $=id=>document.getElementById(id), api='/api/availability', zone='America/Chicago';
 const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(({type,value})=>[type,value])); const today=parts.year+'-'+parts.month+'-'+parts.day;
@@ -133,7 +151,7 @@ const dateObj=s=>new Date(s+'T00:00:00Z'), ymd=d=>d.toISOString().slice(0,10), d
 const toDate=n=>ymd(new Date(n*86400000));
 function jump(month,delta){const d=dateObj(month+'-01');d.setUTCMonth(d.getUTCMonth()+delta);return ymd(d).slice(0,7);}
 const first=today.slice(0,7), maxMonth=jump(first,12);
-let month=first, start='', end='', info='', loading=false, requestOpen=false, previewReview=false, sending=false, sentFor=''; const byMonth=new Map(), pending=new Map();
+let month=first, start='', end='', info='', loading=false, requestOpen=false, previewReview=false, sending=false, sentFor='', promoSelecting=false; const byMonth=new Map(), pending=new Map();
 const productionHost=location.hostname==='beachstayseaspray.com'||location.hostname==='www.beachstayseaspray.com';
 const dateLabel=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}), monthLabel=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
 const names={open:'available',restricted:'restrictions apply',unavailable:'unavailable for an overnight stay',unknown:'not verified'};
@@ -207,7 +225,7 @@ async function loadSeasprayComparison(){
  const token=++compareToken;
  staySavings=null;
  ratesApi?.renderSavings?.(null);
- if(!stayQuote||stayQuote.snowbird||!ratesApi)return;
+ if(!stayQuote||stayQuote.snowbird||stayQuote.promo||!ratesApi)return;
  try{
   const guests=Number($('stay-guests')?.value)||2;
   const seasprayRent=await seasprayListedRent(start,end,guests);
@@ -232,7 +250,7 @@ async function select(k){
  if(n<minimum){info='A stay starting this date requires at least '+minimum+' nights.';draw();return;}
  for(let i=daynum(start);i<daynum(k);i++){if(!entry(toDate(i))?.stay){info='One or more nights in that range are unavailable or not verified.';draw();return;}}
  end=k;info='Dates selected. Review the stay total below. This does not reserve the stay.';draw();void loadStayRates();
- $('stay-total')?.scrollIntoView({behavior:'smooth',block:'start'});
+ if(!promoSelecting)$('stay-total')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function draw(){
  const firstOfMonth=dateObj(month+'-01'),days=new Date(Date.UTC(firstOfMonth.getUTCFullYear(),firstOfMonth.getUTCMonth()+1,0)).getUTCDate(),g=$('calendar'),snapshot=byMonth.get(month);
@@ -256,6 +274,7 @@ function fillModalSummary(){
  $('modal-dates').textContent=start&&end?label(start)+' to '+label(end)+' · '+n+(n===1?' night':' nights'):'';
  const total=stayQuote?globalThis.BeachStayRates.money(stayQuote.total):'';
  $('modal-total').textContent=total;
+ if($('modal-total-label'))$('modal-total-label').textContent=stayQuote?.promo?'January special':'All-in Total';
  const modalSavings=$('modal-savings');
  if(modalSavings){
   modalSavings.hidden=!staySavings;
@@ -309,6 +328,31 @@ $('stay-form').addEventListener('submit',async e=>{
  }catch{$('request-result').textContent='We couldn’t verify that your request was sent. Please use Guest Help before trying again.';}
  finally{sending=false;updateRequest();$('request-result').scrollIntoView({behavior:'smooth',block:'nearest'});}
 });
-$('back').addEventListener('click',()=>show(jump(month,-1)));$('next').addEventListener('click',()=>show(jump(month,1)));show(month);
+async function applyWinterPromo(openModal){
+ const promo=globalThis.BeachStayRates?.winterGetaway?.()||globalThis.BeachStayRateConfig?.winterGetaway;
+ if(!promo)return;
+ document.querySelectorAll('[data-winter-promo]').forEach(el=>{el.hidden=today>=promo.arrival;});
+ if(today>=promo.arrival){info='The January 1 check-in for this special has passed. Choose other open dates below.';draw();return;}
+ promoSelecting=true;
+ await show(promo.arrival.slice(0,7));
+ await select(promo.arrival);
+ await select(promo.departure);
+ promoSelecting=false;
+ const notes=$('stay-notes');
+ if(notes&&!notes.value)notes.value=promo.note;
+ if(start===promo.arrival&&end===promo.departure){
+  if(openModal){
+   $('stay-total')?.scrollIntoView({behavior:'smooth',block:'start'});
+   if(requestOpen||previewReview)openBookModal();
+  }
+ }else info='These January dates are not open for the Winter Beach Getaway stay. Choose other dates on the calendar.';
+ draw();
+}
+$('winter-promo-cta')?.addEventListener('click',()=>{void applyWinterPromo(true);});
+$('back').addEventListener('click',()=>show(jump(month,-1)));$('next').addEventListener('click',()=>show(jump(month,1)));
+show(month).then(()=>{
+ if(today>='2027-01-01')document.querySelectorAll?.('[data-winter-promo]')?.forEach(el=>{el.hidden=true;});
+ if(new URLSearchParams(location.search||'').get('promo')==='winter-getaway')return applyWinterPromo(false);
+});
 </script>
 </body></html>

@@ -36,10 +36,18 @@ function allInFromRent(rent,nights){
  const tax=roundCents((rent+cleaning)*rates.taxRate);
  return {rent,cleaning,bookingFee,tax,total:roundCents(rent+cleaning+bookingFee+tax)};
 }
+function winterGetawayQuote(arrival,departure){
+ const promo=config().winterGetaway;
+ if(!promo||arrival!==promo.arrival||departure!==promo.departure)return null;
+ const nights=nightCount(arrival,departure);
+ return {arrival,departure,nights,snowbird:false,promo:true,rent:promo.price,cleaning:null,bookingFee:null,tax:null,total:promo.price,groups:[{label:promo.label,detail:promo.dateLabel,amount:promo.price}]};
+}
 function quoteStay(arrival,departure){
  const rates=config();
  const nights=nightCount(arrival,departure);
  if(nights<1)return null;
+ const promo=winterGetawayQuote(arrival,departure);
+ if(promo)return promo;
  const stayNights=[];
  for(let i=0;i<nights;i++)stayNights.push(addDays(arrival,i));
  const snowbirdStay=nights>=rates.snowbird.minimumNights&&stayNights.every(day=>inWindow(day,rates.snowbird.start,rates.snowbird.end));
@@ -76,7 +84,10 @@ function renderStay(quote){
  if(!box||!quote)return;
  box.hidden=false;
  const badge=el('snowbird-badge');
- if(badge)badge.hidden=!quote.snowbird;
+ if(badge){
+  badge.hidden=!(quote.snowbird||quote.promo);
+  badge.textContent=quote.promo?(config().winterGetaway?.label||'Winter Beach Getaway'):'Snowbird Rate';
+ }
  const dateLabel=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
  const asDate=iso=>dateLabel.format(new Date(iso+'T00:00:00Z'));
  setText('stay-dates',asDate(quote.arrival)+' to '+asDate(quote.departure));
@@ -84,7 +95,9 @@ function renderStay(quote){
  const lines=el('stay-lines');
  if(lines){
   lines.replaceChildren();
-  const rows=quote.snowbird
+  const rows=quote.promo
+   ? []
+   : quote.snowbird
    ? [['Rent',money(quote.rent)]]
    : [
      ['Rent',money(quote.rent)],
@@ -102,9 +115,11 @@ function renderStay(quote){
    lines.append(row);
   }
  }
- setText('stay-total-label',quote.snowbird?'Monthly rent':'Estimated total');
+ setText('stay-total-label',quote.promo?'January special':quote.snowbird?'Monthly rent':'Estimated total');
  setText('stay-total-value',money(quote.total));
- setText('rate-status',quote.snowbird
+ setText('rate-status',quote.promo
+  ?'January special for check-in January 1 and checkout January 31, 2027. We will confirm the stay details when we review your request.'
+  :quote.snowbird
   ?"Seaspray's front desk confirms monthly cleaning, booking fee, and tax."
   :'Estimated all-in total for this Owner Referral stay.');
  const savings=el('stay-savings');
@@ -146,8 +161,11 @@ function renderRateCard(){
   ...rates.seasons.map(season=>[season.label,season.start,season.end,money(season.nightly)+'/night']),
   [rates.snowbird.label,rates.snowbird.start,rates.snowbird.end,money(rates.snowbird.monthly)+'/month · '+money(rates.snowbird.longStayMonthly)+'/month for 2+ months']
  ];
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ if(rates.winterGetaway&&today<rates.winterGetaway.arrival)rows.unshift([rates.winterGetaway.label,rates.winterGetaway.arrival,rates.winterGetaway.departure,money(rates.winterGetaway.price)+' for this stay']);
  const labels={
-  '11-01':'Nov 1','03-14':'Mar 14','03-15':'Mar 15','05-22':'May 22','05-23':'May 23','07-31':'Jul 31','08-01':'Aug 1','10-31':'Oct 31'
+  '11-01':'Nov 1','03-14':'Mar 14','03-15':'Mar 15','05-22':'May 22','05-23':'May 23','07-31':'Jul 31','08-01':'Aug 1','10-31':'Oct 31',
+  '2027-01-01':'Jan 1, 2027','2027-01-31':'Jan 31, 2027'
  };
  for(const [name,start,end,price] of rows){
   const tr=document.createElement('tr');
@@ -161,7 +179,7 @@ function renderRateCard(){
  }
 }
 
-window.BeachStayRates={nightlyRate,quoteStay,allInFromRent,savingsAgainst,renderStay,renderSavings,renderIdle,renderRateCard,money,minimumNights:()=>config().minimumNights};
+window.BeachStayRates={nightlyRate,quoteStay,allInFromRent,savingsAgainst,renderStay,renderSavings,renderIdle,renderRateCard,money,minimumNights:()=>config().minimumNights,winterGetaway:()=>config().winterGetaway};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderRateCard);
 else renderRateCard();
 })();

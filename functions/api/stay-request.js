@@ -27,6 +27,7 @@ const rateSchedule={
   {label:'Late Summer & Fall',start:'08-01',end:'10-31',nightly:235}
  ],
  snowbird:{label:'Winter Snowbird Monthly',start:'11-01',end:'03-15',minimumNights:28,monthly:2050,longStayNights:56,longStayMonthly:1950,monthNights:30},
+ winterGetaway:{label:'Winter Beach Getaway',arrival:'2027-01-01',departure:'2027-01-31',price:1400},
  cleaningFee:120,bookingFeePerNight:25,bookingFeeCap:350,taxRate:0.13
 };
 const monthDay=s=>s.slice(5);
@@ -43,6 +44,9 @@ function allInFromRent(rent,nights){
 function stayEstimate(arrival,departure){
  const nights=day(departure)-day(arrival);
  if(!(nights>0))return null;
+ const promo=rateSchedule.winterGetaway;
+ if(promo&&arrival===promo.arrival&&departure===promo.departure)
+  return {nights,rate:promo.label+' · January 1 to January 31, 2027',promo:true,snowbird:false,rent:promo.price,cleaning:null,bookingFee:null,tax:null,total:promo.price};
  const stayNights=Array.from({length:nights},(_,i)=>addDays(arrival,i));
  const snowbird=nights>=rateSchedule.snowbird.minimumNights&&stayNights.every(d=>inWindow(d,rateSchedule.snowbird.start,rateSchedule.snowbird.end));
  let rent=0, rate='';
@@ -137,7 +141,7 @@ export async function onRequestPost(ctx){
  const subject=(testMode?'TEST: ':'')+'New 202C stay request | '+iso(a)+' to '+iso(b)+' | '+id;
  const estimate=stayEstimate(iso(a),iso(b));
  let savingsLine='';
- if(estimate&&!estimate.snowbird){
+ if(estimate&&!estimate.snowbird&&!estimate.promo){
   try{
    const rateUrl=new URL('/api/202c-rates',request.url);
    rateUrl.searchParams.set('arrival',iso(a));
@@ -154,7 +158,9 @@ export async function onRequestPost(ctx){
    }
   }catch{}
  }
- const estimateLines=!estimate?[]:estimate.snowbird
+ const estimateLines=!estimate?[]:estimate.promo
+  ?['','Estimate only, not a final total:','Rate: '+estimate.rate,'January special: '+money(estimate.total),'Stay details: confirm when reviewing this request']
+  :estimate.snowbird
   ?['','Estimate only, not a final total:','Rate: '+estimate.rate,'Rent: '+money(estimate.rent),'Monthly cleaning, booking fee, and tax: Seaspray front desk confirms']
   :['','Estimate only, not a final total:','Rate: '+estimate.rate,'Rent: '+money(estimate.rent),'Cleaning fee: '+money(estimate.cleaning),'Booking fee: '+money(estimate.bookingFee),'Taxes 13%: '+money(estimate.tax),'Estimated All-in Total: '+money(estimate.total),...(savingsLine?[savingsLine]:[])];
  const message=[(testMode?'TEST ONLY: ':'')+'New booking request for Seaspray Unit 202C','Reference: '+id,'Compare rates and draft a proposal: '+ownerLink,'','Check-in: '+iso(a),'Checkout: '+iso(b),'Nights: '+(b-a),'Guests: '+guests,'Availability: '+(verified?'Checked when the request was submitted. Recheck before offering a stay.':'Could not be rechecked automatically. Verify dates with Seaspray before offering a stay.'),...estimateLines,'','Guest: '+name,'Email: '+email,'Phone: '+phone,'','Notes: '+(notes||'None'),'','This is a request only. No payment, reservation, or referral was submitted.'].join('\n');
