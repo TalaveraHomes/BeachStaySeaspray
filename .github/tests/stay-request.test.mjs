@@ -28,7 +28,25 @@ test('valid stay includes dates and contact details, and uses private delivery w
  const r=await post(context());assert.equal(r.status,201);assert.match((await r.json()).id,/^[A-F0-9]{8}$/);
  assert.equal(sent[0].to,undefined);assert.match(sent[0].text,/Test Guest/);assert.match(sent[0].text,/guest@example.test/);assert.match(sent[0].text,/555-010-0199/);
  assert.match(sent[0].text,new RegExp(booking.checkIn));assert.match(sent[0].text,new RegExp(booking.checkOut));assert.match(sent[0].text,/No payment/);
- assert.match(sent[0].text,/Estimate only, not a final total/);assert.match(sent[0].text,/Cleaning fee: \$120/);assert.match(sent[0].text,/Taxes 13%:/);assert.match(sent[0].text,/Estimated All-in Total: \$/);assert.doesNotMatch(sent[0].text,/Welcome credit|First-time guest/);assert.ok(sent[0].text.length<=2200);
+ assert.match(sent[0].text,/Estimate only, not a final total/);assert.match(sent[0].text,/Cleaning fee: \$120/);assert.match(sent[0].text,/Taxes 13%:/);assert.match(sent[0].text,/Estimated All-in Total: \$/);assert.doesNotMatch(sent[0].text,/Welcome credit|First-time guest/); assert.ok(sent[0].text.length<=2200);
+ assert.doesNotMatch(sent[0].text,/Dogs:|Bringing a dog:/);
+});
+test('dog details are included in the owner email and notes',async()=>{
+ const r=await post(context({bringingDog:'yes',dogCount:'2',dogWeight:'18 lbs',dogBreed:'Miniature Goldendoodle',notes:'Late arrival'}));
+ assert.equal(r.status,201);
+ const text=sent.at(-1).text;
+ assert.match(text,/Dogs: Yes/);
+ assert.match(text,/Dog count: 2/);
+ assert.match(text,/Dog weight: 18 lbs/);
+ assert.match(text,/Dog breed: Miniature Goldendoodle/);
+ assert.match(text,/Notes: Late arrival\nBringing a dog: Yes \(2 dogs, 18 lbs, Miniature Goldendoodle\)/);
+ assert.ok(text.length<=2200);
+});
+test('rejects incomplete or overweight dog details',async()=>{
+ assert.equal((await post(context({bringingDog:'yes'}))).status,400);
+ assert.equal((await post(context({bringingDog:'yes',dogCount:'3',dogWeight:'18 lbs',dogBreed:'Mix'}))).status,400);
+ assert.equal((await post(context({bringingDog:'yes',dogCount:'1',dogWeight:'40 lbs',dogBreed:'Mix'}))).status,400);
+ assert.equal((await post(context({bringingDog:'maybe'}))).status,400);
 });
 test('fails closed without configuration and hides form on the preview host',async()=>{
  assert.equal((await get(context()).json()).open,true);
@@ -40,13 +58,13 @@ test('rejects forged origins, spam, bad dates, invalid email and invalid guest c
  for(const [p,status,opts] of [[{},403,{origin:'https://example.test'}],[{website:'spam'},400],[{checkIn:'2026-02-29'},400],[{email:'bad'},400],[{phone:''},400],[{guests:9},400],[{checkIn:iso(0)},400]]){
   assert.equal((await post(context(p,{},opts))).status,status);
  }
- assert.equal(sent.length,1);
+ assert.equal(sent.length,2);
 });
 test('blocks synced booked-date conflicts and flags a missing availability file for the owners',async()=>{
  assert.equal((await post(context({checkOut:iso(10)}))).status,409);
  mode='blocked';assert.equal((await post(context())).status,409);
  mode='down';assert.equal((await post(context())).status,201);
- assert.equal(sent.length,2);assert.match(sent.at(-1).text,/Could not be rechecked automatically/);
+ assert.equal(sent.length,3);assert.match(sent.at(-1).text,/Could not be rechecked automatically/);
 });
 test('does not report success when the private mail service does not confirm acceptance',async()=>{
  mode='partial';assert.equal((await post(context())).status,502);
