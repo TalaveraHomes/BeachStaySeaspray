@@ -370,10 +370,10 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .stay-cta{display:inline-flex;align-items:center;justify-content:center;min-height:2.9rem;padding:.55rem 1.15rem;background:#f4e2b8;color:#10272f;text-decoration:none;font-weight:700;border:1px solid #f4e2b8}
 .stay-cta:hover{background:#fffdf8}
 .stay-glance{padding:1.35rem 0;border-bottom:1px solid #e4d9c6;background:#fffdf8}
-.stay-glance-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem;text-align:center}
-.stay-glance p{margin:0;font:400 1.25rem/1.2 var(--serif);color:#18313a}
+.stay-glance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.95rem 1rem;text-align:center;align-items:center}
+.stay-glance p{margin:0;font:400 1.2rem/1.25 var(--serif);color:#18313a}
 .stay-glance-pet,.avail-pet-link,.stay-hero-pet{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:.18em;cursor:pointer}
-.stay-glance-pet{font:400 1.25rem/1.2 var(--serif);color:#18313a}
+.stay-glance-pet{font:400 1.2rem/1.25 var(--serif);color:#18313a}
 .stay-hero-pet{display:block;width:max-content;max-width:100%;margin:-.35rem 0 1.05rem;color:#f4e2b8;font-weight:700;letter-spacing:.04em;text-shadow:0 1px 2px #0b2028d9,0 6px 16px #0b202899}
 .avail-pet{margin:.15rem 0 1rem}
 .avail-pet-link{color:#24505b;font-weight:700}
@@ -401,7 +401,9 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .stay-overview p{margin:0;max-width:40rem;color:#3d4f54;font-size:1.08rem;line-height:1.55}
 .stay-gallery,.stay-book,.stay-amenities{padding:clamp(2.4rem,6vw,4.6rem) 0}
 .stay-amenities{background:#fffdf8;border-block:1px solid #e4d9c6}
-.stay-amenities h2{font-size:clamp(2rem,4vw,3rem);margin:0 0 1.3rem}
+.stay-amenities h2{font-size:clamp(2rem,4vw,3rem);margin:0 0 .7rem}
+.stay-amenities-intro{margin:0 0 1.3rem;max-width:40rem;color:#3d4f54;font-size:1.05rem;line-height:1.5}
+.stay-amenities-intro a{color:#24505b;font-weight:700}
 .grounds-aerial{margin:0 0 1.3rem}
 .grounds-aerial .photo-open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .grounds-aerial img{display:block;width:100%;height:auto;aspect-ratio:1600/1676;object-fit:contain;object-position:center;background:#e7dfcd}
@@ -409,6 +411,7 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .amenity-cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1rem}
 .amenity-cards article{grid-column:span 2;padding:0 0 1rem;border:1px solid #e4d9c6;background:#f7f3eb;overflow:hidden}
 .amenity-cards article:nth-child(n+4){grid-column:span 3}
+.amenity-cards .photo-open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .amenity-cards img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:#e7dfcd}
 .amenity-cards h3{font-size:1.35rem;margin:.85rem 1rem .35rem}
 .amenity-cards p{margin:0 1rem;color:#4b5a60;font-size:.95rem;line-height:1.4}
@@ -462,7 +465,6 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 @media(max-width:56rem){
  .room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .stay-glance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .stay-glance-grid p:last-child{grid-column:1/-1}
  .amenity-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
  .amenity-cards article,.amenity-cards article:nth-child(n+4){grid-column:auto}
  .amenity-cards article:last-child{grid-column:1/-1}
@@ -483,7 +485,8 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
  .winter-promo-split .hero-promo-ribbon,.winter-promo-split h2,.winter-promo-split .winter-promo-dates,.winter-promo-split p,.winter-promo-split .hero-promo-cta,.winter-promo-split .winter-promo-price{grid-column:1;grid-row:auto}
  .winter-promo-price,.winter-promo-card .winter-promo-price{text-align:left}
  .stay-hero-copy p{font-size:.98rem;letter-spacing:.02em}
- .stay-glance p,.stay-glance-pet{font-size:1.05rem}
+ .stay-glance p,.stay-glance-pet{font-size:.92rem;line-height:1.3}
+ .stay-glance-grid{gap:.85rem .7rem}
  .dog-details{grid-template-columns:1fr}
  .stay-overview p{font-size:1.02rem}
  .amenity-cards,.room-grid,.review-grid,.beach-pair{grid-template-columns:1fr}

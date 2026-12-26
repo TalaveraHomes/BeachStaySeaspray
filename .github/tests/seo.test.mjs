@@ -86,6 +86,10 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.doesNotMatch(html, /Private Beach Access/);
   assert.match(html, /Resort Sauna/);
   assert.match(html, /Pet-Friendly · View details/);
+  assert.match(html, /On-Site Laundry/);
+  assert.doesNotMatch(html, /in-unit washer|in-unit dryer|washer\/dryer in the condo/i);
+  assert.match(html, /on-site coin laundry/);
+  assert.match(html, /href="\/guest-guide#laundry"/);
   assert.match(html, /data-pet-policy/);
   assert.match(html, /id="pet-policy-modal"/);
   assert.match(html, /pet-policy\.js\?v=1/);
@@ -94,7 +98,7 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /seaspray-hero-beach-boardwalk-emerald-gulf\.webp/);
   assert.match(html, /seaspray-hero-gulf-drone\.webp/);
   assert.match(html, /hero-loop\.mp4/);
-  assert.match(html, /styles\.css\?v=37/);
+  assert.match(html, /styles\.css\?v=38/);
   assert.match(read('styles.css'), /\.hero-promo-price\{[^}]*var\(--sans\)[^}]*font-variant-numeric:lining-nums tabular-nums/);
   assert.match(read('styles.css'), /\.winter-promo-price,\.winter-promo-card \.winter-promo-price\{[^}]*var\(--sans\)[^}]*font-variant-numeric:lining-nums tabular-nums/);
   assert.match(read('styles.css'), /\.stay-total-line strong\{font:700 2rem\/1 var\(--sans\);font-variant-numeric:lining-nums tabular-nums\}/);
@@ -120,6 +124,10 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(read('styles.css'), /\.stay-hero img,\.stay-hero video\{[^}]*object-position:center 60%/);
   assert.doesNotMatch(read('styles.css'), /#0b2028d9 100%/);
   assert.match(html, /amenity-pool\.webp/);
+  assert.match(html, /amenity-picnic-deck-v2\.webp/);
+  assert.match(html, /amenity-playground-v2\.webp/);
+  assert.match(html, /data-full="\/images\/amenity-picnic-deck-v2\.webp"/);
+  assert.match(html, /data-full="\/images\/amenity-playground-v2\.webp"/);
   assert.doesNotMatch(html, /amenity-courtyard\.webp/);
   assert.doesNotMatch(html, /amenity-beach-access\.webp/);
   assert.match(html, /seaspray-aerial-grounds\.webp\?v=2/);
@@ -127,6 +135,7 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.doesNotMatch(html, /seaspray-aerial\.webp/);
   assert.doesNotMatch(html, /Courtyard lawns, pool, and beach walkovers/);
   assert.doesNotMatch(html, /Open Courtyard Lawn/);
+  assert.match(read('styles.css'), /\.stay-glance-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(read('styles.css'), /\.amenity-cards\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
   assert.match(read('styles.css'), /\.amenity-cards article:nth-child\(n\+4\)\{grid-column:span 3\}/);
   assert.match(html, /Pet-Friendly/);
