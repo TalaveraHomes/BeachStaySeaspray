@@ -26,12 +26,12 @@
 <meta name="twitter:description" content="See open nights for the Okaloosa Island beachfront condo, compare live rates, and send a stay request.">
 <meta name="twitter:image" content="https://beachstayseaspray.com/emerald-coast.webp">
 <link rel="icon" href="/favicon.ico?v=3" sizes="any"><link rel="icon" href="/favicon-32x32.png?v=3" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3"><link rel="manifest" href="/site.webmanifest?v=3">
-<link rel="stylesheet" href="/styles.css?v=33">
+<link rel="stylesheet" href="/styles.css?v=34">
 </head>
 <body class="book-page">
 <aside class="promo-bar" data-winter-promo>
  <div class="shell promo-bar-inner">
-  <p><strong>Winter Beach Getaway</strong> · Jan 1 – Jan 31, 2027 · $1,400</p>
+  <p><span class="promo-badge">January Special</span> Jan 1 – Jan 31, 2027 · $1,400</p>
   <a href="/availability?promo=winter-getaway">Request Jan 1–31 Stay</a>
  </div>
 </aside>
@@ -44,14 +44,14 @@
 </div></header>
 <main class="shell book-main">
 <section class="winter-promo winter-promo-book" data-winter-promo aria-labelledby="winter-promo-title">
- <div class="winter-promo-card">
-  <p class="eyebrow">UNIT 202C</p>
+ <div class="winter-promo-card winter-promo-split">
+  <p class="hero-promo-ribbon">Limited-time January special</p>
   <h2 id="winter-promo-title">Winter Beach Getaway</h2>
-  <p class="winter-promo-dates">Jan 1 – Jan 31, 2027</p>
-  <p class="winter-promo-price">$1,400</p>
+  <p class="winter-promo-dates">Jan 1 – Jan 31, 2027 · Full month · 30 nights</p>
+  <p class="winter-promo-price"><span>Only</span> $1,400</p>
   <p>2 Bedrooms · 1 Bath · Sleeps 8 · Private beach · Beachfront pool</p>
   <p class="winter-promo-note">This $1,400 special is for check-in January 1 and checkout January 31, 2027. Other dates keep the seasonal and snowbird rates below.</p>
-  <button class="stay-cta" id="winter-promo-cta" type="button">Request Jan 1–31 Stay</button>
+  <button class="hero-promo-cta" id="winter-promo-cta" type="button">Request Jan 1–31 Stay</button>
  </div>
 </section>
 <p class="eyebrow">PLAN YOUR STAY</p>
@@ -82,6 +82,7 @@
   <h2 id="book-modal-title">Book Now</h2>
   <div class="book-modal-summary">
    <p id="modal-dates" class="request-date"></p>
+   <p id="modal-promo-badge" class="book-offer promo-badge" hidden>Winter Beach Getaway</p>
    <p id="modal-savings" class="stay-savings" hidden></p>
    <p class="stay-total-line"><span id="modal-total-label">All-in Total</span><span class="stay-total-amounts"><s id="modal-seaspray-total" class="seaspray-total" hidden></s><strong id="modal-total"></strong></span></p>
   </div>
@@ -143,7 +144,7 @@
  </div>
 </div></footer>
 <script src="/rates-config.js?v=3"></script>
-<script src="/rates.js?v=7"></script>
+<script src="/rates.js?v=8"></script>
 <script>
 const $=id=>document.getElementById(id), api='/api/availability', zone='America/Chicago';
 const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(({type,value})=>[type,value])); const today=parts.year+'-'+parts.month+'-'+parts.day;
@@ -275,6 +276,8 @@ function fillModalSummary(){
  const total=stayQuote?globalThis.BeachStayRates.money(stayQuote.total):'';
  $('modal-total').textContent=total;
  if($('modal-total-label'))$('modal-total-label').textContent=stayQuote?.promo?'January special':'All-in Total';
+ if($('modal-promo-badge'))$('modal-promo-badge').hidden=!stayQuote?.promo;
+ if($('book-modal'))$('book-modal').className='book-modal'+(stayQuote?.promo?' promo-stay':'');
  const modalSavings=$('modal-savings');
  if(modalSavings){
   modalSavings.hidden=!staySavings;
@@ -352,7 +355,7 @@ $('winter-promo-cta')?.addEventListener('click',()=>{void applyWinterPromo(true)
 $('back').addEventListener('click',()=>show(jump(month,-1)));$('next').addEventListener('click',()=>show(jump(month,1)));
 show(month).then(()=>{
  if(today>='2027-01-01')document.querySelectorAll?.('[data-winter-promo]')?.forEach(el=>{el.hidden=true;});
- if(new URLSearchParams(location.search||'').get('promo')==='winter-getaway')return applyWinterPromo(false);
+ if(new URLSearchParams(location.search||'').get('promo')==='winter-getaway')return applyWinterPromo(true);
 });
 </script>
 </body></html>

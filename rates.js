@@ -83,10 +83,12 @@ function renderStay(quote){
  const box=el('stay-total');
  if(!box||!quote)return;
  box.hidden=false;
+ box.className='panel book-panel stay-summary'+(quote.promo?' promo-stay':'');
  const badge=el('snowbird-badge');
  if(badge){
   badge.hidden=!(quote.snowbird||quote.promo);
   badge.textContent=quote.promo?(config().winterGetaway?.label||'Winter Beach Getaway'):'Snowbird Rate';
+  badge.className=quote.promo?'book-offer promo-badge':'book-offer';
  }
  const dateLabel=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
  const asDate=iso=>dateLabel.format(new Date(iso+'T00:00:00Z'));

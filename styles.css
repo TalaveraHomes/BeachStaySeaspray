@@ -325,30 +325,46 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .book-page .request-fields textarea{min-height:4.2rem;resize:vertical}
 .book-page a{color:#24505b}
 .book-page .mast a,.book-page .site-footer a{color:var(--warm)}
-.promo-bar{background:#10272f;color:#fff9ed;border-bottom:1px solid #e1c69952}
-.promo-bar-inner{display:flex;justify-content:space-between;align-items:center;gap:.8rem;min-height:2.85rem;padding:.45rem 0}
-.promo-bar p{margin:0;font-size:.92rem;letter-spacing:.01em}
-.promo-bar a{flex:none;color:#10272f;background:#f4e2b8;text-decoration:none;font-weight:700;padding:.38rem .75rem;min-height:2.2rem;display:inline-flex;align-items:center}
-.promo-bar a:hover{background:#fffdf8}
+.promo-bar{background:#d45d47;color:#fffaf4;border-bottom:3px solid #f4e2b8}
+.promo-bar-inner{display:flex;justify-content:space-between;align-items:center;gap:.8rem;min-height:3.15rem;padding:.5rem 0}
+.promo-bar p{margin:0;font-size:.95rem;letter-spacing:.01em;font-weight:650}
+.promo-badge{display:inline-flex;align-items:center;margin-right:.45rem;padding:.18rem .5rem;background:#fffaf4;color:#b42318;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.promo-bar a{flex:none;color:#d45d47;background:#fffaf4;text-decoration:none;font-weight:800;padding:.42rem .85rem;min-height:2.35rem;display:inline-flex;align-items:center;box-shadow:0 .35rem .8rem #7a241866}
+.promo-bar a:hover{background:#f4e2b8;color:#10272f}
 .winter-promo{padding:1.35rem 0 0;background:#f7f3eb}
 .winter-promo-book{padding:1.1rem 0 0;background:transparent;margin:0 0 1.1rem}
-.winter-promo-card{padding:clamp(1.2rem,3vw,1.8rem);background:#10272f;color:#fff9ed;border:1px solid #10272f}
-.winter-promo-card .eyebrow{color:#e1c699}
-.winter-promo-card h2{margin:0 0 .45rem;color:#fff9ed;font-size:clamp(2rem,4vw,3rem)}
-.winter-promo-dates{margin:0 0 .2rem;color:#f4ead8;letter-spacing:.04em}
-.winter-promo-price{margin:0 0 .7rem;font:400 clamp(2.1rem,4vw,3rem)/1 var(--serif);color:#f4e2b8}
-.winter-promo-card p{max-width:38rem;color:#f4ead8}
+.winter-promo-card{padding:clamp(1.2rem,3vw,1.8rem);background:#fffaf4;color:#10272f;border:1px solid #e4d0b4;box-shadow:0 1.2rem 2.4rem #10272f24}
+.winter-promo-split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(11rem,.65fr);column-gap:1.2rem;row-gap:.35rem;align-items:center}
+.winter-promo-split .hero-promo-ribbon,.winter-promo-split h2,.winter-promo-split .winter-promo-dates,.winter-promo-split p,.winter-promo-split .hero-promo-cta{grid-column:1}
+.winter-promo-split .winter-promo-price{grid-column:2;grid-row:1/span 6;align-self:center}
+.winter-promo-card h2{margin:.55rem 0 .4rem;color:#10272f;font-size:clamp(2rem,4vw,3rem)}
+.winter-promo-dates{margin:0 0 .45rem;color:#6d4a28;letter-spacing:.03em;font-weight:700}
+.winter-promo-price,.winter-promo-card .winter-promo-price{margin:0;font:700 clamp(2.6rem,5vw,4.2rem)/.9 var(--serif);color:#d45d47;text-align:right}
+.winter-promo-price span,.hero-promo-price span{display:block;font:800 .78rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#b42318;margin-bottom:.35rem}
+.winter-promo-card p{max-width:38rem;color:#3d4f54}
 .winter-promo-note{font-size:.95rem}
-.winter-promo-card .stay-cta{margin-top:.35rem;border:0;cursor:pointer}
+.hero-promo-ribbon,.winter-promo-card .hero-promo-ribbon{display:inline-flex;width:max-content;max-width:100%;justify-self:start;margin:0;padding:.28rem .6rem;background:#d45d47;color:#fffaf4;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.hero-promo-cta{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:.6rem 1.15rem;background:#d45d47;color:#fffaf4;text-decoration:none;font-weight:800;border:0;cursor:pointer;box-shadow:0 .45rem 1rem #7a241855}
+.hero-promo-cta:hover{background:#b94734}
+.hero-promo{width:min(100%,22.5rem);padding:1.15rem 1.15rem 1.2rem;background:#fffaf4;color:#10272f;border:1px solid #f0e2cc;box-shadow:0 1.1rem 2.4rem #07161ccc}
+.hero-promo h2{margin:.7rem 0 .45rem;color:#10272f;font-size:clamp(1.7rem,2.4vw,2.25rem);line-height:1}
+.hero-promo-price{margin:0;font:700 clamp(2.3rem,3.4vw,3.1rem)/.9 var(--serif);color:#d45d47}
+.hero-promo-stay,.hero-promo-specs{margin:.45rem 0 0;color:#3d4f54;font-size:.92rem;line-height:1.35}
+.hero-promo-cta{width:100%;margin-top:.9rem}
+.stay-summary.promo-stay,.book-modal.promo-stay .book-modal-summary{border-color:#d45d47;box-shadow:0 1rem 2.2rem #d45d4724}
+.promo-stay .book-offer,.book-offer.promo-badge{background:#d45d47;color:#fffaf4}
+.promo-stay .stay-total-line strong{color:#d45d47;font-size:2.35rem}
 .stay-home{background:#f7f3eb}
 .stay-hero{position:relative;min-height:min(64vh,36rem);display:grid;align-items:end;color:#fffdf8;isolation:isolate}
+.stay-hero-inner{width:min(calc(100% - 3rem),72rem);margin:0 auto 2.4rem;display:flex;justify-content:space-between;align-items:flex-end;gap:1.4rem}
 .stay-hero img,.stay-hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 60%;z-index:-2}
 .stay-hero-poster{z-index:-3}
 @media (prefers-reduced-motion: reduce){
  .stay-hero-video{display:none}
 }
 .stay-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#10272f00 0%,#10272f14 46%,#0b20284d 78%,#0b202873 100%)}
-.stay-hero-copy{width:min(calc(100% - 3rem),72rem);margin:0 auto 3.2rem}
+.stay-hero:has(.hero-promo:not([hidden]))::after{background:linear-gradient(180deg,#10272f33 0%,#10272f24 38%,#0b20286b 72%,#0b202873 100%)}
+.stay-hero-copy{width:min(100%,34rem);margin:0}
 .stay-home h1{max-width:none;font-size:clamp(2.3rem,5.4vw,4.4rem);line-height:.95;margin:0 0 .7rem;color:#fffdf8;text-shadow:0 1px 2px #0b2028d9,0 8px 22px #0b2028a6}
 .stay-hero-copy p{margin:0 0 1.15rem;font-size:1.05rem;letter-spacing:.04em;color:#fff8ea;text-shadow:0 1px 2px #0b2028d9,0 6px 16px #0b202899}
 .stay-cta{display:inline-flex;align-items:center;justify-content:center;min-height:2.9rem;padding:.55rem 1.15rem;background:#f4e2b8;color:#10272f;text-decoration:none;font-weight:700;border:1px solid #f4e2b8}
@@ -422,10 +438,19 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 }
 @media (min-width:46.01rem){
  .stay-hero{min-height:min(64vh,36rem)}
+ .stay-hero:has(.hero-promo:not([hidden])){min-height:min(72vh,40rem)}
 }
 @media(max-width:46rem){
  .stay-hero{min-height:min(58svh,32rem)}
- .stay-hero-copy{margin-bottom:2rem}
+ .stay-hero:has(.hero-promo:not([hidden])){min-height:min(78svh,40rem);align-items:stretch}
+ .stay-hero-inner{flex-direction:column;align-items:stretch;justify-content:flex-end;margin:0 auto 1.15rem;gap:1.15rem;padding-top:1rem}
+ .stay-hero-copy{margin-bottom:0}
+ .hero-promo{width:100%;padding:.9rem .95rem 1rem}
+ .hero-promo h2{font-size:1.55rem}
+ .hero-promo-price{font-size:2.15rem}
+ .winter-promo-split{grid-template-columns:1fr}
+ .winter-promo-split .hero-promo-ribbon,.winter-promo-split h2,.winter-promo-split .winter-promo-dates,.winter-promo-split p,.winter-promo-split .hero-promo-cta,.winter-promo-split .winter-promo-price{grid-column:1;grid-row:auto}
+ .winter-promo-price,.winter-promo-card .winter-promo-price{text-align:left}
  .stay-hero-copy p{font-size:.98rem;letter-spacing:.02em}
  .stay-glance p{font-size:1.05rem}
  .stay-overview p{font-size:1.02rem}
@@ -447,5 +472,6 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
  .mast-nav{gap:.7rem}
  .mast-link{font-size:.84rem}
  .promo-bar-inner{flex-wrap:wrap;justify-content:center;text-align:center}
- .promo-bar p{font-size:.86rem}
+ .promo-bar p{font-size:.86rem;white-space:nowrap}
+ .promo-badge{margin:0 .35rem .2rem 0}
 }
