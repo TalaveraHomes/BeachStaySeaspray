@@ -5,6 +5,8 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {daysFromBookedDates, onRequestGet} from '../../functions/api/availability.js';
+import {fetchPublicPayload, publicDateUrls, PUBLIC_HOSTS} from '../../seaspray-public.js';
+import {sourceUrls} from '../../scripts/sync-availability.mjs';
 
 const script = new URL('../../scripts/sync-availability.mjs', import.meta.url);
 
@@ -30,6 +32,32 @@ test('sync script writes availability only and refuses an HTML challenge', () =>
   assert.equal(readFileSync(join(dir, 'booked-dates.json'), 'utf8'), before);
 });
 
+test('public calendar URLs include the visitor site and the unblocked Rezfusion origin', () => {
+  const urls = sourceUrls(new Date('2026-12-24T12:00:00Z'));
+  assert.equal(urls.length, 2);
+  assert.match(urls[0], /^https:\/\/www\.seaspraycondos\.com\/wp-json\/lmpm\/v1\/properties\//);
+  assert.match(urls[1], /^https:\/\/seaspraycondos\.rezfusion\.com\/wp-json\/lmpm\/v1\/properties\//);
+  assert.deepEqual(PUBLIC_HOSTS, ['https://www.seaspraycondos.com', 'https://seaspraycondos.rezfusion.com']);
+  assert.equal(publicDateUrls('2026-12-24', '2027-12-31').length, 2);
+});
+
+test('public fetch uses the Rezfusion calendar when the custom domain is challenged', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async url => {
+    if (String(url).includes('www.seaspraycondos.com')) return new Response('<html>challenge</html>', {status: 403});
+    if (String(url).includes('seaspraycondos.rezfusion.com')) {
+      return Response.json([{date:'2027-06-01', property_id:'SXRlbTo1Njk4Nw==', disable_check_in:false, disable_check_out:false}]);
+    }
+    throw new Error('unexpected fetch ' + url);
+  };
+  try {
+    const text = await fetchPublicPayload(publicDateUrls('2026-12-24', '2027-12-31'), {timeout: 1000, rounds: 1});
+    assert.equal(JSON.parse(text)[0].date, '2027-06-01');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test('availability API serves the synced booked dates without calling Seaspray', async () => {
   const data = JSON.parse(readFileSync(new URL('../../booked-dates.json', import.meta.url), 'utf8'));
   const days = daysFromBookedDates(data, '2027-01-01', '2027-01-31', '2026-12-21');
@@ -50,6 +78,7 @@ test('availability API serves the synced booked dates without calling Seaspray',
     env: {AVAILABILITY_LIVE: 'false', ASSETS: {fetch: async () => Response.json(data)}}
   });
   assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
   const body = await response.json();
   assert.equal(body.checkedAt, data.syncedAt);
   assert.equal(body.live, false);
@@ -64,7 +93,7 @@ test('availability API prefers a live Seaspray calendar and falls back to the sn
   ];
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async url => {
-    if (String(url).includes('seaspraycondos.com')) return Response.json(liveRows);
+    if (String(url).includes('/wp-json/lmpm/v1/properties/')) return Response.json(liveRows);
     throw new Error('unexpected fetch ' + url);
   };
   try {
@@ -73,6 +102,24 @@ test('availability API prefers a live Seaspray calendar and falls back to the sn
       env: {ASSETS: {fetch: async () => Response.json(snapshot)}}
     });
     assert.equal(live.status, 200);
+    assert.equal(live.headers.get('Cache-Control'), 'no-store');
+    const liveBody = await live.json();
+    assert.equal(liveBody.live, true);
+    assert.equal(liveBody.days['2027-06-01'].stay, true);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
+  globalThis.fetch = async url => {
+    if (String(url).includes('www.seaspraycondos.com')) return new Response('<html>challenge</html>', {status: 403});
+    if (String(url).includes('seaspraycondos.rezfusion.com')) return Response.json(liveRows);
+    throw new Error('unexpected fetch ' + url);
+  };
+  try {
+    const live = await onRequestGet({
+      request: new Request('https://beachstayseaspray.com/api/availability?month=2027-06'),
+      env: {ASSETS: {fetch: async () => Response.json(snapshot)}}
+    });
     const liveBody = await live.json();
     assert.equal(liveBody.live, true);
     assert.equal(liveBody.days['2027-06-01'].stay, true);
@@ -87,6 +134,7 @@ test('availability API prefers a live Seaspray calendar and falls back to the sn
       env: {ASSETS: {fetch: async () => Response.json(snapshot)}}
     });
     assert.equal(fallback.status, 200);
+    assert.equal(fallback.headers.get('Cache-Control'), 'no-store');
     const fallbackBody = await fallback.json();
     assert.equal(fallbackBody.live, false);
     assert.equal(fallbackBody.checkedAt, snapshot.syncedAt);

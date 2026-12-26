@@ -172,7 +172,7 @@ let bookedFeed=null, feedPending=null;
 async function loadBookedDates(){
  if(bookedFeed)return bookedFeed;
  if(!feedPending)feedPending=(async()=>{
-  const r=await fetch('/booked-dates.json',{cache:'no-store',headers:{Accept:'application/json'}});
+  const r=await fetch('/booked-dates.json?ts='+Date.now(),{cache:'no-store',headers:{Accept:'application/json'}});
   if(!r.ok)throw Error('Booked dates unavailable');
   const data=await r.json();
   if(data.unit!=='202C'||!data.start||!data.end||!Array.isArray(data.booked)||!Number.isFinite(Date.parse(data.syncedAt)))throw Error('Invalid booked dates');
@@ -189,7 +189,7 @@ function entry(day){return byMonth.get(day.slice(0,7))?.days?.[day];}
 async function load(m,quiet=false){
  if(byMonth.has(m))return true;
  if(pending.has(m))return pending.get(m);
- const p=(async()=>{try{const r=await fetch(api+'?month='+encodeURIComponent(m),{cache:'no-store',headers:{Accept:'application/json'}});if(!r.ok)throw Error();const d=await r.json();if(d.unit!=='202C'||d.month!==m||!d.days||!Number.isFinite(Date.parse(d.checkedAt)))throw Error();byMonth.set(m,d);return true}catch{try{byMonth.set(m,await monthFromBookedDates(m));return true}catch{return false}}finally{pending.delete(m)}})();
+ const p=(async()=>{try{const r=await fetch(api+'?month='+encodeURIComponent(m)+'&ts='+Date.now(),{cache:'no-store',headers:{Accept:'application/json'}});if(!r.ok)throw Error();const d=await r.json();if(d.unit!=='202C'||d.month!==m||!d.days||!Number.isFinite(Date.parse(d.checkedAt)))throw Error();byMonth.set(m,d);return true}catch{try{byMonth.set(m,await monthFromBookedDates(m));return true}catch{return false}}finally{pending.delete(m)}})();
  pending.set(m,p);return p;
 }
 async function show(m){month=m;loading=true;draw();const ok=await load(m);if(month===m){loading=false;draw();if(!ok)$('status').textContent='Availability couldn’t be verified right now. No unverified dates are shown as open.'}}
