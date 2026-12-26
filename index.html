@@ -25,7 +25,7 @@
 <meta name="twitter:description" content="A 2-bedroom beachfront condo on Okaloosa Island. Sleeps 8. Check dates and rates for Unit 202C.">
 <meta name="twitter:image" content="https://beachstayseaspray.com/images/seaspray-hero-beach-boardwalk-emerald-gulf.webp">
 <link rel="icon" href="/favicon.ico?v=3" sizes="any"><link rel="icon" href="/favicon-32x32.png?v=3" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3"><link rel="manifest" href="/site.webmanifest?v=3">
-<link rel="stylesheet" href="/styles.css?v=34">
+<link rel="stylesheet" href="/styles.css?v=35">
 <link rel="preload" href="/images/seaspray-hero-gulf-drone.webp?v=3" as="image">
 <link rel="preload" href="/cormorant.woff" as="font" type="font/woff" crossorigin>
 <script type="application/ld+json">
@@ -84,6 +84,7 @@
   <div class="stay-hero-copy">
    <h1 id="welcome-title">Seaspray 202C · Okaloosa Island</h1>
    <p>2 Bedrooms · Sleeps 8 · Beachfront Condo</p>
+   <button class="stay-hero-pet" type="button" data-pet-policy aria-haspopup="dialog">Pet-Friendly · View details</button>
    <a class="stay-cta" href="/availability">Check Dates &amp; Rates</a>
   </div>
   <aside class="hero-promo" data-winter-promo aria-labelledby="winter-promo-title">
@@ -103,6 +104,7 @@
   <p>King · 2 Queens · Sleeper</p>
   <p>3-Night Minimum</p>
   <p>Beachfront Resort</p>
+  <p><button class="stay-glance-pet" type="button" data-pet-policy aria-haspopup="dialog">Pet-Friendly · View details</button></p>
  </div>
 </section>
 <section class="stay-overview" aria-labelledby="overview-title">
@@ -240,6 +242,15 @@
  <button type="button" class="lightbox-close" aria-label="Close photo">Close</button>
  <img alt="Enlarged photo">
 </dialog>
+<dialog id="pet-policy-modal" class="pet-policy-modal" aria-labelledby="pet-policy-title">
+ <div class="pet-policy-card">
+  <button type="button" class="pet-policy-close" aria-label="Close pet policy">×</button>
+  <p class="eyebrow">SEASPRAY 202C</p>
+  <h2 id="pet-policy-title">Pet Policy</h2>
+  <div data-pet-policy-body></div>
+ </div>
+</dialog>
+<script src="/pet-policy.js?v=1"></script>
 <script>
 (function(){
  const box=document.getElementById('lightbox');

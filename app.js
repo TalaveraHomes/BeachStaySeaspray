@@ -63,7 +63,7 @@ function showTopic(id,trigger){
       ['Quiet hours & common areas','Keep noise low after 10 p.m. and avoid disturbing neighbors at any hour. Keep stairs and hallways clear of coolers and beach gear.'],
       ['Pool & beach','The posted pool schedule is 9 a.m. to 10 p.m. No glass or smoking around the pool or on the beach. The pool rules also prohibit vaping and floats; use headphones for music. Follow posted beach flags and remove beach gear when you leave.'],
       ['Smoking & grills','No smoking inside the condo. Use designated grills, not balconies, patios or the beach.'],
-      ['Parking & pets','Display your parking permit. One space is guaranteed per condo. If bringing a pet, confirm eligibility with the office, register it at check-in and use the designated pet areas.'],
+      ['Parking & pets','Display your parking permit. One space is guaranteed per condo. Unit 202C is pet-friendly for dogs only: maximum 2 dogs, with a 30 lb limit per dog. Register dogs at check-in and use the designated north-end grassy relief areas.'],
       ['Inside 202C','Keep within the unit’s eight-guest limit. Use only toilet paper in the toilet. Leave furniture in place and use your own beach towels.'],
       ['Before you leave','Check out before 10 a.m. unless your reservation says otherwise. Take out trash, start the dishwasher, remove your food and return the key cards.']
     ];

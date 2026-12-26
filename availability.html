@@ -26,7 +26,7 @@
 <meta name="twitter:description" content="See open nights for the Okaloosa Island beachfront condo, compare live rates, and send a stay request.">
 <meta name="twitter:image" content="https://beachstayseaspray.com/emerald-coast.webp">
 <link rel="icon" href="/favicon.ico?v=3" sizes="any"><link rel="icon" href="/favicon-32x32.png?v=3" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3"><link rel="manifest" href="/site.webmanifest?v=3">
-<link rel="stylesheet" href="/styles.css?v=34">
+<link rel="stylesheet" href="/styles.css?v=35">
 </head>
 <body class="book-page">
 <aside class="promo-bar" data-winter-promo>
@@ -56,6 +56,7 @@
 </section>
 <p class="eyebrow">PLAN YOUR STAY</p>
 <h1>Stay as Our Guest</h1>
+<p class="avail-pet"><button class="avail-pet-link" type="button" data-pet-policy aria-haspopup="dialog">Pet-Friendly · Pet policy</button></p>
 <p class="home-lead">Unit 202C is privately owned and managed onsite by Seaspray Condominiums. When you book through us, we confirm and book your reservation using our Owner Referral—giving you preferred guest rates and our personal attention—while Seaspray's front desk coordinates payment and manages your booking and check-in directly.</p>
 <p class="hero-offer book-offer">Preferred guest rates</p>
 <section class="panel book-panel" aria-label="202C monthly calendar">
@@ -92,6 +93,22 @@
   <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
   <label>Phone number<input name="phone" type="tel" autocomplete="tel" maxlength="32" required></label>
   <label>Guests<select id="stay-guests" name="guests" required><option value="">Select guests</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+  <fieldset class="wide dog-question">
+   <legend>Are you bringing a dog?</legend>
+   <div class="dog-toggle">
+    <label><input type="radio" name="bringingDog" value="no" required> No</label>
+    <label><input type="radio" name="bringingDog" value="yes"> Yes</label>
+   </div>
+  </fieldset>
+  <div id="dog-details" class="wide dog-details" hidden>
+   <label>How many dogs?<select id="dog-count" name="dogCount"><option value="">Select</option><option value="1">1</option><option value="2">2</option></select></label>
+   <label>Weight<input id="dog-weight" name="dogWeight" maxlength="40" placeholder="e.g., 18 lbs" autocomplete="off"><span class="dog-helper">30 lbs max per dog</span></label>
+   <label class="wide">Breed<input id="dog-breed" name="dogBreed" maxlength="80" placeholder="e.g., Miniature Goldendoodle" autocomplete="off"></label>
+   <section class="pet-policy-inline" aria-labelledby="dog-policy-title">
+    <h3 id="dog-policy-title">Pet Policy Details</h3>
+    <div data-pet-policy-body></div>
+   </section>
+  </div>
   <label class="wide">Notes (optional)<textarea id="stay-notes" name="notes" maxlength="500"></textarea></label>
   <div hidden><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
   </div>
@@ -133,6 +150,14 @@
 <p><a href="/chat">Guest Help</a> · <a href="/guest-guide">Guest Guide</a></p>
 <noscript><p class="notice">Enable JavaScript to check dates on this site.</p></noscript>
 </main>
+<dialog id="pet-policy-modal" class="pet-policy-modal" aria-labelledby="pet-policy-title">
+ <div class="pet-policy-card">
+  <button type="button" class="pet-policy-close" aria-label="Close pet policy">×</button>
+  <p class="eyebrow">SEASPRAY 202C</p>
+  <h2 id="pet-policy-title">Pet Policy</h2>
+  <div data-pet-policy-body></div>
+ </div>
+</dialog>
 <footer class="site-footer"><div class="shell footer-inner">
  <div><strong>BeachStay Seaspray</strong><p>Unit 202C on Okaloosa Island, Fort Walton Beach.</p></div>
  <div class="footer-aside">
@@ -145,6 +170,7 @@
 </div></footer>
 <script src="/rates-config.js?v=3"></script>
 <script src="/rates.js?v=8"></script>
+<script src="/pet-policy.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id), api='/api/availability', zone='America/Chicago';
 const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(({type,value})=>[type,value])); const today=parts.year+'-'+parts.month+'-'+parts.day;
@@ -319,6 +345,13 @@ $('stay-form').addEventListener('submit',async e=>{
  }
  if(!requestOpen||!start||!end||sending||sentFor===start+':'+end)return;
  const p=Object.fromEntries(new FormData(e.currentTarget));
+ if(p.bringingDog==='yes'&&(!p.dogCount||!String(p.dogWeight||'').trim()||!String(p.dogBreed||'').trim())){
+  $('request-result').textContent='Enter how many dogs, their weight, and breed.';
+  $('request-result').scrollIntoView({behavior:'smooth',block:'nearest'});
+  return;
+ }
+ const dogLine=p.bringingDog==='yes'?'Bringing a dog: Yes ('+p.dogCount+' '+(p.dogCount==='1'?'dog':'dogs')+', '+String(p.dogWeight||'').trim()+', '+String(p.dogBreed||'').trim()+')':p.bringingDog==='no'?'Bringing a dog: No':'';
+ if(dogLine&&!String(p.notes||'').includes('Bringing a dog:'))p.notes=p.notes?String(p.notes).trim()+'\n'+dogLine:dogLine;
  p.checkIn=start;p.checkOut=end;
  sending=true;updateRequest();$('request-result').textContent='Sending your request…';
  try{

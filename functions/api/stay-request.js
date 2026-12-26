@@ -122,10 +122,24 @@ export async function onRequestPost(ctx){
  if(!p||p.website)return fail(400,'Please check your request.');
  const take=(x,n)=>typeof x==='string'&&x.trim().length<=n?x.trim():'';
  const name=testMode?'TEST Guest':take(p.name,100),email=testMode?'test@example.com':take(p.email,254),rawPhone=testMode?'850-555-0142':take(p.phone,32),phone=rawPhone.replace(/[^\d+(). -]/g,'');
- const guests=testMode?2:Number(p.guests),notes=testMode?'Synthetic launch test. Please ignore; no action requested.':take(p.notes,500);
+ const guests=testMode?2:Number(p.guests);
+ const bringingDog=testMode?'':take(p.bringingDog,8).toLowerCase();
+ const dogCount=testMode?'':String(p.dogCount??'').trim();
+ const dogWeight=testMode?'':take(p.dogWeight,40);
+ const dogBreed=testMode?'':take(p.dogBreed,80);
+ let notes=testMode?'Synthetic launch test. Please ignore; no action requested.':take(p.notes,800);
  const a=day(p.checkIn),b=day(p.checkOut),today=day(local.format(new Date()));
  if(!name||/[\x00-\x1f\x7f]/.test(name)||!goodEmail(email)||phone!==rawPhone||(phone.replace(/\D/g,'').length<7)||!Number.isInteger(guests)||guests<1||guests>8)
   return fail(400,'Enter your name, a valid email address, a phone number, and a guest count between 1 and 8.');
+ if(bringingDog&&bringingDog!=='yes'&&bringingDog!=='no')
+  return fail(400,'Tell us whether you are bringing a dog.');
+ if(bringingDog==='yes'){
+  const pounds=Number((dogWeight.match(/\d+(?:\.\d+)?/)||[])[0]);
+  if(!['1','2'].includes(dogCount)||!dogWeight||/[\x00-\x1f\x7f]/.test(dogWeight)||!dogBreed||/[\x00-\x1f\x7f]/.test(dogBreed))
+   return fail(400,'Enter how many dogs, their weight, and breed.');
+  if(Number.isFinite(pounds)&&pounds>30)
+   return fail(400,'Each dog must be 30 lbs or less.');
+ }
  if(!Number.isFinite(a)||!Number.isFinite(b)||a<=today||b>today+400||b-a<1||b-a>62)
   return fail(400,'Choose valid check-in and checkout dates on the calendar.');
  const ip=request.headers.get('CF-Connecting-IP');if(!ip)return fail(429,'Please try again later.');
@@ -163,7 +177,10 @@ export async function onRequestPost(ctx){
   :estimate.snowbird
   ?['','Estimate only, not a final total:','Rate: '+estimate.rate,'Rent: '+money(estimate.rent),'Monthly cleaning, booking fee, and tax: Seaspray front desk confirms']
   :['','Estimate only, not a final total:','Rate: '+estimate.rate,'Rent: '+money(estimate.rent),'Cleaning fee: '+money(estimate.cleaning),'Booking fee: '+money(estimate.bookingFee),'Taxes 13%: '+money(estimate.tax),'Estimated All-in Total: '+money(estimate.total),...(savingsLine?[savingsLine]:[])];
- const message=[(testMode?'TEST ONLY: ':'')+'New booking request for Seaspray Unit 202C','Reference: '+id,'Compare rates and draft a proposal: '+ownerLink,'','Check-in: '+iso(a),'Checkout: '+iso(b),'Nights: '+(b-a),'Guests: '+guests,'Availability: '+(verified?'Checked when the request was submitted. Recheck before offering a stay.':'Could not be rechecked automatically. Verify dates with Seaspray before offering a stay.'),...estimateLines,'','Guest: '+name,'Email: '+email,'Phone: '+phone,'','Notes: '+(notes||'None'),'','This is a request only. No payment, reservation, or referral was submitted.'].join('\n');
+ const dogLine=bringingDog==='yes'?'Bringing a dog: Yes ('+dogCount+' '+(dogCount==='1'?'dog':'dogs')+', '+dogWeight+', '+dogBreed+')':bringingDog==='no'?'Bringing a dog: No':'';
+ if(dogLine&&!notes.includes('Bringing a dog:'))notes=notes?notes+'\n'+dogLine:dogLine;
+ const dogLines=bringingDog==='yes'?['Dogs: Yes','Dog count: '+dogCount,'Dog weight: '+dogWeight,'Dog breed: '+dogBreed]:bringingDog==='no'?['Dogs: No']:[];
+ const message=[(testMode?'TEST ONLY: ':'')+'New booking request for Seaspray Unit 202C','Reference: '+id,'Compare rates and draft a proposal: '+ownerLink,'','Check-in: '+iso(a),'Checkout: '+iso(b),'Nights: '+(b-a),'Guests: '+guests,...dogLines,'Availability: '+(verified?'Checked when the request was submitted. Recheck before offering a stay.':'Could not be rechecked automatically. Verify dates with Seaspray before offering a stay.'),...estimateLines,'','Guest: '+name,'Email: '+email,'Phone: '+phone,'','Notes: '+(notes||'None'),'','This is a request only. No payment, reservation, or referral was submitted.'].join('\n');
  try{
   const r=await env.BOOKING_MAILER.fetch('https://booking-mail.internal/deliver',{
    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subject,text:message})});

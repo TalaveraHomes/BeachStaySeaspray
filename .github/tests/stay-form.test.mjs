@@ -20,7 +20,7 @@ function boot({host='beachstayseaspray.com', open=true, post}={}){
   scrollIntoView(){this.scrolled=true;},
   addEventListener(e,f){this.handlers[e]=f;}});
  const get=x=>{if(!all.has(x))all.set(x,element());return all.get(x);};
- const contacts={name:'Test Guest',email:'guest@example.test',phone:'850-555-0172',guests:'2',notes:'Late arrival',website:''};
+ const contacts={name:'Test Guest',email:'guest@example.test',phone:'850-555-0172',guests:'2',bringingDog:'no',notes:'Late arrival',website:''};
  const ratesContext={window:{},document:{readyState:'complete',getElementById:get,addEventListener(){},createElement:element}};
  vm.createContext(ratesContext);
  vm.runInContext(readFileSync(new URL('../../rates-config.js',import.meta.url),'utf8'),ratesContext);
@@ -52,6 +52,10 @@ test('mobile form stays on the calendar, carries chosen dates, and confirms it i
  assert.match(page,/Email address<input[^>]*required>/);
  assert.match(page,/name="website"/);
  assert.match(page,/Book Now/);
+ assert.match(page,/Are you bringing a dog\?/);
+ assert.match(page,/name="bringingDog"/);
+ assert.match(page,/id="dog-details"/);
+ assert.match(page,/30 lbs max per dog/);
  assert.match(page,/id="stay-total"[\s\S]*id="book-modal"[\s\S]*class="legend/);
  assert.match(page,/Your request goes directly to the owner/);
  assert.match(page,/We'll confirm availability and lock in your Owner Referral rate—usually within minutes/);
@@ -70,7 +74,7 @@ test('mobile form stays on the calendar, carries chosen dates, and confirms it i
  assert.equal(get('book-modal').open,true);
  await get('stay-form').handlers.submit({preventDefault(){},currentTarget:get('stay-form')});
  assert.equal(location.href,'');
- assert.deepEqual(calls,[{name:'Test Guest',email:'guest@example.test',phone:'850-555-0172',guests:'2',notes:'Late arrival',website:'',checkIn:iso(8),checkOut:iso(11)}]);
+ assert.deepEqual(calls,[{name:'Test Guest',email:'guest@example.test',phone:'850-555-0172',guests:'2',bringingDog:'no',notes:'Late arrival\nBringing a dog: No',website:'',checkIn:iso(8),checkOut:iso(11)}]);
  assert.match(get('request-result').textContent,/Request sent\. Reference TEST202C/);
  assert.match(get('request-result').textContent,/not reserved/);
  assert.equal(get('book-now').hidden,true);
@@ -103,6 +107,17 @@ test('January promo preselects the Winter Beach Getaway stay and fills the reque
  assert.match(get('stay-total-value').textContent,/\$1,400/);
  assert.match(get('stay-notes').value,/Winter Beach Getaway special/);
  assert.equal(get('book-now').hidden,false);
+});
+
+test('bringing a dog appends count, weight, and breed to the stay request',async()=>{
+ const {get,calls,s}=boot();
+ await wait();
+ await vm.runInContext('select('+JSON.stringify(iso(8))+')',s);
+ await vm.runInContext('select('+JSON.stringify(iso(11))+')',s);
+ get('book-now').handlers.click();
+ s.FormData=class{[Symbol.iterator](){return Object.entries({name:'Test Guest',email:'guest@example.test',phone:'850-555-0172',guests:'2',bringingDog:'yes',dogCount:'1',dogWeight:'18 lbs',dogBreed:'Miniature Goldendoodle',notes:'Late arrival',website:''})[Symbol.iterator]();}};
+ await get('stay-form').handlers.submit({preventDefault(){},currentTarget:get('stay-form')});
+ assert.deepEqual(calls,[{name:'Test Guest',email:'guest@example.test',phone:'850-555-0172',guests:'2',bringingDog:'yes',dogCount:'1',dogWeight:'18 lbs',dogBreed:'Miniature Goldendoodle',notes:'Late arrival\nBringing a dog: Yes (1 dog, 18 lbs, Miniature Goldendoodle)',website:'',checkIn:iso(8),checkOut:iso(11)}]);
 });
 
 test('production hides the form when stay requests are closed',async()=>{
