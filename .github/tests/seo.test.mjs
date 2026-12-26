@@ -83,7 +83,7 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /Read reviews on Facebook/);
   assert.doesNotMatch(html, /Bryan Shreve|aggregateRating|4\.9/i);
   assert.match(html, /At Seaspray Resort/);
-  assert.match(html, /Private Beach Access/);
+  assert.doesNotMatch(html, /Private Beach Access/);
   assert.match(html, /Resort Sauna/);
   assert.match(html, /Pet-Friendly · View details/);
   assert.match(html, /data-pet-policy/);
@@ -94,7 +94,7 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /seaspray-hero-beach-boardwalk-emerald-gulf\.webp/);
   assert.match(html, /seaspray-hero-gulf-drone\.webp/);
   assert.match(html, /hero-loop\.mp4/);
-  assert.match(html, /styles\.css\?v=35/);
+  assert.match(html, /styles\.css\?v=36/);
   assert.match(html, /Winter Beach Getaway/);
   assert.match(html, /Jan 1 – Jan 31, 2027/);
   assert.match(html, /\$1,400/);
@@ -115,12 +115,15 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(read('styles.css'), /\.stay-hero img,\.stay-hero video\{[^}]*object-position:center 60%/);
   assert.doesNotMatch(read('styles.css'), /#0b2028d9 100%/);
   assert.match(html, /amenity-pool\.webp/);
-  assert.match(html, /amenity-courtyard\.webp/);
+  assert.doesNotMatch(html, /amenity-courtyard\.webp/);
+  assert.doesNotMatch(html, /amenity-beach-access\.webp/);
   assert.match(html, /seaspray-aerial-grounds\.webp\?v=2/);
   assert.match(html, /Courtyard lawns, pool, and Gulf beachfront/);
   assert.doesNotMatch(html, /seaspray-aerial\.webp/);
   assert.doesNotMatch(html, /Courtyard lawns, pool, and beach walkovers/);
-  assert.match(html, /Open Courtyard Lawn/);
+  assert.doesNotMatch(html, /Open Courtyard Lawn/);
+  assert.match(read('styles.css'), /\.amenity-cards\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+  assert.match(read('styles.css'), /\.amenity-cards article:nth-child\(n\+4\)\{grid-column:span 3\}/);
   assert.match(html, /Pet-Friendly/);
   assert.doesNotMatch(html, /Palm-Lined Courtyard/);
   assert.doesNotMatch(html, /seaspray-gulf-front-pool-and-beach\.webp/);
@@ -142,7 +145,7 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(read('styles.css'), /\.place-banner img\{[^}]*aspect-ratio:4\/3/);
   assert.match(read('styles.css'), /\.beach-pair\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   const unitOrder = ['Living Room', 'Living Room to Balcony', 'Dining Area', 'Full Kitchen', 'Primary Bedroom', 'Full Bathroom', 'Second Bedroom', 'Courtyard Balcony'];
-  const resortOrder = ['Courtyard lawns, pool, and Gulf beachfront', 'Open Courtyard Lawn', 'Picnic Deck &amp; Grills', 'Playground', 'Fitness Center (Gym)', 'Resort Sauna', 'Beachfront Pool &amp; Sun Deck', 'Private Beach Access', 'White-Sand Beach', 'Okaloosa Island Sunsets'];
+  const resortOrder = ['Courtyard lawns, pool, and Gulf beachfront', 'Picnic Deck &amp; Grills', 'Playground', 'Fitness Center (Gym)', 'Resort Sauna', 'Beachfront Pool &amp; Sun Deck', 'White-Sand Beach', 'Okaloosa Island Sunsets'];
   for (const [section, labels] of [[unitGallery, unitOrder], [resortGallery, resortOrder]]) {
     let cursor = 0;
     for (const label of labels) {
