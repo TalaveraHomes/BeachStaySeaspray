@@ -90,7 +90,7 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /seaspray-hero-beach-boardwalk-emerald-gulf\.webp/);
   assert.match(html, /seaspray-hero-gulf-drone\.webp/);
   assert.match(html, /hero-loop\.mp4/);
-  assert.match(html, /styles\.css\?v=34/);
+  assert.match(html, /styles\.css\?v=35/);
   assert.match(html, /Winter Beach Getaway/);
   assert.match(html, /Jan 1 – Jan 31, 2027/);
   assert.match(html, /\$1,400/);
@@ -122,14 +122,21 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.doesNotMatch(html, /seaspray-gulf-front-pool-and-beach\.webp/);
   assert.match(html, /seaspray-gulf-sunset-pier\.webp/);
   assert.match(html, /seaspray-202c-living-room-balcony\.webp/);
-  assert.match(html, /seaspray-white-sand-beach\.webp/);
+  assert.match(html, /seaspray-white-sand-beach-umbrellas\.jpg/);
+  assert.match(html, /seaspray-green-canvas-beach-chairs\.jpg/);
+  assert.match(html, /width="933" height="699"/);
+  assert.match(html, /width="880" height="660"/);
+  assert.doesNotMatch(html, /seaspray-white-sand-beach\.webp/);
   assert.match(html, /Courtyard Balcony/);
   assert.doesNotMatch(html, /Gulf-view balcony|bunk bed/i);
   const unitGallery = html.match(/id="gallery"[\s\S]*?<\/section>/)[0];
   const resortGallery = html.match(/class="stay-amenities"[\s\S]*?<\/section>/)[0];
-  assert.doesNotMatch(unitGallery, /seaspray-white-sand-beach\.webp|seaspray-gulf-sunset-pier\.webp/);
-  assert.match(resortGallery, /seaspray-white-sand-beach\.webp/);
+  assert.doesNotMatch(unitGallery, /seaspray-white-sand-beach-umbrellas\.jpg|seaspray-green-canvas-beach-chairs\.jpg|seaspray-gulf-sunset-pier\.webp/);
+  assert.match(resortGallery, /seaspray-white-sand-beach-umbrellas\.jpg/);
+  assert.match(resortGallery, /seaspray-green-canvas-beach-chairs\.jpg/);
   assert.match(resortGallery, /seaspray-gulf-sunset-pier\.webp/);
+  assert.match(read('styles.css'), /\.place-banner img\{[^}]*aspect-ratio:4\/3/);
+  assert.match(read('styles.css'), /\.beach-pair\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   const unitOrder = ['Living Room', 'Living Room to Balcony', 'Dining Area', 'Full Kitchen', 'Primary Bedroom', 'Full Bathroom', 'Second Bedroom', 'Courtyard Balcony'];
   const resortOrder = ['Courtyard lawns, pool, and Gulf beachfront', 'Open Courtyard Lawn', 'Picnic Deck &amp; Grills', 'Playground', 'Fitness Center (Gym)', 'Resort Sauna', 'Beachfront Pool &amp; Sun Deck', 'Private Beach Access', 'White-Sand Beach', 'Okaloosa Island Sunsets'];
   for (const [section, labels] of [[unitGallery, unitOrder], [resortGallery, resortOrder]]) {
