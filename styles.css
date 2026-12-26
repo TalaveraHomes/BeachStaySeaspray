@@ -289,7 +289,7 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .stay-lines dt{font-weight:700}
 .stay-lines dd{margin:0;text-align:right;color:var(--muted)}
 .stay-total-line{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:1rem 0 .4rem;font-size:1.15rem}
-.stay-total-line strong{font:400 2rem/1 var(--serif)}
+.stay-total-line strong{font:700 2rem/1 var(--sans);font-variant-numeric:lining-nums tabular-nums}
 .first-time{display:inline-flex;align-items:center;gap:.45rem;margin:.4rem 0 .2rem;font-weight:700}
 .rate-card{width:100%;border-collapse:collapse;margin:.8rem 0}
 .rate-card th,.rate-card td{text-align:left;padding:.55rem .35rem;border-top:1px solid #e4d9c6;vertical-align:top}
@@ -339,7 +339,7 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .winter-promo-split .winter-promo-price{grid-column:2;grid-row:1/span 6;align-self:center}
 .winter-promo-card h2{margin:.55rem 0 .4rem;color:#10272f;font-size:clamp(2rem,4vw,3rem)}
 .winter-promo-dates{margin:0 0 .45rem;color:#6d4a28;letter-spacing:.03em;font-weight:700}
-.winter-promo-price,.winter-promo-card .winter-promo-price{margin:0;font:700 clamp(2.6rem,5vw,4.2rem)/.9 var(--serif);color:#d45d47;text-align:right}
+.winter-promo-price,.winter-promo-card .winter-promo-price{margin:0;font:700 clamp(2.6rem,5vw,4.2rem)/.9 var(--sans);font-variant-numeric:lining-nums tabular-nums;color:#d45d47;text-align:right}
 .winter-promo-price span,.hero-promo-price span{display:block;font:800 .78rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#b42318;margin-bottom:.35rem}
 .winter-promo-card p{max-width:38rem;color:#3d4f54}
 .winter-promo-note{font-size:.95rem}
@@ -348,7 +348,7 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .hero-promo-cta:hover{background:#b94734}
 .hero-promo{width:min(100%,22.5rem);padding:1.15rem 1.15rem 1.2rem;background:#fffaf4;color:#10272f;border:1px solid #f0e2cc;box-shadow:0 1.1rem 2.4rem #07161ccc}
 .hero-promo h2{margin:.7rem 0 .45rem;color:#10272f;font-size:clamp(1.7rem,2.4vw,2.25rem);line-height:1}
-.hero-promo-price{margin:0;font:700 clamp(2.3rem,3.4vw,3.1rem)/.9 var(--serif);color:#d45d47}
+.hero-promo-price{margin:0;font:700 clamp(2.3rem,3.4vw,3.1rem)/.9 var(--sans);font-variant-numeric:lining-nums tabular-nums;color:#d45d47}
 .hero-promo-stay,.hero-promo-specs{margin:.45rem 0 0;color:#3d4f54;font-size:.92rem;line-height:1.35}
 .hero-promo-cta{width:100%;margin-top:.9rem}
 .stay-summary.promo-stay,.book-modal.promo-stay .book-modal-summary{border-color:#d45d47;box-shadow:0 1rem 2.2rem #d45d4724}

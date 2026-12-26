@@ -94,7 +94,12 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /seaspray-hero-beach-boardwalk-emerald-gulf\.webp/);
   assert.match(html, /seaspray-hero-gulf-drone\.webp/);
   assert.match(html, /hero-loop\.mp4/);
-  assert.match(html, /styles\.css\?v=36/);
+  assert.match(html, /styles\.css\?v=37/);
+  assert.match(read('styles.css'), /\.hero-promo-price\{[^}]*var\(--sans\)[^}]*font-variant-numeric:lining-nums tabular-nums/);
+  assert.match(read('styles.css'), /\.winter-promo-price,\.winter-promo-card \.winter-promo-price\{[^}]*var\(--sans\)[^}]*font-variant-numeric:lining-nums tabular-nums/);
+  assert.match(read('styles.css'), /\.stay-total-line strong\{font:700 2rem\/1 var\(--sans\);font-variant-numeric:lining-nums tabular-nums\}/);
+  assert.doesNotMatch(read('styles.css'), /\.hero-promo-price\{[^}]*var\(--serif\)/);
+  assert.doesNotMatch(read('styles.css'), /\.winter-promo-price,\.winter-promo-card \.winter-promo-price\{[^}]*var\(--serif\)/);
   assert.match(html, /Winter Beach Getaway/);
   assert.match(html, /Jan 1 – Jan 31, 2027/);
   assert.match(html, /\$1,400/);
