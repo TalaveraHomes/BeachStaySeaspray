@@ -441,15 +441,11 @@ dialog{border-radius:0;border-top:3px solid #ac8954}dialog::backdrop{background:
 .review-card blockquote{margin:0;flex:1}
 .review-card blockquote p{margin:0 0 .85rem;color:#3d4f54;font-size:.98rem;line-height:1.5}
 .review-card blockquote .review-title{margin:0 0 .7rem;font:400 1.45rem/1.2 var(--serif);color:#18313a}
-.review-card figcaption{display:flex;flex-direction:column;gap:.15rem;margin-top:.2rem}
-.review-card figcaption strong{color:#18313a}
-.review-card figcaption span{color:#6d5b40;font-size:.86rem}
+.review-card figcaption{margin-top:.15rem}
+.review-card figcaption strong{color:#18313a;font-weight:700}
 .review-feature{grid-column:1/-1;background:#10272f;border-color:#10272f;padding:1.35rem 1.3rem}
 .review-feature blockquote p{margin:0 0 .9rem;color:#fff9ed;font:400 clamp(1.35rem,2.4vw,1.8rem)/1.35 var(--serif)}
 .review-feature figcaption strong{color:#fff9ed}
-.review-feature figcaption span{color:#e9d8b6}
-.review-more{margin:1.15rem 0 0}
-.review-more a,.avail-review a{color:#24505b;font-weight:700}
 .avail-review{margin:1.1rem 0 .7rem;color:#3d4f54;line-height:1.5}
 .avail-review span{color:#6d5b40}
 .stay-book{background:#10272f;color:#fff9ed}
