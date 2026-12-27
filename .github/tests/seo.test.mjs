@@ -130,7 +130,10 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /data-full="\/images\/amenity-playground-v2\.webp"/);
   assert.doesNotMatch(html, /amenity-courtyard\.webp/);
   assert.doesNotMatch(html, /amenity-beach-access\.webp/);
-  assert.match(html, /seaspray-aerial-grounds\.webp\?v=2/);
+  assert.match(html, /seaspray-aerial-grounds-v2\.jpg/);
+  assert.match(html, /width="1772" height="1856"/);
+  assert.doesNotMatch(html, /seaspray-aerial-grounds\.webp/);
+  assert.doesNotMatch(html, /seaspray-aerial-grounds\.jpg/);
   assert.match(html, /Courtyard lawns, pool, and Gulf beachfront/);
   assert.doesNotMatch(html, /seaspray-aerial\.webp/);
   assert.doesNotMatch(html, /Courtyard lawns, pool, and beach walkovers/);
