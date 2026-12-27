@@ -79,8 +79,8 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /This was a vacation where you go and relax/);
   assert.match(html, /Priscilla Giacomelli/);
   assert.match(html, /I highly recommend it—an incredible place for the beach, leisure, and relaxation/);
-  assert.match(html, /https:\/\/www\.facebook\.com\/STENSRUDS\/reviews/);
-  assert.match(html, /Read reviews on Facebook/);
+  assert.doesNotMatch(html, /Facebook Review|Dec 2026|Read reviews on Facebook|STENSRUDS\/reviews/);
+  assert.match(html, /https:\/\/www\.facebook\.com\/STENSRUDS\//);
   assert.doesNotMatch(html, /Bryan Shreve|aggregateRating|4\.9/i);
   assert.match(html, /At Seaspray Resort/);
   assert.doesNotMatch(html, /Private Beach Access/);
@@ -98,7 +98,7 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.match(html, /seaspray-hero-beach-boardwalk-emerald-gulf\.webp/);
   assert.match(html, /seaspray-hero-gulf-drone\.webp/);
   assert.match(html, /hero-loop\.mp4/);
-  assert.match(html, /styles\.css\?v=38/);
+  assert.match(html, /styles\.css\?v=39/);
   assert.match(read('styles.css'), /\.hero-promo-price\{[^}]*var\(--sans\)[^}]*font-variant-numeric:lining-nums tabular-nums/);
   assert.match(read('styles.css'), /\.winter-promo-price,\.winter-promo-card \.winter-promo-price\{[^}]*var\(--sans\)[^}]*font-variant-numeric:lining-nums tabular-nums/);
   assert.match(read('styles.css'), /\.stay-total-line strong\{font:700 2rem\/1 var\(--sans\);font-variant-numeric:lining-nums tabular-nums\}/);
@@ -237,8 +237,9 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   const visible = marketing.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   assert.ok(visible.split(' ').length < 540, 'homepage marketing copy should stay concise');
   assert.doesNotMatch(visible, /\$25 \+ tax per dog|30 lb limit per dog|undeclared pets/i);
-  assert.match(availability, /Read reviews on Facebook/);
+  assert.doesNotMatch(availability, /Facebook Review|Read reviews on Facebook|STENSRUDS\/reviews/);
   assert.match(availability, /Priscilla Giacomelli/);
+  assert.match(availability, /https:\/\/www\.facebook\.com\/STENSRUDS\//);
 });
 
 test('guest guide keeps search, stay topics, and help contacts', () => {
