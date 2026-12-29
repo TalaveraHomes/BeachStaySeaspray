@@ -96,17 +96,14 @@ test('preview hosts keep the request layout visible and do not submit',async()=>
  assert.match(get('request-result').textContent,/preview does not send the request/);
 });
 
-test('January promo preselects the Winter Beach Getaway stay and fills the request note',async()=>{
+test('availability page no longer prefills a January special stay request',async()=>{
  const {get,s}=boot();
  s.location.search='?promo=winter-getaway';
  await wait();
- await vm.runInContext('applyWinterPromo(false)',s);
- await wait();
- assert.equal(await vm.runInContext('start',s),'2027-01-01');
- assert.equal(await vm.runInContext('end',s),'2027-01-31');
- assert.match(get('stay-total-value').textContent,/\$1,400/);
- assert.match(get('stay-notes').value,/Winter Beach Getaway special/);
- assert.equal(get('book-now').hidden,false);
+ assert.equal(await vm.runInContext('start',s),'');
+ assert.equal(await vm.runInContext('end',s),'');
+ assert.equal(get('stay-notes').value,'');
+ assert.doesNotMatch(page,/Winter Beach Getaway|January Special|\$1,400|winter-getaway|applyWinterPromo/);
 });
 
 test('bringing a dog appends count, weight, and breed to the stay request',async()=>{

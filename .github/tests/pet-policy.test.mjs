@@ -29,8 +29,6 @@ test('pet policy modal and booking copy use only the verified Seaspray dog rules
     assert.match(policy, new RegExp(fact.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   }
   assert.match(home, /Pet-Friendly · View details/);
-  assert.match(home, /class="hero-promo"/);
-  assert.match(home, /Winter Beach Getaway/);
   assert.match(availability, /Are you bringing a dog\?/);
   assert.match(availability, /placeholder="e.g., 18 lbs"/);
   assert.match(read('app.js'), /designated north-end grassy relief areas/);
