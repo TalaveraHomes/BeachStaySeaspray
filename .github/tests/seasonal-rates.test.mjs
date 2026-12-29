@@ -70,16 +70,17 @@ test('winter stays of 28 nights or more use the prorated snowbird rate',()=>{
   assert.equal(twoMonths.rent,Math.round(56/30*1950));
 });
 
-test('January 1 to January 31 uses the Winter Beach Getaway special',()=>{
-  const promo=rates.quoteStay('2027-01-01','2027-01-31');
-  assert.equal(promo.nights,30);
-  assert.equal(promo.promo,true);
-  assert.equal(promo.snowbird,false);
-  assert.equal(promo.total,1400);
-  assert.equal(promo.cleaning,null);
-  assert.equal(promo.tax,null);
+test('January 1 to January 31 uses the regular snowbird monthly rate',()=>{
+  const month=rates.quoteStay('2027-01-01','2027-01-31');
+  assert.equal(month.nights,30);
+  assert.equal(month.snowbird,true);
+  assert.equal(month.promo,undefined);
+  assert.equal(month.rent,2050);
+  assert.equal(month.total,2050);
+  assert.equal(month.cleaning,null);
+  assert.equal(month.tax,null);
   const otherJanuary=rates.quoteStay('2027-01-10','2027-01-13');
-  assert.equal(otherJanuary.promo,undefined);
+  assert.equal(otherJanuary.snowbird,false);
   assert.equal(otherJanuary.total,736.05);
 });
 
