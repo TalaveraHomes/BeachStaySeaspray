@@ -42,6 +42,13 @@ window.GUEST_CONFIG = {
     'A limited assortment of beach toys and gear is kept in the locked balcony box.',
     'Please contact us directly if you need access or anything extra.'
   ],
+  supplyInstructions: [
+    'The freezer has an ice maker. If you’d like additional ice, please contact the rental office.',
+    'A limited starter supply of paper products, soaps and trash bags is provided. For more, please purchase supplies locally or order from a retailer that delivers.'
+  ],
+  babyInstructions: [
+    'A Pack ’n Play and high chair are not provided in 202C. Please plan to bring your own if needed.'
+  ],
   extraInstructions: [
     'Please follow the house rules and property policies provided with your reservation.',
     'Condo-specific appliance guides and tips will be added here.'

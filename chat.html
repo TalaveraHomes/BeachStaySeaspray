@@ -34,7 +34,7 @@
 <div id="log" class="chatlog" role="log" aria-live="polite" aria-label="Conversation"></div>
 <form id="ask" class="ask" autocomplete="off"><label class="sr" for="question">Your question</label><input id="question" type="text" maxlength="300" placeholder="Ask about the pool, laundry, Wi-Fi…" required><button class="accent" type="submit">Ask</button></form>
 <p class="caption">Questions typed here aren’t sent or saved. Please don’t enter payment details, door codes, or other private information.</p><noscript><p>Quick answers need JavaScript. You can still <a href="/guest-guide#faq">browse the guest guide</a> or use the contact options above.</p></noscript></section><a href="/guest-guide#faq">Back to the guest guide</a></main>
-<script src="/config.js?v=12"></script><script src="/property-locations.js?v=1"></script>
+<script src="/config.js?v=13"></script><script src="/property-locations.js?v=1"></script>
 <script>
 const spots=new Map((window.SEASPRAY_LOCATIONS||[]).map((x,i)=>[x[0],{name:x[1],text:x[4],number:i+1}]));
 const rules=[
@@ -56,6 +56,8 @@ const rules=[
  ['Beach walkovers',/\b(?:walkovers?|walk overs?|boardwalks?|beach access|(?:to|get to|walk to|reach|find|path to|way to) (?:the )?beach)\b/i,'walkovers'],
  ['Sand volleyball',/\b(?:volleyball|volley ball)\b/i,'volleyball'],
  ['Unit 202C',/\b(?:(?:where|find|locate|directions?|walk|how do i get).*(?:202\s*c|(?:the|our) (?:unit|condo))|unit 202\s*c location)\b/i,'unit-202c'],
+ ['Supplies & ice',/\b(?:ice(?: maker| machine)?|freezer|paper (?:products?|towels?)|toilet paper|soap|trash bags?|garbage bags?|starter supplies)\b/i,'supplies'],
+ ['Baby gear',/\b(?:pack\s*['’n&-]*\s*(?:n|and)?\s*['’\s-]*play|high\s*chair|crib|baby gear)\b/i,'babygear'],
  ['Beach chairs & service',/\b(?:chairs?|umbrellas?|beach service|beach rentals?|beach seating)\b/i,'beachchairs'],
  ['Chairs & beach gear',/\b(toys?|beach gear|beach cart|accessories|boogie boards?|coolers?|beach towels)\b/i,'gear'],
  ['Check-out',/\b(check[\s-]*out|depart(?:ure|ing)?|leave|leaving|dishwasher)\b/i,'checkout'],
@@ -64,10 +66,11 @@ const rules=[
  ['Parking',/\b(park(?:ing)?|permit|pass|car|truck|trailer|vehicle)\b/i,'parking'],
  ['TV & remotes',/\b(tv|television|remote|roku|stream(?:ing)?|hdmi|input|channel)\b/i,'tv'],
  ['Laundry',/\b(laundry|washer|dryer|washing|quarters|clothes)\b/i,'laundry'],
- ['Get help',/\b(?:supplies|service issues?|service requests?)\b/i,'service']
+ ['Get help',/\b(?:service issues?|service requests?)\b/i,'service']
 ];
 function topicsFor(q){
  let ids=[...new Set(rules.filter(([,re])=>re.test(q)).map(([, ,id])=>id))];
+ if(ids.includes('supplies'))ids=ids.filter(id=>id!=='trash');
  if(ids.some(id=>spots.has(id))&&!/\b(?:rent|book(?:ing)?|dates|stay|reservation|discount|nightly|check[- ]?in)\b/i.test(q))ids=ids.filter(id=>!['return','map'].includes(id));
  return ids;
 }
@@ -91,6 +94,8 @@ function lines(id){
   case 'reservation':return ['For changes to an existing reservation, contact the rental office.'];
   case 'return':return ['Check the 202C calendar right here. The dates are for planning and do not hold or confirm a reservation.',...(phone?['For rates or a returning-guest offer, chat with us.']:['You can send a stay request from the calendar.'])];
   case 'beachchairs':return a('beachInstructions','Ask your host about the 202C beach chairs.');
+  case 'supplies':return a('supplyInstructions','Contact the rental office for ice.');
+  case 'babygear':return a('babyInstructions','A Pack ’n Play and high chair are not provided.');
   case 'gear':return a('gearInstructions','Contact your host about available beach toys and gear.');
   default:return ['I don’t have an answer in the 202C guide. Use the contact options above or try one of the quick topics.'];
  }
@@ -108,6 +113,8 @@ function nextStep(id){
  if(id==='checkout')return [['Show the dumpster on the map','/property-map#trash'],office];
  if(['service','reservation','checkin','checkout','wifi','parking','laundry'].includes(id))return [office];
  if(id==='return')return [dates,...(phone?[['Chat with us','sms:'+phone]]:[])];
+ if(id==='supplies')return [office];
+ if(id==='babygear')return [guide];
  if(id==='beachchairs')return [['See beach chair photo','/guest-guide#beachchairs']];
  if(id==='gear'||id==='tv')return phone?[['Chat with us','sms:'+phone]]:id==='gear'?[office]:[guide,office];
  return [guide,office,...(phone?[['Chat with us','sms:'+phone]]:[])];
