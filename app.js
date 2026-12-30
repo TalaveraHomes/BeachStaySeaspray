@@ -80,6 +80,12 @@ function showTopic(id,trigger){
     const values=(Array.isArray(config[keys[id]])?config[keys[id]]:[]).filter(x=>typeof x==='string'&&x.trim()&&!/will be (added|posted)|will appear/i.test(x));
     if(values.length){const list=create('ul');values.forEach(v=>list.append(create('li',v)));body.append(list);}
     else body.append(create('p','Check the instructions provided with your reservation. If you need help, contact your host.'));
+    if(id==='beachchairs'){
+      const figure=create('figure',null,'chair-photo');figure.style.margin='1rem 0';
+      const photo=create('img');photo.src='/beach-chairs-guide.png';photo.alt='Folded beach chairs hanging on the rack beside the balcony stairway';photo.style.cssText='display:block;width:100%;height:clamp(180px,44vw,340px);object-fit:cover;object-position:50% 65%;border-radius:12px';
+      const full=create('a');full.href=photo.src;full.target='_blank';full.rel='noopener noreferrer';full.setAttribute('aria-label','View full beach chair photo');full.append(photo);
+      figure.append(full,create('figcaption','Beach chair rack beside the balcony stairway.'));body.append(figure);
+    }
     const video=validUrl(config.tvVideoUrl);
     if(id==='tv'&&video){const watch=link('Watch the TV walkthrough',video,'secondary');watch.target='_blank';watch.rel='noopener noreferrer';body.append(watch);}
   }
