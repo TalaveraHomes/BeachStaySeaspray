@@ -103,8 +103,8 @@ test('homepage is conversion-focused and keeps guest guide off the fold', () => 
   assert.doesNotMatch(html, /Winter Beach Getaway|January Special|January special|\$1,400|Request Jan 1–31 Stay|promo=winter-getaway|hero-promo|promo-bar/);
   assert.doesNotMatch(read('styles.css'), /promo-bar|hero-promo|winter-promo|promo-stay/);
   assert.doesNotMatch(html, /DM TO BOOK|Gulf-facing|Dec 25/i);
-  assert.match(html, /hero-loop\.mp4\?v=5/);
-  assert.match(html, /seaspray-hero-gulf-drone\.webp\?v=3/);
+  assert.match(html, /hero-loop\.mp4\?v=6/);
+  assert.match(html, /seaspray-hero-gulf-drone\.webp\?v=4/);
   assert.match(read('styles.css'), /\.stay-hero::after\{[^}]*#0b202873/);
   assert.match(read('styles.css'), /@media \(min-width:46\.01rem\)\{\s*\.stay-hero\{min-height:min\(64vh,36rem\)\}/);
   assert.match(read('styles.css'), /@media\(max-width:46rem\)\{\s*\.stay-hero\{min-height:min\(58svh,32rem\)\}/);
