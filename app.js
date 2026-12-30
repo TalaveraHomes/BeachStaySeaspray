@@ -86,6 +86,7 @@ function showTopic(id,trigger){
       const full=create('a');full.href=photo.src;full.target='_blank';full.rel='noopener noreferrer';full.setAttribute('aria-label','View full beach chair photo');full.append(photo);
       figure.append(full,create('figcaption','Beach chair rack beside the balcony stairway.'));body.append(figure);
     }
+    if(['checkin','checkout'].includes(id)&&config.flexTiming)body.append(create('p',config.flexTiming));
     if(id==='beachgear'&&typeof config.hostSms==='string'&&/^\+1\d{10}$/.test(config.hostSms))body.append(link('Chat with us','sms:'+config.hostSms,'primary'));
     const video=validUrl(config.tvVideoUrl);
     if(id==='tv'&&video){const watch=link('Watch the TV walkthrough',video,'secondary');watch.target='_blank';watch.rel='noopener noreferrer';body.append(watch);}

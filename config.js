@@ -5,6 +5,7 @@ window.GUEST_CONFIG = {
   wifiName: '',                  // Optional: Wi-Fi SSID as shown on devices
   wifiPassword: '',              // Consider if you want this accessible on the public internet
   checkoutTime: '10:00 a.m.',              // e.g. '10:00 AM' - only after confirming
+  flexTiming: 'Early check-in or late checkout may be possible, depending on availability and the housekeeping schedule. Please check with the rental office in advance; neither is guaranteed.',
   checkinInstructions: [
     'Seaspray lists check-in after 3:00 p.m. local time.',
     'If you expect to arrive after 5:00 p.m., arrange late arrival with the rental office in advance.',

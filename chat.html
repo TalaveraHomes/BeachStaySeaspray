@@ -34,7 +34,7 @@
 <div id="log" class="chatlog" role="log" aria-live="polite" aria-label="Conversation"></div>
 <form id="ask" class="ask" autocomplete="off"><label class="sr" for="question">Your question</label><input id="question" type="text" maxlength="300" placeholder="Ask about the pool, laundry, Wi-Fi…" required><button class="accent" type="submit">Ask</button></form>
 <p class="caption">Questions typed here aren’t sent or saved. Please don’t enter payment details, door codes, or other private information.</p><noscript><p>Quick answers need JavaScript. You can still <a href="/guest-guide#faq">browse the guest guide</a> or use the contact options above.</p></noscript></section><a href="/guest-guide#faq">Back to the guest guide</a></main>
-<script src="/config.js?v=13"></script><script src="/property-locations.js?v=1"></script>
+<script src="/config.js?v=14"></script><script src="/property-locations.js?v=1"></script>
 <script>
 const spots=new Map((window.SEASPRAY_LOCATIONS||[]).map((x,i)=>[x[0],{name:x[1],text:x[4],number:i+1}]));
 const rules=[
@@ -84,8 +84,8 @@ function lines(id){
  if(spot)return [spot.text,id==='unit-202c'?'Look for the gold 202C marker on the property map.':spot.name+' is marker '+spot.number+' on the property map.'];
  switch(id){
   case 'map':return ['Open the aerial property map for Unit 202C, the rental office, laundry, pool, beach walkovers and other amenities.'];
-  case 'checkout':return [c.checkoutTime?'Checkout is '+c.checkoutTime+' local time.':'Check your reservation for checkout time.',...a('checkoutChecklist','See the checkout checklist in your arrival instructions.')];
-  case 'checkin':return a('checkinInstructions','See the arrival instructions in your booking confirmation.');
+  case 'checkout':return [c.checkoutTime?'Checkout is '+c.checkoutTime+' local time.':'Check your reservation for checkout time.',...a('checkoutChecklist','See the checkout checklist in your arrival instructions.'),...(c.flexTiming?[c.flexTiming]:[])];
+  case 'checkin':return [...a('checkinInstructions','See the arrival instructions in your booking confirmation.'),...(c.flexTiming?[c.flexTiming]:[])];
   case 'wifi':return ['Check your arrival instructions for the Wi-Fi network and password. If you can’t find them, use the contact in your reservation.'];
   case 'parking':return a('parkingInstructions','Ask the front desk about your parking permit at check-in.');
   case 'tv':return ['If the TV shows the wrong input, try the Input or Source button on the remote. For more help, use the contact options above.'];
