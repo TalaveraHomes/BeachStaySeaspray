@@ -1,6 +1,6 @@
 'use strict';
 const config=window.GUEST_CONFIG||{};
-const topicMap=Object.fromEntries([["wifi", "wifi", "Wi-Fi"], ["parking", "car", "Parking"], ["tv", "tv", "TV & remotes"], ["lamps", "sun", "Floor lamps"], ["beachchairs", "beach", "Beach chairs"], ["checkin", "door", "Check-in"], ["checkout", "clock", "Check-out"], ["laundry", "wash", "Laundry"], ["service", "service", "Service issues & requests"], ["extras", "house", "House rules"]].map(([id,icon,title])=>[id,{icon,title}]));
+const topicMap=Object.fromEntries([["wifi", "wifi", "Wi-Fi"], ["parking", "car", "Parking"], ["tv", "tv", "TV & remotes"], ["lamps", "sun", "Floor lamps"], ["beachchairs", "beach", "Beach chairs"], ["beachgear", "beach", "Beach toys & gear"], ["checkin", "door", "Check-in"], ["checkout", "clock", "Check-out"], ["laundry", "wash", "Laundry"], ["service", "service", "Service issues & requests"], ["extras", "house", "House rules"]].map(([id,icon,title])=>[id,{icon,title}]));
 const $=id=>document.getElementById(id);
 const create=(tag,text,cls)=>{
   const el=document.createElement(tag);
@@ -75,7 +75,7 @@ function showTopic(id,trigger){
     options.append(link('Call the rental office','tel:+18004282726','primary'),link('Office contact info',directory.office,'secondary'));body.append(options);
     body.append(create('p','For urgent issues after hours, use the emergency contact in your arrival materials or posted at the office.'));
   }else{
-    const keys={parking:'parkingInstructions',tv:'tvInstructions',lamps:'lampInstructions',beachchairs:'beachInstructions',checkin:'checkinInstructions',checkout:'checkoutChecklist',laundry:'laundryInstructions',extras:'extraInstructions'};
+    const keys={parking:'parkingInstructions',tv:'tvInstructions',lamps:'lampInstructions',beachchairs:'beachInstructions',beachgear:'gearInstructions',checkin:'checkinInstructions',checkout:'checkoutChecklist',laundry:'laundryInstructions',extras:'extraInstructions'};
     if(id==='checkout')body.append(create('p',config.checkoutTime?'Check out by '+config.checkoutTime+' local time. Follow any different instructions in your reservation.':'Check your reservation for your check-out time.'));
     const values=(Array.isArray(config[keys[id]])?config[keys[id]]:[]).filter(x=>typeof x==='string'&&x.trim()&&!/will be (added|posted)|will appear/i.test(x));
     if(values.length){const list=create('ul');values.forEach(v=>list.append(create('li',v)));body.append(list);}
@@ -86,6 +86,7 @@ function showTopic(id,trigger){
       const full=create('a');full.href=photo.src;full.target='_blank';full.rel='noopener noreferrer';full.setAttribute('aria-label','View full beach chair photo');full.append(photo);
       figure.append(full,create('figcaption','Beach chair rack beside the balcony stairway.'));body.append(figure);
     }
+    if(id==='beachgear'&&typeof config.hostSms==='string'&&/^\+1\d{10}$/.test(config.hostSms))body.append(link('Chat with us','sms:'+config.hostSms,'primary'));
     const video=validUrl(config.tvVideoUrl);
     if(id==='tv'&&video){const watch=link('Watch the TV walkthrough',video,'secondary');watch.target='_blank';watch.rel='noopener noreferrer';body.append(watch);}
   }

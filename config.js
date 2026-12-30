@@ -38,6 +38,10 @@ window.GUEST_CONFIG = {
     'Please rinse the chairs after use and hang them back up when you’re done.',
     'Official Seaspray beach service is offered only during the summer months. Outside that season, guests are responsible for their own beach chairs and umbrellas. The 202C chairs remain available year-round.'
   ],
+  gearInstructions: [
+    'A limited assortment of beach toys and gear is kept in the locked balcony box.',
+    'Please contact us directly if you need access or anything extra.'
+  ],
   extraInstructions: [
     'Please follow the house rules and property policies provided with your reservation.',
     'Condo-specific appliance guides and tips will be added here.'

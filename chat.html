@@ -34,7 +34,7 @@
 <div id="log" class="chatlog" role="log" aria-live="polite" aria-label="Conversation"></div>
 <form id="ask" class="ask" autocomplete="off"><label class="sr" for="question">Your question</label><input id="question" type="text" maxlength="300" placeholder="Ask about the pool, laundry, Wi-Fi…" required><button class="accent" type="submit">Ask</button></form>
 <p class="caption">Questions typed here aren’t sent or saved. Please don’t enter payment details, door codes, or other private information.</p><noscript><p>Quick answers need JavaScript. You can still <a href="/guest-guide#faq">browse the guest guide</a> or use the contact options above.</p></noscript></section><a href="/guest-guide#faq">Back to the guest guide</a></main>
-<script src="/config.js?v=11"></script><script src="/property-locations.js?v=1"></script>
+<script src="/config.js?v=12"></script><script src="/property-locations.js?v=1"></script>
 <script>
 const spots=new Map((window.SEASPRAY_LOCATIONS||[]).map((x,i)=>[x[0],{name:x[1],text:x[4],number:i+1}]));
 const rules=[
@@ -91,7 +91,7 @@ function lines(id){
   case 'reservation':return ['For changes to an existing reservation, contact the rental office.'];
   case 'return':return ['Check the 202C calendar right here. The dates are for planning and do not hold or confirm a reservation.',...(phone?['For rates or a returning-guest offer, chat with us.']:['You can send a stay request from the calendar.'])];
   case 'beachchairs':return a('beachInstructions','Ask your host about the 202C beach chairs.');
-  case 'gear':return [phone?'Your host is the best person to ask about toys, chairs and other condo gear.':'The 202C guide doesn’t yet list which toys, chairs or beach gear are stocked. If you need to rent equipment, the rental office can point you in the right direction.'];
+  case 'gear':return a('gearInstructions','Contact your host about available beach toys and gear.');
   default:return ['I don’t have an answer in the 202C guide. Use the contact options above or try one of the quick topics.'];
  }
 }
