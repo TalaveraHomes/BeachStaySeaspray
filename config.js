@@ -20,6 +20,10 @@ window.GUEST_CONFIG = {
     'All TVs are smart TVs. You can sign in to your favorite streaming apps using your own accounts. Please sign out before checkout.',
     'If the TV shows the wrong input, try the Input / Source button on the remote.'
   ],
+  lampInstructions: [
+    'The three floor lamps in the main living room operate independently.',
+    'Each lamp has a foot switch on the floor connected to its power cord. Press the switch to turn that lamp on or off.'
+  ],
   tvVideoUrl: '',                // YouTube or hosted tutorial URL
   parkingInstructions: [
     'Get your parking permit at check-in and display it while parked.',
