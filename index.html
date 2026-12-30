@@ -53,21 +53,21 @@
 </script>
 <style id="seasonal-campaign-styles">
 /* Review-only homepage campaign feature, scoped to preserve the live page. */
-.seasonal-bar{position:relative;isolation:isolate;overflow:hidden;background:#102f35;color:#fffefa;border-top:2px solid #d8bc83;border-bottom:2px solid #d8bc83}
-.seasonal-banner-art{position:absolute;inset:0;z-index:-2;overflow:hidden}
+.seasonal-bar{position:relative;isolation:isolate;overflow:hidden;background:#10272f;color:#fffefa;margin:7px 0;border:1px solid #bda77c;box-shadow:0 0 0 2px #f7f3ea}
+.seasonal-banner-art{position:absolute;inset:0;z-index:-2;overflow:hidden;mask-image:radial-gradient(ellipse 80% 115% at 52% 50%,#000 45%,#000b 74%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 80% 115% at 52% 50%,#000 45%,#000b 74%,transparent 100%)}
 .seasonal-banner-art img{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 62%}
-.seasonal-bar::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,25,31,.86) 0%,rgba(5,25,31,.67) 30%,rgba(5,25,31,.21) 64%,rgba(5,25,31,.12) 100%),linear-gradient(0deg,rgba(5,25,31,.23) 0%,transparent 70%)}
-.seasonal-bar-inner{position:relative;display:flex;align-items:center;justify-content:space-between;gap:2rem;min-height:clamp(11rem,16.5vw,14.5rem);padding:1.65rem 0}
+.seasonal-bar::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#10272fe0 0%,#10272fa8 26%,#10272f30 58%,#10272f10 82%,#10272f90 100%),linear-gradient(180deg,#10272fac 0%,#10272f00 24%,#10272f00 77%,#10272fac 100%)}
+.seasonal-bar-inner{position:relative;display:flex;align-items:center;justify-content:space-between;gap:1.4rem;min-height:clamp(6.25rem,8.25vw,7rem);padding:.55rem 0}
 .seasonal-bar-message{min-width:0;flex:1}
-.seasonal-bar-kicker{display:flex;align-items:center;gap:.65rem;font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:#f3dcb0;margin:0 0 .65rem;line-height:1.2;white-space:nowrap;text-shadow:0 1px 6px #102f35}
-.seasonal-bar-rule{width:2.5rem;height:1px;background:#e6c88f;display:inline-block;flex:none}
-.seasonal-bar-title{font:400 clamp(2.4rem,4.25vw,4rem)/1.02 var(--serif);letter-spacing:-.02em;color:#fffefa;margin:0;text-shadow:0 2px 22px #102f35a6}
-.seasonal-bar-dates{display:flex;align-items:center;color:#fff2d6;margin:.65rem 0 0;font-size:1.02rem;letter-spacing:.055em;line-height:1.3;text-shadow:0 1px 8px #102f35}
-.seasonal-bar-actions{display:flex;align-items:center;gap:.65rem;flex:none}
-.seasonal-bar-link{display:inline-flex;align-items:center;justify-content:center;gap:1.2rem;background:#f2dfb6;border:1px solid #f2dfb6;color:#10272f;padding:1rem 1.35rem;min-height:3.25rem;font-size:.9rem;font-weight:750;text-decoration:none;white-space:nowrap;box-shadow:0 4px 18px #071d2c30}
+.seasonal-bar-kicker{display:flex;align-items:center;gap:.55rem;font-size:.65rem;letter-spacing:.17em;text-transform:uppercase;font-weight:700;color:#f3dcb0;margin:0 0 .18rem;line-height:1.2;white-space:nowrap;text-shadow:0 1px 6px #102f35}
+.seasonal-bar-rule{width:1.8rem;height:1px;background:#e6c88f;display:inline-block;flex:none}
+.seasonal-bar-title{font:400 clamp(1.8rem,2.7vw,2.6rem)/1.01 var(--serif);letter-spacing:-.02em;color:#fffefa;margin:0;text-shadow:0 2px 16px #102f35b0}
+.seasonal-bar-dates{display:flex;align-items:center;color:#fff2d6;margin:.23rem 0 0;font-size:.83rem;letter-spacing:.055em;line-height:1.25;text-shadow:0 1px 8px #102f35}
+.seasonal-bar-actions{display:flex;align-items:center;gap:.55rem;flex:none}
+.seasonal-bar-link{display:inline-flex;align-items:center;justify-content:center;gap:.8rem;background:#f2dfb6;border:1px solid #f2dfb6;color:#10272f;padding:.6rem 1rem;min-height:2.75rem;font-size:.84rem;font-weight:750;text-decoration:none;white-space:nowrap;box-shadow:0 4px 18px #071d2c30}
 .seasonal-bar-link:hover{background:#fff6e4;border-color:#fff6e4}
-.seasonal-bar-link span{font-size:1.25rem;line-height:1}
-.seasonal-pause-icon{display:grid;place-items:center;width:2.65rem;height:2.65rem;border:1px solid #f3dfb4b0;background:#102f35cc;color:#fff4d9;border-radius:50%;font-size:.9rem;line-height:1}
+.seasonal-bar-link span{font-size:1.1rem;line-height:1}
+.seasonal-pause-icon{display:grid;place-items:center;width:2.75rem;height:2.75rem;border:1px solid #f3dfb4b0;background:#102f35cc;color:#fff4d9;border-radius:50%;font-size:.8rem;line-height:1}
 .seasonal-pause-icon:hover{background:#102f35}
 .seasonal-bar-link:focus-visible,.seasonal-pause-icon:focus-visible{outline:2px solid #fff1ce;outline-offset:4px}
 .seasonal-feature{padding:clamp(2.4rem,5vw,4.5rem) 0 3rem;background:#f7f3ea;scroll-margin-top:2rem}
@@ -97,15 +97,17 @@
 .seasonal-choices button:hover{color:#17383a}
 .seasonal-choices button:focus-visible,.seasonal-control-group button:focus-visible,.seasonal-pause-icon:focus-visible{outline:2px solid #8a5b29;outline-offset:3px}
 @media(max-width:700px){
+.seasonal-bar{margin:6px 0}
 .seasonal-banner-art{width:100%}
-.seasonal-bar::after{background:linear-gradient(90deg,#081e27dc 0%,#081e2799 56%,#081e2730 100%),linear-gradient(0deg,#081e2750,transparent)}
-.seasonal-bar-inner{display:block;min-height:0;padding:1.5rem 0 1.4rem}
-.seasonal-bar-kicker{font-size:.65rem;letter-spacing:.12em;margin-bottom:.6rem}
-.seasonal-bar-title{font-size:clamp(2.25rem,8.8vw,3rem);max-width:100%;line-height:1.01}
-.seasonal-bar-dates{font-size:.86rem;margin-top:.5rem}
-.seasonal-bar-actions{margin-top:1rem}
-.seasonal-bar-link{min-height:2.75rem;padding:.7rem 1rem;font-size:.83rem;gap:.85rem}
-.seasonal-pause-icon{width:2.5rem;height:2.5rem}
+.seasonal-bar::after{background:linear-gradient(90deg,#10272fea 0%,#10272fb3 50%,#10272f35 100%),linear-gradient(180deg,#10272fa0 0%,transparent 25%,transparent 75%,#10272fa0 100%)}
+.seasonal-bar-inner{display:flex;gap:.55rem;min-height:7.3rem;padding:.45rem 0}
+.seasonal-bar-kicker{font-size:.56rem;letter-spacing:.08em;margin-bottom:.2rem;gap:.35rem}
+.seasonal-bar-rule{width:.65rem}
+.seasonal-bar-title{font-size:clamp(1.42rem,5.25vw,2.2rem);max-width:100%;line-height:1.03}
+.seasonal-bar-dates{font-size:.72rem;margin-top:.25rem}
+.seasonal-bar-actions{flex-direction:column;align-items:flex-end;gap:.15rem}
+.seasonal-bar-link{min-height:2.75rem;padding:.45rem .65rem;font-size:.76rem;gap:.35rem}
+.seasonal-pause-icon{width:2.75rem;height:2.75rem;background:transparent;border-color:#f3dfb48c}
 .seasonal-feature{padding:2.6rem 0 2rem}
 .seasonal-intro{text-align:left}
 .seasonal-stage{min-height:31rem;align-items:end}
