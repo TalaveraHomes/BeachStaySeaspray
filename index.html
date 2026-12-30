@@ -54,18 +54,17 @@
 <style id="seasonal-campaign-styles">
 /* Review-only homepage campaign feature, scoped to preserve the live page. */
 .seasonal-bar{position:relative;isolation:isolate;overflow:hidden;background:#102f35;color:#fffefa;border-top:2px solid #d8bc83;border-bottom:2px solid #d8bc83}
-.seasonal-banner-art{position:absolute;inset:0 0 0 auto;width:57%;z-index:-2;overflow:hidden}
-.seasonal-banner-art img{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 57%}
-.seasonal-bar::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#102f35 0%,#102f35 37%,#102f35e6 52%,#102f3560 76%,#102f3530 100%)}
-.seasonal-bar-inner{position:relative;display:flex;align-items:center;justify-content:space-between;gap:2rem;min-height:clamp(10rem,14vw,12rem);padding:1.5rem 0}
+.seasonal-banner-art{position:absolute;inset:0;z-index:-2;overflow:hidden}
+.seasonal-banner-art img{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 62%}
+.seasonal-bar::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,25,31,.86) 0%,rgba(5,25,31,.67) 30%,rgba(5,25,31,.21) 64%,rgba(5,25,31,.12) 100%),linear-gradient(0deg,rgba(5,25,31,.23) 0%,transparent 70%)}
+.seasonal-bar-inner{position:relative;display:flex;align-items:center;justify-content:space-between;gap:2rem;min-height:clamp(11rem,16.5vw,14.5rem);padding:1.65rem 0}
 .seasonal-bar-message{min-width:0;flex:1}
-.seasonal-bar-kicker{display:flex;align-items:center;gap:.6rem;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:#efcf95;margin:0 0 .45rem;line-height:1.2;white-space:nowrap}
-.seasonal-bar-rule{width:2.1rem;height:1px;background:#e6c88f;display:inline-block;flex:none}
-.seasonal-bar-edition{color:#efcf95;letter-spacing:.10em}
-.seasonal-bar-title{font:400 clamp(2.2rem,3.55vw,3.6rem)/1.02 var(--serif);letter-spacing:-.015em;color:#fffefa;margin:0;text-shadow:0 2px 22px #102f3588}
-.seasonal-bar-dates{color:#f3deba;margin:.46rem 0 0;font-size:.95rem;letter-spacing:.055em;line-height:1.3}
+.seasonal-bar-kicker{display:flex;align-items:center;gap:.65rem;font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:#f3dcb0;margin:0 0 .65rem;line-height:1.2;white-space:nowrap;text-shadow:0 1px 6px #102f35}
+.seasonal-bar-rule{width:2.5rem;height:1px;background:#e6c88f;display:inline-block;flex:none}
+.seasonal-bar-title{font:400 clamp(2.4rem,4.25vw,4rem)/1.02 var(--serif);letter-spacing:-.02em;color:#fffefa;margin:0;text-shadow:0 2px 22px #102f35a6}
+.seasonal-bar-dates{display:flex;align-items:center;color:#fff2d6;margin:.65rem 0 0;font-size:1.02rem;letter-spacing:.055em;line-height:1.3;text-shadow:0 1px 8px #102f35}
 .seasonal-bar-actions{display:flex;align-items:center;gap:.65rem;flex:none}
-.seasonal-bar-link{display:inline-flex;align-items:center;justify-content:center;gap:1.05rem;background:#f2dfb6;border:1px solid #f2dfb6;color:#10272f;padding:.9rem 1.2rem;min-height:3.2rem;font-size:.9rem;font-weight:750;text-decoration:none;white-space:nowrap}
+.seasonal-bar-link{display:inline-flex;align-items:center;justify-content:center;gap:1.2rem;background:#f2dfb6;border:1px solid #f2dfb6;color:#10272f;padding:1rem 1.35rem;min-height:3.25rem;font-size:.9rem;font-weight:750;text-decoration:none;white-space:nowrap;box-shadow:0 4px 18px #071d2c30}
 .seasonal-bar-link:hover{background:#fff6e4;border-color:#fff6e4}
 .seasonal-bar-link span{font-size:1.25rem;line-height:1}
 .seasonal-pause-icon{display:grid;place-items:center;width:2.65rem;height:2.65rem;border:1px solid #f3dfb4b0;background:#102f35cc;color:#fff4d9;border-radius:50%;font-size:.9rem;line-height:1}
@@ -98,14 +97,14 @@
 .seasonal-choices button:hover{color:#17383a}
 .seasonal-choices button:focus-visible,.seasonal-control-group button:focus-visible,.seasonal-pause-icon:focus-visible{outline:2px solid #8a5b29;outline-offset:3px}
 @media(max-width:700px){
-.seasonal-banner-art{width:65%}
-.seasonal-bar::after{background:linear-gradient(90deg,#102f35 0%,#102f35f0 35%,#102f35a8 72%,#102f3550 100%)}
-.seasonal-bar-inner{display:block;min-height:0;padding:1.2rem 0 1.25rem}
-.seasonal-bar-kicker{font-size:.65rem;letter-spacing:.12em;margin-bottom:.5rem}
-.seasonal-bar-title{font-size:clamp(2.15rem,8vw,2.8rem);max-width:95%;line-height:1.02}
-.seasonal-bar-dates{font-size:.82rem;margin-top:.38rem}
-.seasonal-bar-actions{margin-top:.9rem}
-.seasonal-bar-link{min-height:2.75rem;padding:.6rem .9rem;font-size:.83rem;gap:.85rem}
+.seasonal-banner-art{width:100%}
+.seasonal-bar::after{background:linear-gradient(90deg,#081e27dc 0%,#081e2799 56%,#081e2730 100%),linear-gradient(0deg,#081e2750,transparent)}
+.seasonal-bar-inner{display:block;min-height:0;padding:1.5rem 0 1.4rem}
+.seasonal-bar-kicker{font-size:.65rem;letter-spacing:.12em;margin-bottom:.6rem}
+.seasonal-bar-title{font-size:clamp(2.25rem,8.8vw,3rem);max-width:100%;line-height:1.01}
+.seasonal-bar-dates{font-size:.86rem;margin-top:.5rem}
+.seasonal-bar-actions{margin-top:1rem}
+.seasonal-bar-link{min-height:2.75rem;padding:.7rem 1rem;font-size:.83rem;gap:.85rem}
 .seasonal-pause-icon{width:2.5rem;height:2.5rem}
 .seasonal-feature{padding:2.6rem 0 2rem}
 .seasonal-intro{text-align:left}
@@ -151,7 +150,7 @@
 <aside class="seasonal-bar" aria-label="Featured spring and summer experiences">
  <div class="seasonal-banner-art" aria-hidden="true"><img id="seasonal-banner-photo" src="/images/seaspray-white-sand-beach-umbrellas.jpg" alt="" decoding="async"></div>
  <div class="shell seasonal-bar-inner" id="seasonal-bar">
-  <div class="seasonal-bar-message"><p class="seasonal-bar-kicker"><span class="seasonal-bar-rule"></span> Seasonal escapes <span class="seasonal-bar-edition">· 2027</span></p><p id="seasonal-bar-label" class="seasonal-bar-title">Spring Break</p><p id="seasonal-bar-dates" class="seasonal-bar-dates">March &amp; April</p></div>
+  <div class="seasonal-bar-message"><p class="seasonal-bar-kicker"><span class="seasonal-bar-rule"></span> Spring &amp; Summer 2027</p><p id="seasonal-bar-label" class="seasonal-bar-title">Spring Break</p><p id="seasonal-bar-dates" class="seasonal-bar-dates">March &amp; April</p></div>
   <div class="seasonal-bar-actions"><a class="seasonal-bar-link" id="seasonal-bar-link" href="https://beachstayseaspray.com/availability?month=2027-03">Explore dates <span aria-hidden="true">→</span></a><button type="button" class="seasonal-pause-icon" id="seasonal-pause-top" aria-label="Pause campaign rotation" title="Pause campaign rotation">Ⅱ</button></div>
  </div>
 </aside>
@@ -346,7 +345,7 @@
 <script id="seasonal-campaign-script">
 (function(){
 'use strict';
-const campaigns=[{"label":"Spring Break · March & April","name":"Spring Break","title":"The days they’ll always remember.","copy":"Give the family room to roam. Morning coffee, sandy toes and an afternoon on the Gulf make for memories that last well beyond the trip.","photo":"seaspray-white-sand-beach-umbrellas.jpg","alt":"Green umbrellas along Seaspray’s white-sand beach","pos":"50% 57%","mobile":"50% 50%","month":"2027-03","cta":"Explore spring dates"},{"label":"Spring Cobia Season · April & May","name":"Cobia Fishing","title":"When the Gulf calls.","copy":"First light on the water. A day following the spring cobia run. An unhurried evening back at Seaspray, with the pier and Destin Harbor within reach.","photo":"seaspray-gulf-sunset-pier.webp","alt":"Sunset over the Gulf and Okaloosa Island Pier","pos":"73% 55%","mobile":"75% 50%","month":"2027-04","cta":"Explore April & May"},{"label":"Emerald Coast Volleyball Week · April 21–25","name":"Volleyball Week","title":"Play by day. Unwind by the Gulf.","copy":"Spend the day on the sand, then return to your island retreat. A full kitchen, Gulf-facing pool and room for your crew make tournament week a getaway.","photo":"amenity-pool.webp","alt":"Seaspray’s Gulf-facing pool and deck","pos":"50% 48%","mobile":"50% 48%","month":"2027-04","cta":"Check tournament dates"},{"label":"Travel Baseball & Softball · May–July","name":"Travel Ball","title":"Beyond the ballpark.","copy":"Turn game week into a family vacation. Enjoy a full kitchen for early starts, on-site coin laundry and the beach between games.","photo":"seaspray-aerial-grounds-v2.jpg","alt":"Aerial view of Seaspray’s courtyard and beachfront resort","pos":"50% 38%","mobile":"50% 40%","month":"2027-06","cta":"Explore tournament stays"},{"label":"Summer Family Weeks · June–August","name":"Summer Beach Weeks","title":"Make summer a tradition.","copy":"Slow mornings. One more swim before dinner. Sunset walks together. Make our family’s place on the Gulf part of your own summer tradition.","photo":"seaspray-green-canvas-beach-chairs.jpg","alt":"Green beach chairs beside the emerald Gulf","pos":"50% 52%","mobile":"18% 48%","month":"2027-06","cta":"Explore summer weeks"},{"label":"Family Visits · Eglin AFB & Hurlburt Field","name":"Visiting Military Family","title":"Time together, well spent.","copy":"A comfortable island retreat for relatives visiting Eglin or Hurlburt. Bring everyone together in our family’s privately owned two-bedroom condo.","photo":"seaspray-202c-living-room-balcony.webp","alt":"Living room in 202C opening onto the courtyard balcony","pos":"50% 50%","mobile":"50% 50%","month":"2027-05","cta":"Check family visit dates"}];
+const campaigns=[{"label":"Spring Break · March & April","name":"Spring Break","title":"The days they’ll always remember.","copy":"Give the family room to roam. Morning coffee, sandy toes and an afternoon on the Gulf make for memories that last well beyond the trip.","photo":"seaspray-white-sand-beach-umbrellas.jpg","alt":"Green umbrellas along Seaspray’s white-sand beach","pos":"50% 57%","banner":"50% 66%","mobile":"50% 50%","month":"2027-03","cta":"Explore spring dates"},{"label":"Spring Cobia Season · April & May","name":"Cobia Fishing","title":"When the Gulf calls.","copy":"First light on the water. A day following the spring cobia run. An unhurried evening back at Seaspray, with the pier and Destin Harbor within reach.","photo":"seaspray-gulf-sunset-pier.webp","alt":"Sunset over the Gulf and Okaloosa Island Pier","pos":"73% 55%","banner":"50% 46%","mobile":"75% 50%","month":"2027-04","cta":"Explore April & May"},{"label":"Emerald Coast Volleyball Week · April 21–25","name":"Volleyball Week","title":"Play by day. Unwind by the Gulf.","copy":"Spend the day on the sand, then return to your island retreat. A full kitchen, Gulf-facing pool and room for your crew make tournament week a getaway.","photo":"amenity-pool.webp","alt":"Seaspray’s Gulf-facing pool and deck","pos":"50% 48%","banner":"50% 58%","mobile":"50% 48%","month":"2027-04","cta":"Check tournament dates"},{"label":"Travel Baseball & Softball · May–July","name":"Travel Ball","title":"Beyond the ballpark.","copy":"Turn game week into a family vacation. Enjoy a full kitchen for early starts, on-site coin laundry and the beach between games.","photo":"seaspray-aerial-grounds-v2.jpg","alt":"Aerial view of Seaspray’s courtyard and beachfront resort","pos":"50% 38%","banner":"50% 46%","mobile":"50% 40%","month":"2027-06","cta":"Explore tournament stays"},{"label":"Summer Family Weeks · June–August","name":"Summer Beach Weeks","title":"Make summer a tradition.","copy":"Slow mornings. One more swim before dinner. Sunset walks together. Make our family’s place on the Gulf part of your own summer tradition.","photo":"seaspray-green-canvas-beach-chairs.jpg","alt":"Green beach chairs beside the emerald Gulf","pos":"50% 52%","banner":"50% 62%","mobile":"18% 48%","month":"2027-06","cta":"Explore summer weeks"},{"label":"Family Visits · Eglin AFB & Hurlburt Field","name":"Visiting Military Family","title":"Time together, well spent.","copy":"A comfortable island retreat for relatives visiting Eglin or Hurlburt. Bring everyone together in our family’s privately owned two-bedroom condo.","photo":"seaspray-202c-living-room-balcony.webp","alt":"Living room in 202C opening onto the courtyard balcony","pos":"50% 50%","mobile":"50% 50%","month":"2027-05","cta":"Check family visit dates"}];
 const byId=id=>document.getElementById(id), bar=byId('seasonal-bar'), region=byId('seasonal-rotator'), img=byId('seasonal-photo'), choices=byId('seasonal-choices');
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)'), mobile=window.matchMedia('(max-width: 700px)');
 let index=0,timer=null,paused=reduce.matches,transition=0,hovered=new Set(),focused=new Set();
@@ -366,7 +365,7 @@ function paint(c,n,manual,first){
  const [bannerTitle,bannerDates]=c.label.split(' · ');
  byId('seasonal-bar-label').textContent=bannerTitle;
  byId('seasonal-bar-dates').textContent=bannerDates||'';
- const bannerPhoto=byId('seasonal-banner-photo');bannerPhoto.src='/images/'+c.photo;bannerPhoto.style.objectPosition=position(c);
+ const bannerPhoto=byId('seasonal-banner-photo');bannerPhoto.src='/images/'+c.photo;bannerPhoto.style.objectPosition=mobile.matches?c.mobile:c.banner||c.pos;
  if(!first&&!reduce.matches){bannerPhoto.classList.remove('seasonal-photo-in');void bannerPhoto.offsetWidth;bannerPhoto.classList.add('seasonal-photo-in')}
  byId('seasonal-bar-link').href=url(c);
  byId('seasonal-label').textContent=c.label;
@@ -401,7 +400,7 @@ for(const node of [bar,region]){
 }
 document.addEventListener('visibilitychange',sync);
 reduce.addEventListener('change',e=>{if(e.matches)paused=true;sync()});
-mobile.addEventListener('change',()=>{img.style.objectPosition=position(campaigns[index]);byId('seasonal-banner-photo').style.objectPosition=position(campaigns[index])});
+mobile.addEventListener('change',()=>{img.style.objectPosition=position(campaigns[index]);byId('seasonal-banner-photo').style.objectPosition=mobile.matches?campaigns[index].mobile:campaigns[index].banner||campaigns[index].pos});
 select(0,false,true);sync();
 })();
 </script>
