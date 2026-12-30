@@ -26,7 +26,7 @@
 <meta name="twitter:description" content="See open nights for the Okaloosa Island beachfront condo, compare live rates, and send a stay request.">
 <meta name="twitter:image" content="https://beachstayseaspray.com/emerald-coast.webp">
 <link rel="icon" href="/favicon.ico?v=3" sizes="any"><link rel="icon" href="/favicon-32x32.png?v=3" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3"><link rel="manifest" href="/site.webmanifest?v=3">
-<link rel="stylesheet" href="/styles.css?v=41">
+<link rel="stylesheet" href="/styles.css?v=42">
 </head>
 <body class="book-page">
 <header class="mast"><div class="shell mast-inner">
@@ -159,7 +159,11 @@ const dateObj=s=>new Date(s+'T00:00:00Z'), ymd=d=>d.toISOString().slice(0,10), d
 const toDate=n=>ymd(new Date(n*86400000));
 function jump(month,delta){const d=dateObj(month+'-01');d.setUTCMonth(d.getUTCMonth()+delta);return ymd(d).slice(0,7);}
 const first=today.slice(0,7), maxMonth=jump(first,12);
-let month=first, start='', end='', info='', loading=false, requestOpen=false, previewReview=false, sending=false, sentFor=''; const byMonth=new Map(), pending=new Map();
+function requestedMonth(){
+ const value=new URLSearchParams(location.search||'').get('month')||'';
+ return /^\d{4}-\d{2}$/.test(value)&&value>=first&&value<=maxMonth?value:first;
+}
+let month=requestedMonth(), start='', end='', info='', loading=false, requestOpen=false, previewReview=false, sending=false, sentFor=''; const byMonth=new Map(), pending=new Map();
 const productionHost=location.hostname==='beachstayseaspray.com'||location.hostname==='www.beachstayseaspray.com';
 const dateLabel=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}), monthLabel=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
 const names={open:'available',restricted:'restrictions apply',unavailable:'unavailable for an overnight stay',unknown:'not verified'};

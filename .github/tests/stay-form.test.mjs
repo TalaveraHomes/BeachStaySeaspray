@@ -9,7 +9,7 @@ const wait=()=>new Promise(r=>setImmediate(r));
 const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const iso=n=>new Date(Date.parse(today+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
 
-function boot({host='beachstayseaspray.com', open=true, post}={}){
+function boot({host='beachstayseaspray.com', open=true, post, search=''}={}){
  const all=new Map(), calls=[];
  const element=()=>({handlers:{},nodes:[],hidden:false,disabled:false,checked:true,textContent:'',value:'',open:false,
   replaceChildren(){this.nodes=[];},
@@ -25,7 +25,7 @@ function boot({host='beachstayseaspray.com', open=true, post}={}){
  vm.createContext(ratesContext);
  vm.runInContext(readFileSync(new URL('../../rates-config.js',import.meta.url),'utf8'),ratesContext);
  vm.runInContext(readFileSync(new URL('../../rates.js',import.meta.url),'utf8'),ratesContext);
- const location={href:'',hostname:host,search:''};
+ const location={href:'',hostname:host,search};
  const s=vm.createContext({document:{getElementById:get,createElement:element,querySelectorAll:()=>[]},Date,Intl,URL,URLSearchParams,AbortSignal,location,
   BeachStayRates:ratesContext.window.BeachStayRates,
   FormData:class{[Symbol.iterator](){return Object.entries(contacts)[Symbol.iterator]();}},
@@ -94,6 +94,20 @@ test('preview hosts keep the request layout visible and do not submit',async()=>
  await get('stay-form').handlers.submit({preventDefault(){},currentTarget:get('stay-form')});
  assert.equal(calls.length,0);
  assert.match(get('request-result').textContent,/preview does not send the request/);
+});
+
+test('cobia month links open the requested calendar month and other visits stay on the current month',async()=>{
+ const current=boot();
+ await wait();
+ assert.equal(await vm.runInContext('month',current.s), today.slice(0,7));
+ assert.match(current.get('month').textContent, new RegExp(new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(today.slice(0,7)+'-01T00:00:00Z'))));
+ const april=boot({search:'?month=2027-04'});
+ await wait();
+ assert.equal(await vm.runInContext('month',april.s),'2027-04');
+ assert.equal(april.get('month').textContent,'April 2027');
+ const invalid=boot({search:'?month=2027-13'});
+ await wait();
+ assert.equal(await vm.runInContext('month',invalid.s), today.slice(0,7));
 });
 
 test('availability page no longer prefills a January special stay request',async()=>{
