@@ -16,7 +16,8 @@ window.GUEST_CONFIG = {
     'Return your key cards to the front desk.'
   ],
   tvInstructions: [
-    'Your step-by-step TV and streaming instructions will be posted here.',
+    'Each TV has Cox cable, including local channels and more.',
+    'All TVs are smart TVs. You can sign in to your favorite streaming apps using your own accounts. Please sign out before checkout.',
     'If the TV shows the wrong input, try the Input / Source button on the remote.'
   ],
   tvVideoUrl: '',                // YouTube or hosted tutorial URL
