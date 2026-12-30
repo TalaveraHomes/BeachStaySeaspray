@@ -64,7 +64,7 @@ const rules=[
  ['Parking',/\b(park(?:ing)?|permit|pass|car|truck|trailer|vehicle)\b/i,'parking'],
  ['TV & remotes',/\b(tv|television|remote|roku|stream(?:ing)?|hdmi|input|channel)\b/i,'tv'],
  ['Laundry',/\b(laundry|washer|dryer|washing|quarters|clothes)\b/i,'laundry'],
- ['Get help',/\b(supplies|service)\b/i,'service']
+ ['Get help',/\b(?:supplies|service issues?|service requests?)\b/i,'service']
 ];
 function topicsFor(q){
  let ids=[...new Set(rules.filter(([,re])=>re.test(q)).map(([, ,id])=>id))];
@@ -77,6 +77,7 @@ if(/^\+1\d{10}$/.test(phone)){el('cindy').href='sms:'+phone;el('cindy').hidden=f
 function lines(id){
  const a=(key,fallback)=>Array.isArray(c[key])&&c[key].length?c[key]:[fallback];
  const spot=spots.get(id);
+ if(id==='pool'&&spot)return ['The pool is heated and open year-round. Follow posted daily hours and any temporary closure notices.',spot.text,'Find it at marker '+spot.number+' on the property map.'];
  if(spot)return [spot.text,id==='unit-202c'?'Look for the gold 202C marker on the property map.':spot.name+' is marker '+spot.number+' on the property map.'];
  switch(id){
   case 'map':return ['Open the aerial property map for Unit 202C, the rental office, laundry, pool, beach walkovers and other amenities.'];
