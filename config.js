@@ -34,8 +34,8 @@ window.GUEST_CONFIG = {
     'The coin laundry is on the first floor across the courtyard from 202C, near the back of the rental office. Ask the front desk for quarters.'
   ],
   beachInstructions: [
-    'Follow posted property signs and the designated beach walkovers.',
-    'Confirmed beach chair and umbrella rental instructions will be added here.'
+    'Beach chairs for guest use are just outside the balcony door leading to the stairway.',
+    'Feel free to use any of the chairs. Please rinse them off after use and hang them back up when you return.'
   ],
   extraInstructions: [
     'Please follow the house rules and property policies provided with your reservation.',
