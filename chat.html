@@ -34,7 +34,7 @@
 <div id="log" class="chatlog" role="log" aria-live="polite" aria-label="Conversation"></div>
 <form id="ask" class="ask" autocomplete="off"><label class="sr" for="question">Your question</label><input id="question" type="text" maxlength="300" placeholder="Ask about the pool, laundry, Wi-Fi…" required><button class="accent" type="submit">Ask</button></form>
 <p class="caption">Questions typed here aren’t sent or saved. Please don’t enter payment details, door codes, or other private information.</p><noscript><p>Quick answers need JavaScript. You can still <a href="/guest-guide#faq">browse the guest guide</a> or use the contact options above.</p></noscript></section><a href="/guest-guide#faq">Back to the guest guide</a></main>
-<script src="/config.js?v=14"></script><script src="/property-locations.js?v=1"></script>
+<script src="/config.js?v=15"></script><script src="/property-locations.js?v=1"></script>
 <script>
 const spots=new Map((window.SEASPRAY_LOCATIONS||[]).map((x,i)=>[x[0],{name:x[1],text:x[4],number:i+1}]));
 const rules=[
@@ -80,6 +80,7 @@ if(/^\+1\d{10}$/.test(phone)){el('cindy').href='sms:'+phone;el('cindy').hidden=f
 function lines(id){
  const a=(key,fallback)=>Array.isArray(c[key])&&c[key].length?c[key]:[fallback];
  const spot=spots.get(id);
+ if(id==='dogs'&&spot)return [...a('petInstructions','Register your pet with the rental office.'),spot.text,'Find it at marker '+spot.number+' on the property map.'];
  if(id==='pool'&&spot)return ['The pool is heated and open year-round. Follow posted daily hours and any temporary closure notices.',spot.text,'Find it at marker '+spot.number+' on the property map.'];
  if(spot)return [spot.text,id==='unit-202c'?'Look for the gold 202C marker on the property map.':spot.name+' is marker '+spot.number+' on the property map.'];
  switch(id){
@@ -107,6 +108,7 @@ function bubble(kind,items){
 }
 const office=['Call the rental office','tel:+18004282726'], dates=['Check 202C availability','/availability'], guide=['See the guest guide','/guest-guide#faq'];
 function nextStep(id){
+ if(id==='dogs')return [['Show dog relief areas on the map','/property-map#dogs'],office];
  if(spots.has(id))return [['Show '+spots.get(id).name.toLowerCase()+' on the map','/property-map#'+id],...(id==='office'?[office]:[])];
  if(id==='map')return [['Open the property map','/property-map']];
  if(id==='checkin')return [['Show the rental office on the map','/property-map#office'],office];

@@ -28,8 +28,11 @@ window.GUEST_CONFIG = {
   tvVideoUrl: '',                // YouTube or hosted tutorial URL
   parkingInstructions: [
     'Get your parking permit at check-in and display it while parked.',
-    'Seaspray guarantees one space per unit. A second car may park along the fence if space allows.',
+    'Each unit has one parking spot. Refer to your check-in paperwork for additional spaces and guest parking.',
     'Check with the rental office if you are bringing a trailer or oversized vehicle.'
+  ],
+  petInstructions: [
+    'Pet registration is handled by the rental office. Please contact the office to register your pet.'
   ],
   laundryInstructions: [
     'The coin laundry is on the first floor across the courtyard from 202C, near the back of the rental office. Ask the front desk for quarters.'
