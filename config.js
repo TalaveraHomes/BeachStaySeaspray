@@ -34,8 +34,9 @@ window.GUEST_CONFIG = {
     'The coin laundry is on the first floor across the courtyard from 202C, near the back of the rental office. Ask the front desk for quarters.'
   ],
   beachInstructions: [
-    'Beach chairs for guest use are just outside the balcony door leading to the stairway.',
-    'Feel free to use any of the chairs. Please rinse them off after use and hang them back up when you return.'
+    'The owner of 202C provides the chairs hanging just outside the balcony door by the stairway for guests to use year-round.',
+    'Please rinse the chairs after use and hang them back up when you’re done.',
+    'Official Seaspray beach service is offered only during the summer months. Outside that season, guests are responsible for their own beach chairs and umbrellas. The 202C chairs remain available year-round.'
   ],
   extraInstructions: [
     'Please follow the house rules and property policies provided with your reservation.',
