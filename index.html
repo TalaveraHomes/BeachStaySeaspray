@@ -131,6 +131,39 @@
 @media(prefers-reduced-motion:reduce){.seasonal-photo-in{animation:none!important}.seasonal-feature{scroll-behavior:auto}}
 </style>
 <meta name="robots" content="noindex,nofollow">
+<style id="sunny-hero-preview">
+.sunny-hero{position:relative;isolation:isolate;overflow:hidden;display:block;min-height:clamp(420px,66vh,720px);color:#fff}
+.sunny-media,.sunny-shade,.sunny-media img,.sunny-media video{position:absolute;inset:0;width:100%;height:100%}
+.sunny-media{z-index:0;overflow:hidden;background:#77bfc8}
+.sunny-media img,.sunny-media video{display:block;object-fit:cover;object-position:var(--scene-position,center 58%);filter:brightness(1.12) saturate(1.06);z-index:1}
+.sunny-media .sunny-poster{z-index:0}
+.sunny-video,.sunny-scene{opacity:0;transition:opacity 1s ease}
+.sunny-video.is-active,.sunny-scene.is-active{opacity:1}
+.sunny-scene.is-active{animation:sunny-drift 12s linear both}
+@keyframes sunny-drift{from{transform:scale(1.015)}to{transform:scale(1.075)}}
+.sunny-hero::after{display:none}
+.sunny-shade{z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(11,36,43,.38),transparent 75%),linear-gradient(0deg,rgba(9,29,36,.65),rgba(9,29,36,.12) 45%,transparent 72%)}
+.sunny-content{position:absolute;z-index:3;inset:auto 0 0;display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;width:min(calc(100% - 4rem),76rem);margin:0 auto;padding:0 0 2.3rem}
+.sunny-copy{max-width:43rem}
+.sunny-eyebrow{font-size:.78rem;letter-spacing:.19em;text-transform:uppercase;font-weight:700;color:#f7e4b5;margin:0 0 .7rem}
+.sunny-copy h1{font-family:Cormorant,Georgia,serif;font-size:clamp(2.65rem,5.2vw,5.4rem);line-height:.98;font-weight:600;letter-spacing:-.035em;color:#fffdf7;margin:0 0 .8rem;text-shadow:0 2px 18px #10272f55}
+.sunny-description{font-size:clamp(1rem,1.4vw,1.18rem);line-height:1.5;margin:0 0 1.15rem;color:#fffdf7;text-shadow:0 1px 5px #10272f88}
+.sunny-actions{display:flex;align-items:center;flex-wrap:wrap;gap:1rem}
+.sunny-actions .stay-hero-pet{margin:0;color:#fff5dd;font-size:.93rem}
+.sunny-controls{display:flex;align-items:center;gap:.4rem;flex-shrink:0;padding:.3rem .4rem .3rem .75rem;border:1px solid #ffffff66;border-radius:2rem;background:#10272f66;backdrop-filter:blur(8px)}
+.sunny-caption{font-size:.75rem;letter-spacing:.04em;color:#fff}
+.sunny-controls button{display:grid;place-items:center;width:2rem;height:2rem;border:0;border-radius:50%;background:#ffffff24;color:white;font:inherit;cursor:pointer}
+.sunny-controls button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:700px){
+ .sunny-hero{min-height:clamp(370px,59svh,530px)}
+ .sunny-content{width:calc(100% - 2rem);display:block;padding-bottom:1rem}
+ .sunny-copy h1{font-size:clamp(2.4rem,10vw,3.8rem)}
+ .sunny-controls{width:max-content;margin-top:.8rem}
+ .sunny-description{font-size:.97rem;margin-bottom:.8rem}
+ .sunny-media img,.sunny-media video{object-position:var(--scene-position,58% center)}
+}
+@media(prefers-reduced-motion:reduce){.sunny-media img,.sunny-media video{animation:none!important;transition:none!important}.sunny-video{display:none!important}}
+</style>
 </head>
 <body class="home-page stay-home">
 <a class="skip" href="#gallery">Skip to photos</a>
@@ -142,17 +175,27 @@
   <a class="mast-link mast-quiet" href="https://beachstayseaspray.com/guest-guide">Guest Guide</a>
  </nav>
 </div></header>
-<section class="stay-hero" aria-labelledby="welcome-title">
- <img class="stay-hero-poster" src="/images/seaspray-hero-gulf-drone.webp?v=4" alt="Aerial view of Seaspray with green-roofed condo wings, a courtyard pool, boardwalks, white sand, and the Gulf" width="1600" height="900" fetchpriority="high">
- <video class="stay-hero-video" autoplay muted loop playsinline preload="metadata" poster="/images/seaspray-hero-gulf-drone.webp?v=4" aria-hidden="true">
-  <source src="/images/hero-loop.mp4?v=6" type="video/mp4">
- </video>
- <div class="stay-hero-inner">
-  <div class="stay-hero-copy">
-   <h1 id="welcome-title">Seaspray 202C · Okaloosa Island</h1>
-   <p>2 Bedrooms · Sleeps 8 · Beachfront Condo</p>
-   <button class="stay-hero-pet" type="button" data-pet-policy aria-haspopup="dialog">Pet-Friendly · View details</button>
-   <a class="stay-cta" href="https://beachstayseaspray.com/availability">Check Dates &amp; Rates</a>
+<section class="stay-hero sunny-hero" aria-labelledby="welcome-title">
+ <div class="sunny-media" aria-hidden="true">
+  <img class="sunny-poster" src="/images/seaspray-hero-gulf-drone.webp?v=4" alt="" width="1600" height="900" fetchpriority="high">
+  <video class="sunny-video" muted playsinline loop preload="none" poster="/images/seaspray-hero-gulf-drone.webp?v=4" data-src="/images/hero-loop.mp4?v=6"></video>
+  <img class="sunny-scene" data-src="/images/seaspray-hero-beach-boardwalk-emerald-gulf.webp" alt="" style="--scene-position:50% 52%">
+  <img class="sunny-scene" data-src="/images/seaspray-gulf-front-pool-and-beach.webp" alt="" style="--scene-position:50% 55%">
+  <img class="sunny-scene" data-src="/images/seaspray-202c-balcony-courtyard-view.webp" alt="" style="--scene-position:50% 58%">
+  <img class="sunny-scene" data-src="/images/seaspray-202c-living-room-balcony.webp" alt="" style="--scene-position:50% 58%">
+ </div>
+ <div class="sunny-shade" aria-hidden="true"></div>
+ <div class="sunny-content">
+  <div class="sunny-copy">
+   <p class="sunny-eyebrow">BeachStay Seaspray · Okaloosa Island</p>
+   <h1 id="welcome-title">Your Gulf Coast escape, made personal.</h1>
+   <p class="sunny-description">A two-bedroom retreat at Seaspray 202C. Room for eight, steps from the beach.</p>
+   <div class="sunny-actions"><a class="stay-cta" href="/availability">Check Dates &amp; Rates</a><button class="stay-hero-pet" type="button" data-pet-policy aria-haspopup="dialog">Pet-Friendly · View details</button></div>
+  </div>
+  <div class="sunny-controls" aria-label="Hero scenery controls">
+   <span class="sunny-caption" id="sunny-caption">Gulf aerial</span>
+   <button type="button" id="sunny-next" aria-label="Next scenic view">›</button>
+   <button type="button" id="sunny-toggle" aria-label="Pause scenic rotation" aria-pressed="false">Ⅱ</button>
   </div>
  </div>
 </section>
@@ -414,4 +457,37 @@ mobile.addEventListener('change',()=>{img.style.objectPosition=position(campaign
 select(0,false,true);sync();
 })();
 </script>
+<script id="sunny-hero-rotation">(function(){
+ const root=document.querySelector('.sunny-hero'); if(!root)return;
+ const video=root.querySelector('.sunny-video'), photos=[...root.querySelectorAll('.sunny-scene')];
+ const captions=['Gulf aerial','Beach boardwalk','Pool & Gulf','202C balcony','Inside 202C'];
+ const caption=root.querySelector('#sunny-caption'), toggle=root.querySelector('#sunny-toggle'), next=root.querySelector('#sunny-next');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let index=0,paused=reduced.matches,visible=true,timer=0;
+ const interval=11500;
+ function loadPhoto(p){if(p.dataset.src&&!p.getAttribute('src'))p.src=p.dataset.src;}
+ function syncVideo(){
+   if(index===0&&visible&&!document.hidden&&!paused&&!reduced.matches){
+     if(!video.getAttribute('src')&&!navigator.connection?.saveData)video.src=video.dataset.src;
+     if(video.getAttribute('src'))video.play().catch(()=>{});
+   }else video.pause();
+ }
+ function schedule(){clearTimeout(timer);if(!paused&&visible&&!document.hidden)timer=setTimeout(()=>show((index+1)%captions.length),interval);}
+ function show(n){
+   index=n; photos.forEach((p,i)=>{if(i===n-1)loadPhoto(p);p.classList.toggle('is-active',i===n-1);});
+   video.classList.toggle('is-active',n===0&&!reduced.matches&&video.readyState>=2);
+   caption.textContent=captions[n];syncVideo();schedule();
+ }
+ video.addEventListener('playing',()=>{if(index===0&&!reduced.matches)video.classList.add('is-active');});
+ video.addEventListener('error',()=>video.classList.remove('is-active'));
+ function updateToggle(){toggle.textContent=paused?'▶':'Ⅱ';toggle.setAttribute('aria-label',paused?'Play scenic rotation':'Pause scenic rotation');toggle.setAttribute('aria-pressed',String(paused));}
+ toggle.addEventListener('click',()=>{paused=!paused;updateToggle();if(paused){video.pause();photos.forEach(p=>p.style.animationPlayState='paused');clearTimeout(timer);}else{photos.forEach(p=>p.style.animationPlayState='running');syncVideo();schedule();}});
+ next.addEventListener('click',()=>show((index+1)%captions.length));
+ reduced.addEventListener('change',()=>{paused=reduced.matches;updateToggle();show(index);});
+ document.addEventListener('visibilitychange',()=>{syncVideo();schedule();});
+ if('IntersectionObserver'in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;syncVideo();schedule();},{threshold:.15}).observe(root);
+ updateToggle();show(0);
+ // Warm only the next photograph; remaining views load on demand.
+ if(!navigator.connection?.saveData&&!reduced.matches){if('requestIdleCallback'in window)requestIdleCallback(()=>loadPhoto(photos[0]));else setTimeout(()=>loadPhoto(photos[0]),1000);}
+})();</script>
 </body></html>
