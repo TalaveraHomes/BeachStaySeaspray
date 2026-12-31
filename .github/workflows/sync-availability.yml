@@ -16,8 +16,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Fetch Unit 202C availability
+      - name: Fetch Unit 202C availability from the public calendar
+        id: fetch
+        continue-on-error: true
         run: node scripts/sync-availability.mjs
+      - name: Fetch with a browser if the public calendar is challenged
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          npm install --no-fund --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chrome chromium
+          node scripts/sync-availability.mjs --browser
       - name: Commit booked dates when they changed
         run: |
           if git diff --quiet -- booked-dates.json; then

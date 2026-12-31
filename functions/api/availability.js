@@ -1,16 +1,11 @@
-const ID='SXRlbTo1Njk4Nw==';
-const SOURCE='https://www.seaspraycondos.com/wp-json/lmpm/v1/properties/'+ID+'/dates';
-const SOURCE_HEADERS={
- Accept:'application/json',
- 'Accept-Language':'en-US,en;q=0.9',
- Referer:'https://www.seaspraycondos.com/vacation-rental-search/202c/',
- 'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
-};
+import {calendarEnd, fetchPublicPayload, PROPERTY_ID as ID, publicDateUrls} from '../../seaspray-public.js';
+
 const tz=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'});
 function localDay(now){const d=Object.fromEntries(tz.formatToParts(now).map(({type,value})=>[type,value]));return d.year+'-'+d.month+'-'+d.day;}
 function offset(iso,n){const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
 const error=(status,message)=>Response.json({message},{status,headers:{'Cache-Control':'no-store'}});
 const validDate=value=>typeof value==='string'&&/^20\d{2}-\d{2}-\d{2}$/.test(value)&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
+const noStore={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 
 export function daysFromBookedDates(data, start, end, today){
  if(!data||data.unit!=='202C'||!data.start||!data.end||!Array.isArray(data.booked))throw Error('Invalid booked dates');
@@ -55,13 +50,7 @@ async function readBookedDates(ctx){
 }
 
 async function readLiveBookedDates(today){
- const url=new URL(SOURCE);
- url.searchParams.set('start',today);
- url.searchParams.set('end',`${Number(today.slice(0,4))+1}-12-31`);
- url.searchParams.set('pms_id',ID);
- const response=await fetch(url,{headers:SOURCE_HEADERS,redirect:'follow',signal:AbortSignal.timeout(12000)});
- const text=await response.text();
- if(!response.ok||!text.trim().startsWith('['))throw Error('Live Seaspray calendar unavailable');
+ const text=await fetchPublicPayload(publicDateUrls(today, calendarEnd(today)),{timeout:12000,startsWith:'[',rounds:2});
  return bookedDatesFromRows(JSON.parse(text), new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'));
 }
 
@@ -77,7 +66,7 @@ export async function onRequestGet(ctx){
    catch{data=await readBookedDates(ctx);}
   }else data=await readBookedDates(ctx);
   const days=daysFromBookedDates(data,start,end,today);
-  return Response.json({unit:'202C',month:m,checkedAt:data.syncedAt,synced:true,live,days},{headers:{'Cache-Control':live?'public, max-age=0, s-maxage=180':'public, max-age=0, must-revalidate','X-Content-Type-Options':'nosniff'}});
+  return Response.json({unit:'202C',month:m,checkedAt:data.syncedAt,synced:true,live,days},{headers:noStore});
  }catch{
   return error(502,'Seaspray availability could not be verified.');
  }
