@@ -49,7 +49,7 @@ function renderResults(message){
  const q=$('query').value.trim(),sort=$('sort').value;
  let a=[...rows];if(sort==='name')a.sort((x,y)=>x.name.localeCompare(y.name));
  if(sort==='rating')a.sort((x,y)=>(y.rating??-1)-(x.rating??-1)||(y.reviewCount||0)-(x.reviewCount||0));
- $('search-status').textContent=(mode==='calendar'?'Events calendar':mode==='google'?'Live Google Maps results':'Curated local guide')+' · '+a.length+' result'+(a.length===1?'':'s')+(message?' · '+message:'');
+ $('search-status').textContent=(mode==='calendar'?'Events calendar':mode==='menu'?'Published menu matches':mode==='google'?'Live Google Maps results':'Curated local guide')+' · '+a.length+' result'+(a.length===1?'':'s')+(message?' · '+message:'');
  $('sort').querySelector('[value="rating"]').disabled=mode!=='google';if(mode!=='google'&&sort==='rating')$('sort').value='relevance';
  const root=$('results');root.replaceChildren();
  for(const p of a){
@@ -58,6 +58,7 @@ function renderResults(message){
   if(p.address)card.append(el('p','muted',p.address));
   if(p.description)card.append(el('p','',p.description));
   if(p.why)card.append(el('p','match-reason',p.why));
+  if(p.menuItems?.length){card.append(el('p','menu-items','Menu examples: '+p.menuItems.join(' · ')));}
   if(p.openNow!=null)card.append(el('p','muted',p.openNow?'Open now (per listing)':'Closed now (per listing)'));
   const actions=el('div','card-actions');
   if(p.id){const b=el('button','','Hours & reviews');b.type='button';b.onclick=()=>showPlace(p.id,p.name);actions.append(b);}

@@ -29,10 +29,12 @@ export async function onRequestGet({request,env}){
  if(!['all','Destin','Fort Walton Beach','Okaloosa Island'].includes(area))return reply({error:'Invalid area'},400);
  const intent=parseIntent(q,prior,area),kind=kindForIntent(intent,requested);
  const meta={kind,effective:intent.effective,understood:intentSummary(intent),corrected:intent.corrected,
-  filters:intent.filters,area:intent.area,refinement:intent.refinement,event:intent.event,
+  filters:intent.filters,area:intent.area,refinement:intent.refinement,event:intent.event,menuKeys:intent.menuKeys,
   notice:intent.unsupported?'Price, travel time and accessibility constraints are not verified. Check with the venue.':''};
  if(intent.event)return reply({...meta,mode:'calendar',results:[],message:'Browse the local events calendar for dates and organizers.'});
  const editorial=()=>rankLocal(intent,kind).map(p=>({...p,why:p.why||resultReason(p,intent)}));
+ if(intent.menuKeys.length)return reply({...meta,mode:'menu',results:rankLocal(intent,kind),
+  message:'Published menu matches, not live availability or a quality ranking. Check the linked menu and hours.'});
  if(!placesEnabled(env))return reply({...meta,mode:'curated',results:editorial(),
   message:intent.filters.includes('open')?'Open-now status requires live listings.':'Curated guide entries; verify details with the venue.'});
  if(!allowRequest(request))return reply({error:'Too many searches. Please try again shortly.'},429);

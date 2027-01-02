@@ -81,3 +81,19 @@ test('a new broad category does not inherit the last search',()=>{
  assert.equal(i.refinement,false);assert.deepEqual(i.topics,[]);
  assert.ok(rankLocal(i,'activities').some(p=>p.name==='AMC Destin Commons 14'));
 });
+
+test('menu searches use published dish evidence and meal times, not generic categories',()=>{
+ const cases=[['Fajitas','Pepito’s Mexican Restaurant'],['Great appetizers','The Shack'],['Breakfast for dinner','Waffle House #91']];
+ for(const [q,name] of cases){
+  const i=parseIntent(q),r=rankLocal(i,kindForIntent(i,'activities'));
+  assert.ok(r.some(p=>p.name===name),q);assert.ok(r.every(p=>p.menuSource&&p.menuItems.length),q);
+ }
+ const breakfast=rankLocal(parseIntent('Breakfast for dinner'),'dining');
+ assert.ok(!breakfast.some(p=>p.name==='Cafe Destin'));
+ assert.equal(parseIntent('what about fajitas','breakfast for dinner').refinement,false);
+ assert.ok(rankLocal(parseIntent('fajitas in Fort Walton Beach'),'dining').every(p=>p.area==='Fort Walton Beach'));
+});
+test('menu endpoint returns evidence rather than generic dinner matches',async()=>{
+ const r=await search({request:new Request('https://example.test/api/local-search?q=breakfast%20for%20dinner'),env:{}});
+ const d=await r.json();assert.equal(d.mode,'menu');assert.ok(d.results.length);assert.ok(d.results.every(p=>p.menuKeys.includes('breakfast-evening')));
+});

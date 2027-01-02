@@ -23,3 +23,14 @@ Live attribute filters use Google Places fields only when the paid provider is
 enabled. Missing attributes are not treated as confirmed. The optional Workers AI
 normalizer remains off unless explicitly configured; the local intent parser
 works without it.
+
+
+## Published menu evidence
+Dish and meal-time searches use guide/menus.js, an editorial index of linked
+restaurant menus checked January 1, 2027. It is not a live menu feed. Add entries
+only when the specific location's published menu supports the dish or service
+window. Breakfast-for-dinner searches require evidence of evening/all-day
+breakfast, rather than matching breakfast OR dinner. Menu results do not imply
+current stock, opening hours, reviews or quality rankings. For comprehensive
+live menu search, connect a licensed menu/web-search data provider; Google
+Places alone does not establish specific dishes.

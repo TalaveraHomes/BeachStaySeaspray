@@ -1,4 +1,5 @@
 import {catalog,curatedSearch,normalizeSearch} from './catalog.js';
+import {menuPatterns,menuRecords} from './menus.js';
 // Ordered from specific to broad. These are retrieval concepts, not claims about a venue.
 export const topics=[
  ['go-karts','go karts',/\b(go[\s-]*karts?|karting)\b/i,/\b(go[\s-]*karts?|gokart|karting)\b/i],
@@ -54,8 +55,9 @@ export function parseIntent(query='',prior='',selectedArea='all'){
  const correct=s=>s.replace(/\b[a-z]+\b/gi,w=>corrections[w.toLowerCase()]||w);
  const stripArea=s=>s.replace(/\b(fort walton beach|okaloosa island|destin)\b/gi,' ');
  const direct=topics.filter(t=>t[2].test(stripArea(correct(raw))));
+ const directMenu=menuPatterns.filter(([,re])=>re.test(correct(raw)));
  const newCategory=/\b(restaurants?|dining|activities|attractions|things to do|places to eat|events?|festivals?|food)\b/i.test(raw);
- const refinement=!!previous&&!direct.length&&!newCategory&&(Object.values(patterns).some(r=>r.test(raw))||!!areaIn(raw)||/^(only|just|more|closer|what about|nearer|cheaper)\b/i.test(raw));
+ const refinement=!!previous&&!direct.length&&!directMenu.length&&!newCategory&&(Object.values(patterns).some(r=>r.test(raw))||!!areaIn(raw)||/^(only|just|more|closer|what about|nearer|cheaper)\b/i.test(raw));
  let base=previous;
  if(refinement&&areaIn(raw))base=base.replace(/\b(fort walton beach|okaloosa island|destin)\b/gi,' ');
  if(refinement&&patterns.indoor.test(raw))base=base.replace(/\b(outdoor|outdoors|outside|patio|terrace)\b/gi,' ');
@@ -72,11 +74,15 @@ export function parseIntent(query='',prior='',selectedArea='all'){
  const area=selectedArea!=='all'&&areas.includes(selectedArea)?selectedArea:areaIn(raw)||areaIn(effective)||'all';
  const unsupported=/\b(under|less than|cheap|cheapest|budget|within \d+|minutes? away|walking distance|near me|close to|closest|nearest|wheelchair|accessible)\b/i.test(effective);
  const event=/\b(events?|festivals?|happening|calendar|concerts?)\b/i.test(raw);
- return {raw,effective,corrected:correct(effective)!==effective?correct(effective):null,refinement,topics:chosen.map(t=>t[0]),filters,area,unsupported,event};
+ const menuKeys=menuPatterns.filter(([,re])=>re.test(correct(effective))).map(([id])=>id);
+ if(menuKeys.includes('breakfast-evening'))chosen=chosen.filter(t=>!['breakfast','dinner'].includes(t[0]));
+ if(menuKeys.includes('breakfast-evening'))chosen=chosen.filter(t=>!['breakfast','dinner'].includes(t[0]));
+ return {raw,effective,menuKeys,corrected:correct(effective)!==effective?correct(effective):null,refinement,topics:chosen.map(t=>t[0]),filters,area,unsupported,event};
 }
 export function intentSummary(i){
  const labels=i.topics.map(id=>topics.find(t=>t[0]===id)?.[1]).filter(Boolean);
- return i.event?'Local events calendar':([...labels,...i.filters.map(f=>filterLabels[f]),...(i.area==='all'?[]:[i.area])].join(' · ')||'Explore the coast');
+ const menuLabels=i.menuKeys.map(k=>k==='breakfast-evening'?'Breakfast served beyond morning':k.replace(/-/g,' '));
+ return i.event?'Local events calendar':([...new Set([...menuLabels,...labels,...i.filters.map(f=>filterLabels[f]),...(i.area==='all'?[]:[i.area])])].join(' · ')||'Explore the coast');
 }
 export function providerPhrase(i,kind){
  const label=i.topics.map(id=>topics.find(t=>t[0]===id)?.[1]).filter(Boolean).join(' ');
@@ -84,6 +90,13 @@ export function providerPhrase(i,kind){
  return (label|| (kind==='dining'?'restaurants':'things to do'))+' '+facets;
 }
 export function rankLocal(i,kind){
+ if(i.menuKeys.length){
+  const keys=i.menuKeys,any=/\bor\b/i.test(i.effective);
+  return menuRecords.filter(p=>kind==='dining'&&(i.area==='all'||p.area===i.area)&&(any?keys.some(k=>p.menuKeys.includes(k)):keys.every(k=>p.menuKeys.includes(k))))
+   .filter(p=>!i.filters.includes('dog')||!!p.policyUrl)
+   .filter(p=>!i.filters.includes('open')&&!i.filters.includes('indoor')&&!i.filters.includes('outdoor')&&!i.filters.includes('family'))
+   .map(p=>({...p,why:p.description}));
+ }
  if(!i.raw)return catalog.filter(p=>p.kind===kind&&(i.area==='all'||p.area===i.area||p.area.includes('&')));
  const matchedTopics=topics.filter(t=>i.topics.includes(t[0]));
  let pool=catalog.filter(p=>p.kind===kind&&(i.area==='all'||p.area===i.area||p.area.includes('&')));
@@ -113,6 +126,7 @@ export function applyLiveFilters(rows,i){
 
 const foodTopics=new Set(['waffles','pizza','oysters','bbq','ice-cream','chicken-parm','sushi','tacos','burgers','seafood','italian','coffee','breakfast','dinner']);
 export function kindForIntent(i,requested){
+ if(i.menuKeys.length)return 'dining';
  if(!i.topics.length){
   if(/\b(restaurants?|dining|places to eat|food)\b/i.test(i.raw))return 'dining';
   if(/\b(things to do|activities|attractions)\b/i.test(i.raw))return 'activities';
