@@ -99,11 +99,11 @@ let view='month', anchor='', range='month', loadedMonth='', loading=false;
 const addDays=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
 const weekStart=s=>addDays(s,-new Date(s+'T12:00:00Z').getUTCDay());
 const monthShift=(s,n)=>{const d=new Date(s.slice(0,7)+'-01T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,10);};
-function setMonthNow(){anchor=today();month=anchor.slice(0,7);selected='';range='month';}
+function setMonthNow(){anchor=today();month=anchor.slice(0,7);selected='';range='month';expanded=false;agendaLimit=8;}
 function movePeriod(n){
  if(view==='week'){anchor=addDays(anchor,n*7);range='week';selected='';}
  else{anchor=monthShift(anchor,n);range='month';selected='';}
- month=anchor.slice(0,7);loadEvents();
+ month=anchor.slice(0,7);expanded=false;agendaLimit=8;loadEvents();
 }
 function dateLabel(s,opts){return new Intl.DateTimeFormat('en-US',{timeZone:'UTC',...opts}).format(new Date(s+'T12:00:00Z'));}
 function categoryOf(e){
@@ -113,7 +113,9 @@ function categoryOf(e){
 }
 function eventMatches(e){
  const q=$('event-query').value.toLowerCase().trim(),s=$('source').value,c=$('category').value;
- return (s==='all'||e.source===s)&&(c==='all'||categoryOf(e).includes(c))&&(!q||(e.title+' '+(e.location||'')+' '+e.source).toLowerCase().includes(q));
+ const hide=$('hide-meetings').checked;
+ const excluded=hide&&/\b(kiwanis|rotary|board meeting|business after hours|networking|chamber meeting|committee meeting|board of directors|club meeting|resale store open)\b/i.test(e.title);
+ return !excluded&&(s==='all'||e.source===s)&&(c==='all'||categoryOf(e).includes(c))&&(!q||(e.title+' '+(e.location||'')+' '+e.source).toLowerCase().includes(q));
 }
 async function loadEvents(){
  const n=++eventSeq;loading=true;renderEvents();
@@ -126,6 +128,17 @@ async function loadEvents(){
  const failed=[...new Set(responses.flatMap(r=>r.unavailableSources||[]))];eventNote=failed.length?'Some sources could not be reached: '+failed.join(', ')+'.':'';
  loadedMonth=month;loading=false;renderEvents();
 }
+let expanded=false,agendaLimit=8;
+function showEventDetails(e){
+ $('detail-title').textContent=e.title;
+ const body=$('detail-body');body.replaceChildren();
+ body.append(el('p','eyebrow',e.source),el('p','',dateLabel(e.date,{weekday:'long',month:'long',day:'numeric',year:'numeric'})+(e.end&&e.end!==e.date?' – '+dateLabel(e.end,{month:'long',day:'numeric'}):'')+(e.time?' · '+e.time:'')));
+ if(e.location)body.append(el('p','',e.location));
+ const actions=el('div','card-actions');actions.append(link('Organizer details ↗',e.url));
+ const b=el('button','','Add to calendar');b.type='button';b.onclick=()=>downloadEvent(e);actions.append(b);body.append(actions);
+ body.append(el('p','muted','Confirm the time and details with the organizer.'));
+ $('details').showModal();
+}
 function renderEvents(){
  const grid=$('month-grid'),list=$('event-list');grid.replaceChildren();list.replaceChildren();
  $('month-title').textContent=view==='week'?dateLabel(weekStart(anchor),{month:'short',day:'numeric'})+' – '+dateLabel(addDays(weekStart(anchor),6),{month:'short',day:'numeric',year:'numeric'}):dateLabel(month+'-01',{month:'long',year:'numeric'});
@@ -137,36 +150,58 @@ function renderEvents(){
  if(view==='week'){from=weekStart(anchor);to=addDays(from,7);}
  if(range==='today'){from=today();to=addDays(from,1);}
  if(range==='weekend'){const t=today(),dow=new Date(t+'T12:00:00Z').getUTCDay();from=addDays(t,dow===0?0:6-dow);to=addDays(from,dow===0?1:2);}
- if(selected){from=selected;to=addDays(selected,1);}
+ const periodEvents=matching.filter(e=>e.date<to&&(e.end||e.date)>=from);
+ // Select a useful day automatically, never expand the whole month into cards.
+ if(view!=='agenda'&&!selected){
+  const preferred=today()>=from&&today()<to&&onDay(today()).length?today():null;
+  const next=periodEvents.find(e=>(e.end||e.date)>=today());
+  selected=preferred|| (next? (next.date<from?from:next.date):periodEvents.length?(periodEvents[0].date<from?from:periodEvents[0].date): (anchor>=from&&anchor<to?anchor:from));
+ }
  if(view==='month'){
-  const g=el('div','calendar-grid');for(const w of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'])g.append(el('div','weekday',w));
+  const g=el('div','calendar-grid');
+  for(const w of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'])g.append(el('div','weekday',w));
   const offset=new Date(month+'-01T12:00:00Z').getUTCDay();
   for(let i=0;i<offset;i++)g.append(el('div','blank-day'));
   const count=new Date(monthShift(month+'-01',1)+'T12:00:00Z');count.setUTCDate(0);
   for(let i=1;i<=count.getUTCDate();i++){
    const d=month+'-'+String(i).padStart(2,'0'),items=onDay(d),b=el('button','day'+(items.length?' has-events':'')+(selected===d?' selected':'')+(d===today()?' is-today':''));
-   b.type='button';b.setAttribute('aria-label',dateLabel(d,{dateStyle:'full'})+', '+items.length+' events');b.setAttribute('aria-pressed',String(selected===d));b.append(el('b','day-number',i));
+   b.type='button';b.setAttribute('aria-label',dateLabel(d,{dateStyle:'full'})+', '+items.length+' events');b.setAttribute('aria-pressed',String(selected===d));
+   b.append(el('b','day-number',i));
+   if(items.length){const dots=el('span','day-dots');for(let n=0;n<Math.min(items.length,3);n++)dots.append(el('i',''));b.append(dots);}
    for(const e of items.slice(0,2))b.append(el('span','day-event',e.title));
    if(items.length>2)b.append(el('span','more-events','+'+(items.length-2)+' more'));
-   if(items.length)b.append(el('i','event-dot'));
-   b.onclick=()=>{selected=selected===d?'':d;range='month';renderEvents();};g.append(b);
+   b.onclick=()=>{selected=d;range='month';expanded=false;renderEvents();};g.append(b);
   }grid.append(g);
  }else if(view==='week'){
-  for(let i=0;i<7;i++){const d=addDays(weekStart(anchor),i),b=el('button','week-day'+(selected===d?' selected':''));b.append(el('span','',dateLabel(d,{weekday:'short'})),el('b','',String(Number(d.slice(-2)))),el('small','',onDay(d).length+' events'));b.onclick=()=>{selected=selected===d?'':d;renderEvents();};grid.append(b);}
+  for(let i=0;i<7;i++){
+   const d=addDays(weekStart(anchor),i),count=onDay(d).length,b=el('button','week-day'+(selected===d?' selected':''));
+   b.type='button';b.setAttribute('aria-pressed',String(selected===d));b.setAttribute('aria-label',dateLabel(d,{dateStyle:'full'})+', '+count+' events');
+   b.append(el('span','',dateLabel(d,{weekday:'short'})),el('b','',String(Number(d.slice(-2)))),el('small','',count?count+' events':'—'));
+   b.onclick=()=>{selected=d;range='week';expanded=false;renderEvents();};grid.append(b);
+  }
  }
- const a=matching.filter(e=>e.date<to&&(e.end||e.date)>=from);
- const period=selected?dateLabel(selected,{month:'short',day:'numeric'}):range==='today'?'today':range==='weekend'?'this weekend':view==='week'?'this week':'this month';
- $('event-status').textContent=a.length+' event'+(a.length===1?'':'s')+' · '+period+(eventNote?' · '+eventNote:'');
- if(!a.length){list.append(el('p','empty','No matching events in the calendars currently available. Try another date or interest.'));return;}
- let group='';
- for(const e of a){
-  const displayDate=e.date<from?from:e.date;
-  if(group!==displayDate){group=displayDate;list.append(el('h3','date-heading',dateLabel(group,{weekday:'long',month:'long',day:'numeric'})));}
-  const row=el('article','event'),box=el('div','datebox');box.append(el('span','',dateLabel(displayDate,{month:'short'})),el('b','',String(Number(displayDate.slice(-2)))));row.append(box);
-  const body=el('div');body.append(el('p','eyebrow',e.source),el('h3','',e.title));
-  body.append(el('p','muted',dateLabel(e.date,{weekday:'short',month:'short',day:'numeric'})+(e.end&&e.end!==e.date?' – '+dateLabel(e.end,{month:'short',day:'numeric'}):'')+(e.time?' · '+e.time:'')));
-  if(e.location)body.append(el('p','',e.location));const actions=el('div','card-actions');actions.append(link('Event details ↗',e.url));
-  const b=el('button','','Add to calendar');b.onclick=()=>downloadEvent(e);actions.append(b);body.append(actions);row.append(body);list.append(row);
+ const dayMode=view!=='agenda',a=dayMode?onDay(selected):periodEvents;
+ const heading=el('div','event-section-heading');
+ heading.append(el('h3','',dayMode?dateLabel(selected,{weekday:'long',month:'long',day:'numeric'}):range==='weekend'?'This weekend':range==='today'?'Today':'Events this month'));
+ heading.append(el('span','event-count',a.length+' event'+(a.length===1?'':'s')));list.append(heading);
+ $('event-status').textContent=(eventNote?eventNote+' ':'')+'Select a date to explore events.'+($('hide-meetings').checked?' Business and club meetings hidden.':''); 
+ if(!a.length){list.append(el('p','empty','No matching events listed for this date. Try another date or filter.'));return;}
+ const limit=dayMode?(expanded?a.length:3):agendaLimit;let group='';
+ const rows=el('div','compact-events');
+ for(const e of a.slice(0,limit)){
+  const date=e.date<from?from:e.date;
+  if(!dayMode&&group!==date){group=date;rows.append(el('h4','compact-date',dateLabel(date,{weekday:'short',month:'short',day:'numeric'})));}
+  const b=el('button','compact-event');b.type='button';b.onclick=()=>showEventDetails(e);
+  const mark=el('span','event-mark');mark.setAttribute('aria-hidden','true');
+  const body=el('span','compact-event-body');body.append(el('strong','',e.title));
+  const detail=[e.time||'',e.location||e.source].filter(Boolean).join(' · ');
+  if(detail)body.append(el('small','',detail));
+  b.append(mark,body,el('span','event-chevron','›'));rows.append(b);
+ }
+ list.append(rows);
+ if(a.length>limit){
+  const more=el('button','show-more',dayMode?'Show all '+a.length+' events':'Show more events');more.type='button';
+  more.onclick=()=>{if(dayMode)expanded=true;else agendaLimit+=8;renderEvents();};list.append(more);
  }
 }
 function downloadEvent(e){
@@ -178,10 +213,11 @@ function downloadEvent(e){
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.tab);activate(b.dataset.tab);});
 $('search-form').onsubmit=e=>{e.preventDefault();if(tab==='events')activate('activities',true,false);search();};$('area').onchange=()=>{if(tab!=='events')search();};$('sort').onchange=()=>renderResults();
 $('close-detail').onclick=()=>$('details').close();
-$('prev-month').onclick=()=>movePeriod(-1);$('next-month').onclick=()=>movePeriod(1);$('today').onclick=()=>{setMonthNow();loadEvents();};
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;selected='';range=view==='week'?'week':'month';loadEvents();});
+$('prev-month').onclick=()=>movePeriod(-1);$('next-month').onclick=()=>movePeriod(1);$('today').onclick=()=>{view='month';setMonthNow();loadEvents();};
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;selected='';expanded=false;agendaLimit=8;range=view==='week'?'week':'month';loadEvents();});
 document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{
- const t=today();anchor=t;month=t.slice(0,7);selected='';range=b.dataset.period;view=range==='week'?'week':range==='month'?'month':'agenda';loadEvents();
+ const t=today();anchor=t;month=t.slice(0,7);selected='';range=b.dataset.period;expanded=false;agendaLimit=8;view=range==='week'||range==='weekend'?'week':'month';if(range==='weekend'){const d=new Date(t+'T12:00:00Z').getUTCDay();anchor=addDays(t,d===0?0:6-d);month=anchor.slice(0,7);}if(range==='today')selected=t;loadEvents();
 });
-$('category').onchange=()=>renderEvents();$('source').onchange=()=>renderEvents();$('event-query').oninput=()=>renderEvents();
+function refilter(){selected='';expanded=false;agendaLimit=8;renderEvents();}
+$('category').onchange=refilter;$('source').onchange=refilter;$('event-query').oninput=refilter;$('hide-meetings').onchange=refilter;
 const initial=location.hash.slice(1);activate(['dining','activities','events'].includes(initial)?initial:'events');
