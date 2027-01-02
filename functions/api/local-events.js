@@ -36,7 +36,7 @@ export function parseRss(text){
  return out;
 }
 async function fetchText(url){
- const r=await fetch(url,{signal:AbortSignal.timeout(12000),headers:{Accept:'application/json, text/calendar, application/rss+xml, text/xml, */*'}});
+ const r=await fetch(url,{signal:AbortSignal.timeout(18000),headers:{Accept:'application/json, text/calendar, application/rss+xml, text/xml, */*'}});
  if(!r.ok)throw Error('source unavailable');return r.text();
 }
 async function city(cat,host='www.fwb.org',source='City of Fort Walton Beach'){const s=await fetchText('https://'+host+'/common/modules/iCalendar/iCalendar.aspx?catID='+cat+'&feed=calendar');if(!s.includes('BEGIN:VCALENDAR'))throw Error('invalid');return parseIcs(s,source,host);}
@@ -57,17 +57,35 @@ async function gulf(start,end){
  }
  return out;
 }
-export async function onRequestGet({request}){
+async function runLimited(jobs,limit){
+ const results=new Array(jobs.length);let next=0;
+ await Promise.all(Array.from({length:Math.min(limit,jobs.length)},async()=>{
+  while(next<jobs.length){const i=next++;try{results[i]={status:'fulfilled',value:await jobs[i].run()};}catch{results[i]={status:'rejected'};}}
+ }));return results;
+}
+async function buildEvents(ctx){
+ const {request}=ctx;
  const u=new URL(request.url),month=u.searchParams.get('month')||'';
  if(!/^20\d\d-(0[1-9]|1[0-2])$/.test(month))return Response.json({error:'Use YYYY-MM'}, {status:400});
  const start=month+'-01',endDate=new Date(start+'T12:00:00Z');endDate.setUTCMonth(endDate.getUTCMonth()+1);endDate.setUTCDate(0);const end=endDate.toISOString().slice(0,10);
- const jobs=[...cityCats.map(c=>({name:'City calendar',run:()=>city(c)})),...destinCats.map(c=>({name:'Destin calendar',run:()=>city(c,'www.cityofdestin.com','City of Destin')})),{name:'Chamber calendar',run:chamber},{name:'Gulfarium calendar',run:()=>gulf(start,end)}];
- const results=await Promise.allSettled(jobs.map(j=>j.run()));let events=[],failed=0;
- for(const r of results){if(r.status==='fulfilled')events.push(...r.value);else failed++;}
+ const jobs=[...cityCats.map(c=>({name:'Fort Walton Beach city calendar',run:()=>city(c)})),...destinCats.map(c=>({name:'Destin city calendar',run:()=>city(c,'www.cityofdestin.com','City of Destin')})),{name:'Chamber calendar',run:chamber},{name:'Gulfarium calendar',run:()=>gulf(start,end)}];
+ const results=await runLimited(jobs,4);let events=[],failed=0,failedNames=new Set();
+ for(const r of results){if(r.status==='fulfilled')events.push(...r.value);else {failed++;failedNames.add(jobs[results.indexOf(r)].name);}}
  const seen=new Set();events=events.filter(e=>{
   if(!e.date||e.date>end||(e.end||e.date)<start)return false;
   const k=e.title.toLowerCase()+'|'+e.date;if(seen.has(k))return false;seen.add(k);return true;
  }).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
- return Response.json({events,partial:failed>0,failedSources:failed,checkedAt:new Date().toISOString(),
-  sources:['City of Fort Walton Beach','City of Destin','Fort Walton Beach Chamber','Gulfarium']},{headers:{'Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff'}});
+ return Response.json({events,partial:failed>0,failedSources:failed,unavailableSources:[...failedNames],checkedAt:new Date().toISOString(),
+  sources:['City of Fort Walton Beach','City of Destin','Fort Walton Beach Chamber','Gulfarium']},{headers:{'Cache-Control':failed?'public, max-age=60':'public, max-age=300','X-Content-Type-Options':'nosniff'}});
+}
+
+export async function onRequestGet(ctx){
+ const u=new URL(ctx.request.url),month=u.searchParams.get('month')||'';
+ if(!/^20\d\d-(0[1-9]|1[0-2])$/.test(month))return buildEvents(ctx);
+ const cache=typeof caches!=='undefined'?caches.default:null;
+ const key=new Request(u.origin+u.pathname+'?month='+month);
+ if(cache){try{const hit=await cache.match(key);if(hit)return hit;}catch{}}
+ const response=await buildEvents(ctx);
+ if(cache&&response.ok&&ctx.waitUntil){try{ctx.waitUntil(cache.put(key,response.clone()));}catch{}}
+ return response;
 }

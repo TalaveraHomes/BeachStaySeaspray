@@ -3,7 +3,7 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 function safeUrl(s){try{const u=new URL(s,location.origin);return ['http:','https:'].includes(u.protocol)||(/^tel:\+?[\d]+$/.test(s))?u.href:null;}catch{return null;}}
 function link(label,url){const a=el('a','',label),u=safeUrl(url);if(!u)return a;a.href=u;if(!u.startsWith(location.origin+'/')&&!u.startsWith('tel:')){a.target='_blank';a.rel='noopener noreferrer';}return a;}
 const maps=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+' Emerald Coast Florida');
-let tab='dining',rows=[],mode='curated',searchSeq=0,month='',events=[],selected='',eventSeq=0;
+let tab='dining',rows=[],mode='curated',searchSeq=0,month='',events=[],selected='',eventSeq=0,eventNote='';
 const chips={dining:['Breakfast','Pizza','Oysters','BBQ','Ice cream','Chicken parm','Seafood'],activities:['Family','Rainy day','Beach','Fishing','Shopping','Waterfront']};
 function activate(next){
  tab=next;document.querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab===next)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
@@ -33,6 +33,7 @@ function renderResults(message){
  let a=[...rows];if(sort==='name')a.sort((x,y)=>x.name.localeCompare(y.name));
  if(sort==='rating')a.sort((x,y)=>(y.rating??-1)-(x.rating??-1)||(y.reviewCount||0)-(x.reviewCount||0));
  $('search-status').textContent=(mode==='google'?'Live Google Maps results':'Editorial suggestions')+' · '+a.length+' result'+(a.length===1?'':'s')+(message?' · '+message:'');
+ $('sort').querySelector('[value="rating"]').disabled=mode!=='google';if(mode!=='google'&&sort==='rating')$('sort').value='relevance';
  const root=$('results');root.replaceChildren();
  for(const p of a){
   const card=el('article','card');card.append(el('p','eyebrow',p.type||p.area||'Local pick'),el('h3','',p.name));
@@ -60,7 +61,7 @@ async function showPlace(id,name){
   if(p.rating!=null)b.append(el('p','rating','★ '+p.rating+' · '+p.reviewCount+' Google reviews'));
   if(p.hours?.length){b.append(el('h3','','Opening hours'));const ul=el('ul');p.hours.forEach(h=>ul.append(el('li','',h)));b.append(ul);}
   const actions=el('div','card-actions');if(p.website)actions.append(link('Website / menu / booking',p.website));if(p.phone)actions.append(link('Call '+p.phone,'tel:'+p.phone.replace(/[^\d+]/g,'')));if(p.maps)actions.append(link('Maps, reviews & reservations',p.maps));b.append(actions);
-  if(p.reviews?.length){b.append(el('h3','','Recent reviews'));for(const r of p.reviews){const v=el('article','review');v.append(el('p','rating',(r.rating?'★ '+r.rating+' · ':'')+(r.author||'Google reviewer')));if(r.authorUri)v.append(link('Reviewer profile',r.authorUri));if(r.text)v.append(el('p','',r.text));if(r.relativeTime)v.append(el('p','muted',r.relativeTime));if(r.uri)v.append(link('View review',r.uri));b.append(v);}}
+  if(p.reviews?.length){b.append(el('h3','','Recent reviews'));for(const r of p.reviews){const v=el('article','review');const author=el('p','rating',r.rating?'★ '+r.rating+' · ':'');author.append(r.authorUri?link(r.author||'Google reviewer',r.authorUri):el('span','',r.author||'Google reviewer'));v.append(author);if(r.text)v.append(el('p','',r.text));if(r.relativeTime)v.append(el('p','muted',r.relativeTime));if(r.uri)v.append(link('View review',r.uri));b.append(v);}}
   b.append(el('p','sources','Place information and reviews from Google Maps.'));
   for(const a of p.attributions||[])if(a.providerUri)b.append(link(a.provider||'Data provider',a.providerUri));
  }catch{$('detail-body').replaceChildren(el('p','empty','Details are temporarily unavailable. Please use the Maps link on the card.'));}
@@ -73,14 +74,14 @@ function moveMonth(n){let d=new Date(month+'-01T12:00:00Z');d.setUTCMonth(d.getU
 function dateLabel(s,opts){return new Intl.DateTimeFormat('en-US',{timeZone:'UTC',...opts}).format(new Date(s+'T12:00:00Z'));}
 async function loadEvents(){
  const n=++eventSeq;$('month-title').textContent=dateLabel(month+'-01',{month:'long',year:'numeric'});$('event-status').textContent='Loading calendars…';$('event-list').replaceChildren();$('month-grid').replaceChildren();
- try{const r=await fetch('/api/local-events?month='+month);if(!r.ok)throw Error();const d=await r.json();if(n!==eventSeq)return;events=d.events||[];renderEvents(d.partial?'Some source calendars could not be reached.':'');}
- catch{if(n!==eventSeq)return;events=[];renderEvents('Calendar sources are temporarily unavailable.');}
+ try{const r=await fetch('/api/local-events?month='+month);if(!r.ok)throw Error();const d=await r.json();if(n!==eventSeq)return;events=d.events||[];eventNote=d.partial?'Some calendars could not be reached: '+(d.unavailableSources||[]).join(', ')+'.':'';renderEvents();}
+ catch{if(n!==eventSeq)return;events=[];eventNote='Calendar sources are temporarily unavailable.';renderEvents();}
 }
 function filteredEvents(){
  const q=$('event-query').value.toLowerCase().trim(),s=$('source').value;
  return events.filter(e=>(s==='all'||e.source===s)&&(!q||(e.title+' '+e.location+' '+e.source).toLowerCase().includes(q))&&(!selected||(e.date<=selected&&(e.end||e.date)>=selected)));
 }
-function renderEvents(note=''){
+function renderEvents(note=eventNote){
  const a=filteredEvents(),grid=$('month-grid'),list=$('event-list');grid.replaceChildren();list.replaceChildren();
  const monthView=$('view').value==='month';grid.hidden=!monthView;
  $('event-status').textContent=a.length+' event'+(a.length===1?'':'s')+(selected?' on '+dateLabel(selected,{month:'short',day:'numeric'}):' this month')+(note?' · '+note:'');
