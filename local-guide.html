@@ -3,7 +3,7 @@
 <title>Emerald Coast Local Guide | Dining, Things to Do & Events</title>
 <meta name="description" content="Search dining and activities around Destin, Fort Walton Beach and Okaloosa Island, and browse local events by date.">
 <link rel="canonical" href="https://beachstayseaspray.com/local-guide">
-<link rel="stylesheet" href="/local-guide.css?v=3"><script type="module" src="/local-guide.js?v=3"></script>
+<link rel="stylesheet" href="/local-guide.css?v=4"><script type="module" src="/local-guide.js?v=4"></script>
 </head><body>
 <header><div class="wrap top"><a class="brand" href="/">BeachStay<small>SEASPRAY · 202C</small></a><nav aria-label="Main"><a href="/">Condo home</a><a href="/availability">Dates &amp; Rates</a><a href="/guest-guide">Guest Guide</a></nav></div></header>
 <div class="hero"><div class="wrap"><p class="eyebrow">The Emerald Coast guide</p><h1>Explore like a local.</h1><p>Find a great meal, plan a day out, or see what’s happening around Destin and Fort Walton Beach.</p></div></div>
@@ -11,7 +11,7 @@
 <nav class="tabs" aria-label="Explore the coast"><button data-tab="events" aria-current="page">Events calendar</button><button data-tab="dining">Places to eat</button><button data-tab="activities">Things to do</button></nav>
 <section id="search-panel" hidden>
 <p class="eyebrow" id="section-label">Dining discovery</p><h2 id="search-title">What are you craving?</h2>
-<form id="search-form"><label class="sr" for="query">Search the local guide</label><input id="query" maxlength="100" placeholder="Try breakfast, oysters, chicken parm…" autocomplete="off">
+<form id="search-form"><label class="sr" for="query">Search the local guide</label><input id="query" list="suggestions" maxlength="100" placeholder="Try breakfast, oysters, chicken parm…" autocomplete="off"><datalist id="suggestions"></datalist>
 <label class="sr" for="area">Area</label><select id="area"><option value="all">All areas</option><option>Destin</option><option>Fort Walton Beach</option><option>Okaloosa Island</option></select><button class="primary" type="submit">Search</button></form>
 <div id="chips" class="chips" aria-label="Quick searches"></div>
 <div class="results-head"><p id="search-status" role="status" aria-live="polite"></p><label>Sort <select id="sort"><option value="relevance">Recommended</option><option value="rating">Highest rating in results</option><option value="name">A–Z</option></select></label></div>

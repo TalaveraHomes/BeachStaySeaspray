@@ -36,3 +36,16 @@ test('calendar validates dates and reports source failures',async()=>{
   assert.equal(d.partial,true);assert.ok(d.events.some(e=>e.title==='Music'));assert.ok(d.events.some(e=>e.title==='Festival'));
  }finally{globalThis.fetch=original;}
 });
+
+test('everyday activity and pet searches return relevant local options',()=>{
+ const cases=[
+  ['Jetski','activities','Destiny Water Adventures'],['Go kart','activities','The Track Destin'],
+  ['Movies','activities','AMC Destin Commons 14'],['Golfing','activities','Fort Walton Beach Golf Club'],
+  ['Playground','activities','Captain Leonard Destin Park'],['Waffles','dining','Café Destin'],
+  ['Dogs allowed','activities','Nancy Weidenhamer Dog Park'],['dog friendly restaurants','dining','Pazzo Italiano']
+ ];
+ for(const [q,kind,name] of cases)assert.ok(curatedSearch(q,kind).some(p=>p.name===name),q);
+ assert.ok(curatedSearch('dog friendly restaurants','dining').every(p=>p.policyUrl));
+ assert.ok(!curatedSearch('Golfing','activities').some(p=>p.name==='The Track Destin'));
+ assert.ok(!curatedSearch('chicken parm','dining').some(p=>p.name==='Tailfins Waterfront Grill'));
+});

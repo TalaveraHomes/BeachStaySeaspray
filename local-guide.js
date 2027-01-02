@@ -4,7 +4,7 @@ function safeUrl(s){try{const u=new URL(s,location.origin);return ['http:','http
 function link(label,url){const a=el('a','',label),u=safeUrl(url);if(!u)return a;a.href=u;if(!u.startsWith(location.origin+'/')&&!u.startsWith('tel:')){a.target='_blank';a.rel='noopener noreferrer';}return a;}
 const maps=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+' Emerald Coast Florida');
 let tab='events',rows=[],mode='curated',searchSeq=0,month='',events=[],selected='',eventSeq=0,eventNote='';
-const chips={dining:['Breakfast','Pizza','Oysters','BBQ','Ice cream','Chicken parm','Seafood'],activities:['Family','Rainy day','Beach','Fishing','Shopping','Waterfront']};
+const chips={dining:['Breakfast','Pizza','Oysters','BBQ','Ice cream','Chicken parm','Seafood'],activities:['Go karts','Jet skis','Movies','Golf','Playgrounds','Dog parks','Family','Fishing']};
 function activate(next){
  tab=next;document.querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab===next)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  $('search-panel').hidden=next==='events';$('events-panel').hidden=next!=='events';
@@ -12,7 +12,9 @@ function activate(next){
  $('section-label').textContent=next==='dining'?'Dining discovery':'Activity discovery';
  $('search-title').textContent=next==='dining'?'What are you craving?':'What would you like to do?';
  $('query').placeholder=next==='dining'?'Try breakfast, oysters, chicken parm…':'Try dolphins, fishing, rainy day…';
- $('query').value='';$('area').value='all';$('sort').value='relevance';makeChips();search();
+ $('query').value='';$('suggestions').replaceChildren();
+ for(const s of (next==='dining'?['Breakfast','Waffles','Pizza','Oysters','BBQ','Chicken parm','Dog friendly restaurants']:['Go karts','Jet skis','Movies','Golf','Playgrounds','Dog parks','Dolphins','Fishing'])){const o=el('option');o.value=s;$('suggestions').append(o);}
+ $('area').value='all';$('sort').value='relevance';makeChips();search();
 }
 function makeChips(){
  $('chips').replaceChildren();
@@ -45,11 +47,15 @@ function renderResults(message){
   if(p.id){const b=el('button','','Hours & reviews');b.type='button';b.onclick=()=>showPlace(p.id,p.name);actions.append(b);}
   if(p.url)actions.append(link(p.kind==='dining'?'Menu / website':'Visit site',p.url));
   if(p.website)actions.append(link('Menu / website',p.website));
+  if(p.policyUrl)actions.append(link('Pet policy / source',p.policyUrl));
   if(p.phone)actions.append(link('Call','tel:'+p.phone.replace(/[^\d+]/g,'')));
   actions.append(link(p.id?'Maps & reviews':'Current reviews / directions',p.maps||maps(p.name+' '+(p.area||''))));
   card.append(actions);root.append(card);
  }
- if(!a.length)root.append(el('p','empty','No matching suggestions in this list. Try a broader search or another area.'));
+ if(!a.length){
+  root.append(el('p','empty','No guide entries match this search yet. Try a different wording or area, or use the map search below.'));
+  const alternatives=el('div','chips');for(const suggestion of chips[tab].slice(0,6)){const b=el('button','chip',suggestion);b.type='button';b.onclick=()=>{$('query').value=suggestion;search();};alternatives.append(b);}root.append(alternatives);
+ }
  if(q)$('search-fallback').append(link('Search Google Maps for “'+q+'” ↗',maps(q+' '+($('area').value==='all'?'Destin Fort Walton Beach':$('area').value))));
  if(mode==='google')$('search-fallback').append(el('span','muted',' · Results from Google Maps. Check the business before visiting.'));
 }
