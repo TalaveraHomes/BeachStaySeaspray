@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {curatedSearch} from '../../guide/catalog.js';
+import {parseIcs,parseRss,onRequestGet as events} from '../../functions/api/local-events.js';
+import {onRequestGet as search,inArea} from '../../functions/api/local-search.js';
+import {onRequestGet as place} from '../../functions/api/local-place.js';
+
+test('editorial search covers food and activity requests',()=>{
+ for(const q of ['breakfast','pizza','oysters','BBQ','ice cream','chicken parm'])assert.ok(curatedSearch(q,'dining').length,q);
+ for(const q of ['dolphins','rainy day','fishing','crab island'])assert.ok(curatedSearch(q,'activities').length,q);
+ assert.equal(curatedSearch('pizza','activities').length,0);
+});
+test('public calendar parsing handles folded ICS and inclusive all-day end',()=>{
+ const a=parseIcs('BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nSUMMARY:Beach festival\r\nDTSTART;VALUE=DATE:20270305\r\nDTEND;VALUE=DATE:20270307\r\nLOCATION:Beach\\, FL\r\nEND:VEVENT\r\nEND:VCALENDAR');
+ assert.equal(a[0].date,'2027-03-05');assert.equal(a[0].end,'2027-03-06');assert.equal(a[0].location,'Beach, FL');
+ const b=parseRss('<item><title>03/05/2027 - Music &amp; More</title><link>https://www.fwbchamber.org/events/details/music</link></item>');
+ assert.equal(b[0].title,'Music & More');assert.equal(b[0].date,'2027-03-05');
+});
+test('unconfigured providers do not expose secrets or invented ratings',async()=>{
+ const r=await search({request:new Request('https://example.test/api/local-search?q=pizza'),env:{}});
+ const d=await r.json();assert.equal(d.mode,'curated');assert.ok(d.results.length);assert.ok(d.results.every(p=>p.rating==null));
+ const p=await place({request:new Request('https://example.test/api/local-place?id=abcde'),env:{}});assert.equal(p.status,503);
+ assert.equal(inArea({latitude:0,longitude:0}),false);
+});
+test('calendar validates dates and reports source failures',async()=>{
+ assert.equal((await events({request:new Request('https://example.test/api/local-events?month=bad')})).status,400);
+ const original=globalThis.fetch;
+ try{
+  globalThis.fetch=async url=>{
+   const s=String(url);
+   if(s.includes('iCalendar'))return new Response('BEGIN:VCALENDAR\nBEGIN:VEVENT\nSUMMARY:Festival\nDTSTART:20270305T100000\nDTEND:20270305T120000\nEND:VEVENT\nEND:VCALENDAR');
+   if(s.includes('UpcomingEvents.rss'))return new Response('<rss><item><title>03/06/2027 - Music</title><link>https://www.fwbchamber.org/events/details/music</link></item></rss>');
+   throw Error('source unavailable');
+  };
+  const r=await events({request:new Request('https://example.test/api/local-events?month=2027-03')});const d=await r.json();
+  assert.equal(d.partial,true);assert.ok(d.events.some(e=>e.title==='Music'));assert.ok(d.events.some(e=>e.title==='Festival'));
+ }finally{globalThis.fetch=original;}
+});
