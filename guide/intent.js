@@ -142,7 +142,7 @@ export function rankLocal(i,kind){
  const named=namedOrText(i.raw,kind,i.area).filter(p=>normalizeSearch(i.raw).includes(normalizeSearch(p.name)));
  if(named.length&&!i.filters.length)return named;
  let pool=allRecords.filter(p=>p.kind===kind&&(i.area==='all'||p.area===i.area||p.area.includes('&')));
- if(matchedTopics.length)pool=pool.filter(p=>matchedTopics.some(t=>t[3].test(p.name+' '+p.tags+' '+p.description)));
+ if(matchedTopics.length)pool=pool.filter(p=>{const hay=p.name+' '+p.tags+' '+p.description;return /\bor\b/i.test(i.effective)?matchedTopics.some(t=>t[3].test(hay)):matchedTopics.every(t=>t[3].test(hay));});
  else if(!i.filters.length) return namedOrText(i.effective,kind,i.area);
  else if(/\b(only|just|more|cheaper)\b/i.test(i.raw)&&!i.refinement)return [];
  return pool.filter(p=>{

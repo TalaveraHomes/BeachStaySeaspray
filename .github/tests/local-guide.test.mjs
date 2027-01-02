@@ -113,3 +113,9 @@ test('seasonal records support new venue and menu searches without external call
   }
  }finally{globalThis.fetch=original;}
 });
+
+test('combined interests require both, not a generic waterfront match',()=>{
+ const r=rankLocal(parseIntent('waterfront oysters'),'dining');
+ assert.ok(r.some(p=>p.name==='The Boathouse Oyster Bar'));
+ assert.ok(!r.some(p=>p.name==='The Gulf'));
+});
