@@ -1,36 +1,40 @@
-# Local guide setup
+# Free seasonal local guide
 
-The public guide at /local-guide works without paid credentials. It provides editorial suggestions, links to current Maps listings, and an in-page calendar assembled from the publicly published Fort Walton Beach and Destin city iCalendar feeds, Chamber RSS, and Gulfarium's public events API. Coverage is limited to those sources; event listings may change. No tourism site access controls are bypassed.
+The public /local-guide uses a versioned, independently written editorial
+snapshot. Search runs locally in Cloudflare Pages Functions and makes no paid
+search, AI or Google Places requests. Hosting remains subject to the existing
+Cloudflare plan's limits. No API key is needed for this guide.
 
-## Optional live place search
-1. In Google Cloud, enable Places API (New), create a server-side key restricted to that API, and configure a suitable quota and billing alerts. Requests, especially hours, phone and reviews, can incur charges. Consult current Google Maps Platform pricing and terms.
-2. In the Cloudflare Pages project, add the encrypted secret GOOGLE_PLACES_API_KEY. Do not put the key in the repository or browser code.
-3. Set GUIDE_PLACES_ENABLED=true only after setting up Cloudflare WAF rate limiting for /api/local-search and /api/local-place and provider quotas. The in-isolate limiter is best effort, not a hard spending cap. Disable the flag to return to editorial mode.
-4. Optionally bind Workers AI as AI in Pages and set GUIDE_AI_ENABLED=true to normalize natural-language queries. This can incur Workers AI usage. Without it, Google Text Search handles the query directly.
-5. Test searches for breakfast, pizza, oysters, BBQ and family activities; verify review attribution, hours, links, and quota usage. Provider data is fetched on demand and is not persisted.
+## Data and provenance
 
-The calendar is not a comprehensive regional event feed. Add licensed tourism or organizer feeds for broader coverage beyond the city, Chamber and Gulfarium calendars. The city and Chamber feeds may omit events or dates. Source failures are shown as partial coverage. Organizer links are provided for confirmation and tickets.
+- guide/snapshot.js points to the current immutable dated snapshot in
+  guide/snapshots/. Previous snapshots stay in the repository.
+- guide/catalog.js and guide/menus.js contain older editorial entries. Their
+  dates are shown only where actually recorded. Do not imply every older
+  entry was rechecked in the current season.
+- Record concise original factual summaries, area, categories, official
+  operator/government or destination tourism source URL, and actual check date.
+  Record menu items or service windows only where a published menu supports
+  them. Do not copy reviews, photos, ratings, or Google Maps listings in bulk.
+- Google Maps links can be used for visitors to check directions and reviews;
+  Google Maps content is not scraped or persisted. See
+  https://developers.google.com/maps/documentation/places/web-service/policies
+- Hours, prices, availability, event dates and policies change. Do not claim
+  open-now status or current ratings from a static snapshot.
 
+## Quarterly refresh
 
-## Conversational search
-The guide interprets common local topics, area names and supported filters (dogs,
-outdoor/indoor, family, open now). Follow-up chips retain the previous topic.
-Search explanations and corrections are shown in the interface. The editorial
-catalog only returns entries with evidence for requested attributes; it cannot
-verify current opening status. Price, travel time and accessibility requests
-are flagged as unverified. The event calendar remains a separate date browser.
-Live attribute filters use Google Places fields only when the paid provider is
-enabled. Missing attributes are not treated as confirmed. The optional Workers AI
-normalizer remains off unless explicitly configured; the local intent parser
-works without it.
+1. Research public operator menus and local government/tourism pages using
+   ordinary web search. Check location, relevant menu evidence and closures.
+2. Write a new dated snapshot with original summaries, links and check dates.
+   Keep older snapshots in git; update guide/snapshot.js to the new version.
+3. Run .github/tests/local-guide.test.mjs and verify example searches in
+   production after deployment. Recheck any changed links and avoid unsupported
+   claims. No automated Google scraping or paid API calls.
+4. Keep the events calendar separate: it uses public organizer feeds and reports
+   unavailable sources. Refresh seasonal event descriptions only after dates
+   are confirmed by organizers.
 
-
-## Published menu evidence
-Dish and meal-time searches use guide/menus.js, an editorial index of linked
-restaurant menus checked January 1, 2027. It is not a live menu feed. Add entries
-only when the specific location's published menu supports the dish or service
-window. Breakfast-for-dinner searches require evidence of evening/all-day
-breakfast, rather than matching breakfast OR dinner. Menu results do not imply
-current stock, opening hours, reviews or quality rankings. For comprehensive
-live menu search, connect a licensed menu/web-search data provider; Google
-Places alone does not establish specific dishes.
+The existing optional Google place details endpoint is disabled while
+placesEnabled() returns false. Enabling paid integrations requires a separate
+decision and a new implementation.

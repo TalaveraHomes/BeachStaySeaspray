@@ -18,7 +18,7 @@ test('public calendar parsing handles folded ICS and inclusive all-day end',()=>
 });
 test('unconfigured providers do not expose secrets or invented ratings',async()=>{
  const r=await search({request:new Request('https://example.test/api/local-search?q=pizza'),env:{}});
- const d=await r.json();assert.equal(d.mode,'curated');assert.ok(d.results.length);assert.ok(d.results.every(p=>p.rating==null));
+ const d=await r.json();assert.equal(d.mode,'snapshot');assert.ok(d.results.length);assert.ok(d.results.every(p=>p.rating==null));
  const p=await place({request:new Request('https://example.test/api/local-place?id=abcde'),env:{}});assert.equal(p.status,503);
  assert.equal(inArea({latitude:0,longitude:0}),false);
 });
@@ -96,4 +96,20 @@ test('menu searches use published dish evidence and meal times, not generic cate
 test('menu endpoint returns evidence rather than generic dinner matches',async()=>{
  const r=await search({request:new Request('https://example.test/api/local-search?q=breakfast%20for%20dinner'),env:{}});
  const d=await r.json();assert.equal(d.mode,'menu');assert.ok(d.results.length);assert.ok(d.results.every(p=>p.menuKeys.includes('breakfast-evening')));
+});
+
+import {snapshotInfo,snapshotRecords} from '../../guide/snapshot.js';
+test('seasonal snapshot is source-linked and has no copied ratings',()=>{
+ assert.match(snapshotInfo.version,/^\d{4}-\d{2}-\d{2}$/);
+ assert.ok(snapshotRecords.length>=20);
+ for(const p of snapshotRecords){assert.match(p.sourceUrl,/^https:\/\//);assert.equal(p.sourceChecked,snapshotInfo.checked);assert.equal(p.rating,undefined);}
+});
+test('seasonal records support new venue and menu searches without external calls',async()=>{
+ const original=globalThis.fetch;globalThis.fetch=()=>{throw Error('Paid provider must not be called');};
+ try{
+  for(const [q,kind,name] of [['waterfront oysters','dining','The Boathouse Oyster Bar'],['Wood Foot Beer Co','dining','Wood Foot Beer Co.'],['fajitas','dining','Rockin’ Tacos Grill & Tequila Bar'],['Henderson Beach State Park','activities','Henderson Beach State Park']]){
+   const r=await search({request:new Request('https://example.test/api/local-search?'+new URLSearchParams({q,kind})),env:{GUIDE_PLACES_ENABLED:'true',GOOGLE_PLACES_API_KEY:'not-used'}});
+   const d=await r.json();assert.ok(d.results.some(p=>p.name===name),q);assert.equal(d.snapshot.version,'2027-01-01');
+  }
+ }finally{globalThis.fetch=original;}
 });

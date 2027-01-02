@@ -49,7 +49,7 @@ function renderResults(message){
  const q=$('query').value.trim(),sort=$('sort').value;
  let a=[...rows];if(sort==='name')a.sort((x,y)=>x.name.localeCompare(y.name));
  if(sort==='rating')a.sort((x,y)=>(y.rating??-1)-(x.rating??-1)||(y.reviewCount||0)-(x.reviewCount||0));
- $('search-status').textContent=(mode==='calendar'?'Events calendar':mode==='menu'?'Published menu matches':mode==='google'?'Live Google Maps results':'Curated local guide')+' · '+a.length+' result'+(a.length===1?'':'s')+(message?' · '+message:'');
+ $('search-status').textContent=(mode==='calendar'?'Events calendar':mode==='menu'?'Published menu matches':mode==='google'?'Live Google Maps results':'Seasonal local guide')+' · '+a.length+' result'+(a.length===1?'':'s')+(message?' · '+message:'');
  $('sort').querySelector('[value="rating"]').disabled=mode!=='google';if(mode!=='google'&&sort==='rating')$('sort').value='relevance';
  const root=$('results');root.replaceChildren();
  for(const p of a){
@@ -59,10 +59,12 @@ function renderResults(message){
   if(p.description)card.append(el('p','',p.description));
   if(p.why)card.append(el('p','match-reason',p.why));
   if(p.menuItems?.length){card.append(el('p','menu-items','Menu examples: '+p.menuItems.join(' · ')));}
+  if(p.sourceChecked||p.menuChecked)card.append(el('p','muted','Source checked '+(p.sourceChecked||p.menuChecked)+' · verify before visiting'));
   if(p.openNow!=null)card.append(el('p','muted',p.openNow?'Open now (per listing)':'Closed now (per listing)'));
   const actions=el('div','card-actions');
   if(p.id){const b=el('button','','Hours & reviews');b.type='button';b.onclick=()=>showPlace(p.id,p.name);actions.append(b);}
-  if(p.url)actions.append(link(p.kind==='dining'?'Menu / website':'Visit site',p.url));
+  if(p.url)actions.append(link(p.menuSource?'View menu':p.sourceUrl?'View source':p.kind==='dining'?'Menu / website':'Visit site',p.url));
+  if(p.sourceUrl&&p.sourceUrl!==p.url)actions.append(link('Source details',p.sourceUrl));
   if(p.website)actions.append(link('Menu / website',p.website));
   if(p.policyUrl)actions.append(link('Pet policy / source',p.policyUrl));
   if(p.phone)actions.append(link('Call','tel:'+p.phone.replace(/[^\d+]/g,'')));

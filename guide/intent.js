@@ -1,5 +1,38 @@
 import {catalog,curatedSearch,normalizeSearch} from './catalog.js';
 import {menuPatterns,menuRecords} from './menus.js';
+import {snapshotRecords,snapshotInfo} from './snapshot.js';
+
+const key=p=>normalizeSearch(p.name)+'|'+p.area.toLowerCase();
+function mergeRecords(...groups){
+ const map=new Map();
+ for(const group of groups)for(const p of group){
+  const k=key(p),old=map.get(k);
+  if(!old){map.set(k,{...p});continue;}
+  const combined={...old,...p,tags:[old.tags,p.tags].filter(Boolean).join(' '),
+   menuKeys:[...new Set([...(old.menuKeys||[]),...(p.menuKeys||[])])],
+   menuItems:p.menuItems?.length?p.menuItems:old.menuItems};
+  if(!p.menuSource&&old.menuSource){combined.menuSource=old.menuSource;combined.url=old.url;}
+  map.set(k,combined);
+ }
+ return [...map.values()];
+}
+// Newer independently researched records take precedence over older guide entries.
+const allRecords=mergeRecords(catalog,menuRecords,snapshotRecords);
+const menuIndex=allRecords.filter(p=>p.menuKeys?.length);
+const textStop=new Set('a an the and or for to in near me my our is are can i we you find show where what best good great some places place restaurant restaurants local food want like with please about recommendations'.split(' '));
+function namedOrText(q,kind,area){
+ const normalized=normalizeSearch(q),pool=allRecords.filter(p=>p.kind===kind&&(area==='all'||p.area===area||p.area.includes('&')));
+ const words=normalized.split(' ').filter(w=>w.length>2&&!textStop.has(w));
+ if(!words.length)return [];
+ const stem=w=>w.replace(/s$/,'');
+ return pool.map(p=>{
+  const name=normalizeSearch(p.name),hay=normalizeSearch(p.name+' '+p.tags+' '+p.description+' '+(p.menuItems||[]).join(' ')).split(' ').map(stem);
+  const exact=normalized.includes(name),matches=words.filter(w=>hay.includes(stem(w))).length;
+  return {...p,_score:exact?100:matches,_match:matches, _exact:exact};
+ }).filter(p=>p._exact||p._match===words.length).sort((a,b)=>b._score-a._score)
+ .map(({_score,_match,_exact,...p})=>({...p,why:'Matches your search in the local guide'}));
+}
+export {snapshotInfo};
 // Ordered from specific to broad. These are retrieval concepts, not claims about a venue.
 export const topics=[
  ['go-karts','go karts',/\b(go[\s-]*karts?|karting)\b/i,/\b(go[\s-]*karts?|gokart|karting)\b/i],
@@ -92,16 +125,25 @@ export function providerPhrase(i,kind){
 export function rankLocal(i,kind){
  if(i.menuKeys.length){
   const keys=i.menuKeys,any=/\bor\b/i.test(i.effective);
-  return menuRecords.filter(p=>kind==='dining'&&(i.area==='all'||p.area===i.area)&&(any?keys.some(k=>p.menuKeys.includes(k)):keys.every(k=>p.menuKeys.includes(k))))
+  return menuIndex.filter(p=>kind==='dining'&&(i.area==='all'||p.area===i.area)&&(any?keys.some(k=>p.menuKeys.includes(k)):keys.every(k=>p.menuKeys.includes(k))))
    .filter(p=>!i.filters.includes('dog')||!!p.policyUrl)
-   .filter(p=>!i.filters.includes('open')&&!i.filters.includes('indoor')&&!i.filters.includes('outdoor')&&!i.filters.includes('family'))
+   .filter(p=>{
+    const hay=p.name+' '+p.tags+' '+p.description;
+    if(i.filters.includes('open')||i.filters.includes('indoor'))return false;
+    if(i.filters.includes('outdoor')&&!/\b(outdoor|patio|open.air)\b/i.test(hay))return false;
+    if(i.filters.includes('family')&&!/\b(family|kids|children)\b/i.test(hay))return false;
+    if(i.topics.includes('waterfront')&&!/\b(waterfront|harbor|beachfront|gulf.facing)\b/i.test(hay))return false;
+    return true;
+   })
    .map(p=>({...p,why:p.description}));
  }
- if(!i.raw)return catalog.filter(p=>p.kind===kind&&(i.area==='all'||p.area===i.area||p.area.includes('&')));
+ if(!i.raw)return allRecords.filter(p=>p.kind===kind&&(i.area==='all'||p.area===i.area||p.area.includes('&')));
  const matchedTopics=topics.filter(t=>i.topics.includes(t[0]));
- let pool=catalog.filter(p=>p.kind===kind&&(i.area==='all'||p.area===i.area||p.area.includes('&')));
+ const named=namedOrText(i.raw,kind,i.area).filter(p=>normalizeSearch(i.raw).includes(normalizeSearch(p.name)));
+ if(named.length&&!i.filters.length)return named;
+ let pool=allRecords.filter(p=>p.kind===kind&&(i.area==='all'||p.area===i.area||p.area.includes('&')));
  if(matchedTopics.length)pool=pool.filter(p=>matchedTopics.some(t=>t[3].test(p.name+' '+p.tags+' '+p.description)));
- else if(!i.filters.length) return curatedSearch(i.effective,kind,i.area);
+ else if(!i.filters.length) return namedOrText(i.effective,kind,i.area);
  else if(/\b(only|just|more|cheaper)\b/i.test(i.raw)&&!i.refinement)return [];
  return pool.filter(p=>{
   const hay=p.name+' '+p.tags+' '+p.description;
