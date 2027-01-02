@@ -3,13 +3,13 @@
 <title>Emerald Coast Local Guide | Dining, Things to Do & Events</title>
 <meta name="description" content="Search dining and activities around Destin, Fort Walton Beach and Okaloosa Island, and browse local events by date.">
 <link rel="canonical" href="https://beachstayseaspray.com/local-guide">
-<link rel="stylesheet" href="/local-guide.css?v=2"><script type="module" src="/local-guide.js?v=2"></script>
+<link rel="stylesheet" href="/local-guide.css?v=3"><script type="module" src="/local-guide.js?v=3"></script>
 </head><body>
 <header><div class="wrap top"><a class="brand" href="/">BeachStay<small>SEASPRAY · 202C</small></a><nav aria-label="Main"><a href="/">Condo home</a><a href="/availability">Dates &amp; Rates</a><a href="/guest-guide">Guest Guide</a></nav></div></header>
 <div class="hero"><div class="wrap"><p class="eyebrow">The Emerald Coast guide</p><h1>Explore like a local.</h1><p>Find a great meal, plan a day out, or see what’s happening around Destin and Fort Walton Beach.</p></div></div>
 <main class="wrap">
-<nav class="tabs" aria-label="Explore the coast"><button data-tab="dining" aria-current="page">Places to eat</button><button data-tab="activities">Things to do</button><button data-tab="events">Events calendar</button></nav>
-<section id="search-panel">
+<nav class="tabs" aria-label="Explore the coast"><button data-tab="events" aria-current="page">Events calendar</button><button data-tab="dining">Places to eat</button><button data-tab="activities">Things to do</button></nav>
+<section id="search-panel" hidden>
 <p class="eyebrow" id="section-label">Dining discovery</p><h2 id="search-title">What are you craving?</h2>
 <form id="search-form"><label class="sr" for="query">Search the local guide</label><input id="query" maxlength="100" placeholder="Try breakfast, oysters, chicken parm…" autocomplete="off">
 <label class="sr" for="area">Area</label><select id="area"><option value="all">All areas</option><option>Destin</option><option>Fort Walton Beach</option><option>Okaloosa Island</option></select><button class="primary" type="submit">Search</button></form>
@@ -17,13 +17,19 @@
 <div class="results-head"><p id="search-status" role="status" aria-live="polite"></p><label>Sort <select id="sort"><option value="relevance">Recommended</option><option value="rating">Highest rating in results</option><option value="name">A–Z</option></select></label></div>
 <div id="results" class="grid"></div><p id="search-fallback"></p>
 </section>
-<section id="events-panel" hidden>
-<p class="eyebrow">Around the coast</p><h2>Local events calendar</h2><p>Browse upcoming community events, family activities and local happenings. Dates are supplied by the organizers.</p>
-<div class="calendar-tools"><div class="month-controls"><button id="prev-month" aria-label="Previous month">‹</button><h3 id="month-title"></h3><button id="next-month" aria-label="Next month">›</button><button id="today">Today</button></div>
-<label>View <select id="view"><option value="list">List</option><option value="month">Month</option></select></label></div>
-<div class="calendar-tools"><label>Find events <input id="event-query" type="search" placeholder="Music, family, festival…"></label><label>Source <select id="source"><option value="all">All sources</option><option>City of Fort Walton Beach</option><option>City of Destin</option><option>Fort Walton Beach Chamber</option><option>Gulfarium</option></select></label></div>
-<p id="event-status" role="status" aria-live="polite"></p><div id="month-grid" hidden></div><div id="event-list" class="event-list"></div>
-<p class="sources">Sources: <a href="https://www.fwb.org/iCalendar.aspx">Fort Walton Beach</a> · <a href="https://www.cityofdestin.com/iCalendar.aspx">Destin</a> · <a href="https://www.fwbchamber.org/events/">Chamber</a> · <a href="https://gulfarium.com/calendar-of-events/">Gulfarium</a>. Listings may change; confirm with the organizer.</p>
+<section id="events-panel">
+<div class="calendar-intro"><div><p class="eyebrow">The coast calendar</p><h2>What’s happening</h2><p>Discover local happenings around Fort Walton Beach, Okaloosa Island and Destin. Browse by date or interest.</p></div><button id="today" class="today-btn">Back to today</button></div>
+<div class="calendar-shell">
+<div class="calendar-toolbar"><div class="month-controls"><button id="prev-month" aria-label="Previous period">‹</button><h3 id="month-title"></h3><button id="next-month" aria-label="Next period">›</button></div>
+<div class="view-switch" aria-label="Calendar view"><button data-view="agenda">Agenda</button><button data-view="week">Week</button><button data-view="month">Month</button></div></div>
+<div class="calendar-filters"><label>Interest <select id="category"><option value="all">All interests</option><option value="family">Family & kids</option><option value="music">Live music</option><option value="food">Food & drink</option><option value="outdoors">Beach & outdoors</option><option value="arts">Arts & culture</option><option value="sports">Sports & fitness</option><option value="community">Community</option></select></label>
+<label>Organizer <select id="source"><option value="all">All organizers</option><option>City of Fort Walton Beach</option><option>City of Destin</option><option>Fort Walton Beach Chamber</option><option>Gulfarium</option></select></label>
+<label>Search <input id="event-query" type="search" placeholder="Optional keyword"></label></div>
+<div class="calendar-shortcuts"><button data-period="today">Today</button><button data-period="week">This week</button><button data-period="weekend">This weekend</button><button data-period="month">This month</button></div>
+<p id="event-status" role="status" aria-live="polite"></p>
+<div id="month-grid" hidden></div><div id="event-list" class="event-list"></div>
+</div>
+<p class="sources">Calendar sources: <a href="https://www.fwb.org/iCalendar.aspx">Fort Walton Beach</a> · <a href="https://www.cityofdestin.com/iCalendar.aspx">Destin</a> · <a href="https://www.fwbchamber.org/events/">Chamber</a> · <a href="https://gulfarium.com/calendar-of-events/">Gulfarium</a>. Coverage varies; confirm details with the organizer.</p>
 </section>
 </main>
 <dialog id="details"><div class="dialog-head"><h2 id="detail-title">Details</h2><button id="close-detail" aria-label="Close details">×</button></div><div id="detail-body"></div></dialog>
