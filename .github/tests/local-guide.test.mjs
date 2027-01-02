@@ -49,3 +49,29 @@ test('everyday activity and pet searches return relevant local options',()=>{
  assert.ok(!curatedSearch('Golfing','activities').some(p=>p.name==='The Track Destin'));
  assert.ok(!curatedSearch('chicken parm','dining').some(p=>p.name==='Tailfins Waterfront Grill'));
 });
+
+import {parseIntent,kindForIntent,rankLocal,applyLiveFilters,intentSummary} from '../../guide/intent.js';
+test('conversational queries, refinements, routing and honest constraints',()=>{
+ const i=parseIntent('Where can we get breakfast with a dog friendly patio?');
+ assert.equal(kindForIntent(i,'activities'),'dining');
+ assert.deepEqual(i.filters,['dog','outdoor']);
+ assert.ok(rankLocal(i,'dining').some(p=>p.name==='Another Broken Egg Cafe'));
+ assert.ok(rankLocal(i,'dining').every(p=>p.policyUrl));
+ const follow=parseIntent('With dogs','breakfast');
+ assert.deepEqual(follow.topics,['breakfast']);assert.equal(follow.refinement,true);
+ assert.ok(rankLocal(follow,'dining').some(p=>p.name==='Another Broken Egg Cafe'));
+ assert.equal(parseIntent('waffels').topics[0],'waffles');
+ assert.equal(parseIntent('events this weekend').event,true);
+ assert.equal(parseIntent('golf in Fort Walton Beach').area,'Fort Walton Beach');
+ assert.ok(parseIntent('pizza under $20').unsupported);
+ assert.equal(rankLocal(parseIntent('open now','pizza'),'dining').length,0);
+ assert.deepEqual(applyLiveFilters([{name:'Unknown'},{name:'Open',openNow:true}],parseIntent('open now')).map(p=>p.name),['Open']);
+ assert.ok(!rankLocal(parseIntent('indoor activities for kids'),'activities').some(p=>p.name==='The Track Destin'));
+ assert.match(intentSummary(follow),/Dog-friendly/);
+});
+test('search endpoint routes calendar and carries context without a provider',async()=>{
+ const r=await search({request:new Request('https://example.test/api/local-search?q=With%20dogs&prior=breakfast&kind=activities'),env:{}});
+ const d=await r.json();assert.equal(d.kind,'dining');assert.equal(d.refinement,true);assert.ok(d.results.length);
+ const e=await search({request:new Request('https://example.test/api/local-search?q=events%20this%20weekend'),env:{}});
+ assert.equal((await e.json()).mode,'calendar');
+});

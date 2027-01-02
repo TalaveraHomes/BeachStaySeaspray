@@ -29,3 +29,11 @@
 .event{border-radius:9px}.event .datebox{align-self:stretch;display:flex;flex-direction:column;justify-content:center}
 .event .card-actions{padding-top:.4rem}.event .card-actions a,.event .card-actions button{border:1px solid #bca989;background:transparent;border-radius:5px;padding:.4rem .65rem;text-decoration:none;font-weight:600}
 @media(max-width:600px){.calendar-intro{align-items:start}.calendar-intro .today-btn{white-space:nowrap}.calendar-grid .day{min-height:43px;padding:.15rem;align-items:center}.calendar-grid .day .day-event,.calendar-grid .day .more-events{display:none}.event-dot{display:block;width:5px;height:5px;border-radius:50%;background:#426b58}.day-number{align-self:center}.calendar-filters label{min-width:42%}.week-day small{font-size:.55rem}.calendar-shell{padding:.65rem}.month-controls h3{min-width:7rem}.calendar-toolbar{gap:.7rem}}
+
+.understanding{border:1px solid #d8cdbb;border-left:3px solid #a98449;border-radius:8px;padding:.8rem 1rem;background:#fffdf8;margin:1rem 0}
+.understanding p{margin:.2rem 0}.understanding .chips{margin:.6rem 0}.subtle-btn{border:0;background:none;text-decoration:underline;text-underline-offset:3px;color:#29545a;font-size:.86rem;padding:.2rem 0}
+.match-reason{font-size:.82rem;color:#426b58;font-weight:650;border-top:1px solid #e4dbc9;padding-top:.5rem}
+
+.global-search{padding:1.4rem 0 .8rem;border-bottom:1px solid #d8cdbb}
+.global-search .eyebrow{margin:.15rem 0 .35rem}.search-heading{display:block;font:clamp(1.5rem,3.5vw,2.2rem)/1.15 Georgia,serif}
+.global-search form{margin-top:.75rem}.global-search p:last-child{margin:.55rem 0 0}

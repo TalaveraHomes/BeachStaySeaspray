@@ -10,3 +10,16 @@ The public guide at /local-guide works without paid credentials. It provides edi
 5. Test searches for breakfast, pizza, oysters, BBQ and family activities; verify review attribution, hours, links, and quota usage. Provider data is fetched on demand and is not persisted.
 
 The calendar is not a comprehensive regional event feed. Add licensed tourism or organizer feeds for broader coverage beyond the city, Chamber and Gulfarium calendars. The city and Chamber feeds may omit events or dates. Source failures are shown as partial coverage. Organizer links are provided for confirmation and tickets.
+
+
+## Conversational search
+The guide interprets common local topics, area names and supported filters (dogs,
+outdoor/indoor, family, open now). Follow-up chips retain the previous topic.
+Search explanations and corrections are shown in the interface. The editorial
+catalog only returns entries with evidence for requested attributes; it cannot
+verify current opening status. Price, travel time and accessibility requests
+are flagged as unverified. The event calendar remains a separate date browser.
+Live attribute filters use Google Places fields only when the paid provider is
+enabled. Missing attributes are not treated as confirmed. The optional Workers AI
+normalizer remains off unless explicitly configured; the local intent parser
+works without it.

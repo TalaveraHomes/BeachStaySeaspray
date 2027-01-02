@@ -1,4 +1,4 @@
-import {curatedSearch} from '../../guide/catalog.js';
+import {parseIntent,kindForIntent,intentSummary,providerPhrase,rankLocal,applyLiveFilters,resultReason} from '../../guide/intent.js';
 const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff'};
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
 const limits=new Map();
@@ -22,25 +22,38 @@ async function normalize(q,kind,env){
   return s||q;
  }catch{return q;}
 }
+
 export async function onRequestGet({request,env}){
- const u=new URL(request.url),q=(u.searchParams.get('q')||'').trim().slice(0,100),kind=u.searchParams.get('kind')==='activities'?'activities':'dining',area=u.searchParams.get('area')||'all';
+ const u=new URL(request.url),q=(u.searchParams.get('q')||'').slice(0,100),prior=(u.searchParams.get('prior')||'').slice(0,180);
+ const requested=u.searchParams.get('kind')==='activities'?'activities':'dining',area=u.searchParams.get('area')||'all';
  if(!['all','Destin','Fort Walton Beach','Okaloosa Island'].includes(area))return reply({error:'Invalid area'},400);
- if(!placesEnabled(env))return reply({mode:'curated',results:curatedSearch(q,kind,area),message:'Editorial suggestions; check the linked source for current details.'});
+ const intent=parseIntent(q,prior,area),kind=kindForIntent(intent,requested);
+ const meta={kind,effective:intent.effective,understood:intentSummary(intent),corrected:intent.corrected,
+  filters:intent.filters,area:intent.area,refinement:intent.refinement,event:intent.event,
+  notice:intent.unsupported?'Price, travel time and accessibility constraints are not verified. Check with the venue.':''};
+ if(intent.event)return reply({...meta,mode:'calendar',results:[],message:'Browse the local events calendar for dates and organizers.'});
+ const editorial=()=>rankLocal(intent,kind).map(p=>({...p,why:p.why||resultReason(p,intent)}));
+ if(!placesEnabled(env))return reply({...meta,mode:'curated',results:editorial(),
+  message:intent.filters.includes('open')?'Open-now status requires live listings.':'Curated guide entries; verify details with the venue.'});
  if(!allowRequest(request))return reply({error:'Too many searches. Please try again shortly.'},429);
- const phrase=await normalize(q||(kind==='dining'?'restaurants':'tourist attractions'),kind,env);
- const location=area==='all'?'Destin and Fort Walton Beach Florida':area+' Florida';
+ const phrase=await normalize(intent.topics.length?providerPhrase(intent,kind):intent.effective||(kind==='dining'?'restaurants':'tourist attractions'),kind,env);
+ const location=intent.area==='all'?'Destin and Fort Walton Beach Florida':intent.area+' Florida';
  try{
   const r=await fetch('https://places.googleapis.com/v1/places:searchText',{method:'POST',headers:{
    'Content-Type':'application/json','X-Goog-Api-Key':env.GOOGLE_PLACES_API_KEY,
-   'X-Goog-FieldMask':'places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.businessStatus,places.googleMapsUri,places.websiteUri,places.nationalPhoneNumber,places.regularOpeningHours,places.currentOpeningHours,places.primaryTypeDisplayName'
-  },body:JSON.stringify({textQuery:phrase+' '+location,locationRestriction:{rectangle:bounds},pageSize:20,languageCode:'en'}) ,signal:AbortSignal.timeout(10000)});
+   'X-Goog-FieldMask':'places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.businessStatus,places.googleMapsUri,places.websiteUri,places.nationalPhoneNumber,places.regularOpeningHours,places.currentOpeningHours,places.primaryTypeDisplayName,places.primaryType,places.allowsDogs,places.outdoorSeating,places.goodForChildren'
+  },body:JSON.stringify({textQuery:phrase+' '+location,locationRestriction:{rectangle:bounds},pageSize:20,languageCode:'en'}),signal:AbortSignal.timeout(10000)});
   if(!r.ok)throw Error('provider');
   const data=await r.json();
-  const results=(data.places||[]).filter(p=>inArea(p.location)&&p.businessStatus!=='CLOSED_PERMANENTLY').map(p=>({
-   id:p.id,name:p.displayName?.text,address:p.formattedAddress,rating:p.rating??null,reviewCount:p.userRatingCount??null,
-   status:p.businessStatus,maps:p.googleMapsUri,website:p.websiteUri,phone:p.nationalPhoneNumber,
-   hours:p.regularOpeningHours?.weekdayDescriptions||[],openNow:p.currentOpeningHours?.openNow??null,type:p.primaryTypeDisplayName?.text
-  }));
-  return reply({mode:'google',results,attribution:'Google Maps',checkedAt:new Date().toISOString()});
- }catch{return reply({mode:'curated',results:curatedSearch(q,kind,area),message:'Live search is temporarily unavailable. Showing editorial suggestions.'});}
+  const results=(data.places||[]).filter(p=>inArea(p.location)&&p.businessStatus!=='CLOSED_PERMANENTLY')
+   .map(p=>({id:p.id,name:p.displayName?.text,address:p.formattedAddress,rating:p.rating??null,reviewCount:p.userRatingCount??null,
+    status:p.businessStatus,maps:p.googleMapsUri,website:p.websiteUri,phone:p.nationalPhoneNumber,
+    hours:p.regularOpeningHours?.weekdayDescriptions||[],openNow:p.currentOpeningHours?.openNow??null,type:p.primaryTypeDisplayName?.text,
+    allowsDogs:p.allowsDogs??null,outdoorSeating:p.outdoorSeating??null,goodForChildren:p.goodForChildren??null,
+    indoorActivity:['movie_theater','museum','bowling_alley','art_gallery'].includes(p.primaryType),
+    outdoorActivity:['park','golf_course','national_park'].includes(p.primaryType)}));
+  return reply({...meta,mode:'google',results:applyLiveFilters(results,intent).map(p=>({...p,why:resultReason(p,intent)})),
+   attribution:'Google Maps',checkedAt:new Date().toISOString(),
+   message:'Google Maps listings. Places without a confirmed requested attribute are omitted.'});
+ }catch{return reply({...meta,mode:'curated',results:editorial(),message:'Live search is unavailable. Showing curated guide entries.'});}
 }

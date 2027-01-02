@@ -3,18 +3,18 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 function safeUrl(s){try{const u=new URL(s,location.origin);return ['http:','https:'].includes(u.protocol)||(/^tel:\+?[\d]+$/.test(s))?u.href:null;}catch{return null;}}
 function link(label,url){const a=el('a','',label),u=safeUrl(url);if(!u)return a;a.href=u;if(!u.startsWith(location.origin+'/')&&!u.startsWith('tel:')){a.target='_blank';a.rel='noopener noreferrer';}return a;}
 const maps=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+' Emerald Coast Florida');
-let tab='events',rows=[],mode='curated',searchSeq=0,month='',events=[],selected='',eventSeq=0,eventNote='';
+let tab='events',rows=[],mode='curated',searchSeq=0,month='',events=[],selected='',eventSeq=0,eventNote='',lastQuery='';
 const chips={dining:['Breakfast','Pizza','Oysters','BBQ','Ice cream','Chicken parm','Seafood'],activities:['Go karts','Jet skis','Movies','Golf','Playgrounds','Dog parks','Family','Fishing']};
-function activate(next){
+function activate(next,keepQuery=false,runSearch=true){
  tab=next;document.querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab===next)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  $('search-panel').hidden=next==='events';$('events-panel').hidden=next!=='events';
- if(next==='events'){if(!month)setMonthNow();loadEvents();return;}
+ if(next==='events'){lastQuery='';$('suggestions').replaceChildren();for(const s of ['Breakfast with dogs','Indoor activities for kids','Local events this weekend']){const o=el('option');o.value=s;$('suggestions').append(o);}if(!month)setMonthNow();loadEvents();return;}
  $('section-label').textContent=next==='dining'?'Dining discovery':'Activity discovery';
  $('search-title').textContent=next==='dining'?'What are you craving?':'What would you like to do?';
- $('query').placeholder=next==='dining'?'Try breakfast, oysters, chicken parm…':'Try dolphins, fishing, rainy day…';
- $('query').value='';$('suggestions').replaceChildren();
+ $('query').placeholder='Ask: “Where can we go with kids on a rainy day?”';
+ if(!keepQuery){lastQuery='';$('query').value='';$('area').value='all';} $('suggestions').replaceChildren();
  for(const s of (next==='dining'?['Breakfast','Waffles','Pizza','Oysters','BBQ','Chicken parm','Dog friendly restaurants']:['Go karts','Jet skis','Movies','Golf','Playgrounds','Dog parks','Dolphins','Fishing'])){const o=el('option');o.value=s;$('suggestions').append(o);}
- $('area').value='all';$('sort').value='relevance';makeChips();search();
+ $('sort').value='relevance';makeChips();if(runSearch)search();
 }
 function makeChips(){
  $('chips').replaceChildren();
@@ -22,19 +22,34 @@ function makeChips(){
 }
 async function search(){
  if(tab==='events')return;
- const n=++searchSeq,q=$('query').value.trim(),area=$('area').value,kind=tab;
+ const n=++searchSeq,q=$('query').value.trim(),area=$('area').value,kind=tab,prior=lastQuery;
  $('search-status').textContent='Searching…';$('search-fallback').replaceChildren();
  try{
-  const r=await fetch('/api/local-search?'+new URLSearchParams({q,area,kind}));
+  const r=await fetch('/api/local-search?'+new URLSearchParams({q,area,kind,prior}));
   if(!r.ok)throw Error('Search unavailable');const d=await r.json();if(n!==searchSeq)return;
-  rows=d.results||[];mode=d.mode;renderResults(d.message);
- }catch{if(n!==searchSeq)return;rows=[];mode='error';renderResults('Search is temporarily unavailable.');}
+  rows=d.results||[];mode=d.mode;
+  if(d.kind&&d.kind!==tab)activate(d.kind,true,false);
+  lastQuery=d.effective||'';renderUnderstanding(d,q);renderResults(d.message);
+ }catch{if(n!==searchSeq)return;rows=[];mode='error';$('search-understanding').hidden=true;renderResults('Search is temporarily unavailable.');}
 }
+function renderUnderstanding(d,q){
+ const box=$('search-understanding'),ref=$('refinements');box.hidden=!q;ref.replaceChildren();if(!q)return;
+ $('understood').textContent='Searching for: '+(d.understood||q)+(d.refinement?' · refined from your previous search':'');
+ $('search-notice').textContent=[d.corrected?'Interpreted as: '+d.corrected:'',d.notice||''].filter(Boolean).join(' · ');
+ if(d.mode==='calendar'){
+  const b=el('button','chip','Open events calendar');b.onclick=()=>{history.replaceState(null,'','#events');activate('events');const period=/weekend/i.test(q)?'weekend':/today/i.test(q)?'today':/this week/i.test(q)?'week':'month';document.querySelector('[data-period="'+period+'"]').click();$('events-panel').scrollIntoView({behavior:'smooth'});};ref.append(b);return;
+ }
+ for(const [label,value,key] of [['With dogs','With dogs','dog'],['Outdoor','Outdoor','outdoor'],['Indoor','Indoor','indoor'],['For families','For families','family'],['Open now','Open now','open']]){
+  if(d.filters?.includes(key))continue;
+  const b=el('button','chip','Refine: '+label);b.type='button';b.onclick=()=>{$('query').value=value;search();};ref.append(b);
+ }
+}
+$('reset-search').onclick=()=>{lastQuery='';$('query').value='';$('area').value='all';search();$('query').focus();};
 function renderResults(message){
  const q=$('query').value.trim(),sort=$('sort').value;
  let a=[...rows];if(sort==='name')a.sort((x,y)=>x.name.localeCompare(y.name));
  if(sort==='rating')a.sort((x,y)=>(y.rating??-1)-(x.rating??-1)||(y.reviewCount||0)-(x.reviewCount||0));
- $('search-status').textContent=(mode==='google'?'Live Google Maps results':'Editorial suggestions')+' · '+a.length+' result'+(a.length===1?'':'s')+(message?' · '+message:'');
+ $('search-status').textContent=(mode==='calendar'?'Events calendar':mode==='google'?'Live Google Maps results':'Curated local guide')+' · '+a.length+' result'+(a.length===1?'':'s')+(message?' · '+message:'');
  $('sort').querySelector('[value="rating"]').disabled=mode!=='google';if(mode!=='google'&&sort==='rating')$('sort').value='relevance';
  const root=$('results');root.replaceChildren();
  for(const p of a){
@@ -42,6 +57,7 @@ function renderResults(message){
   if(p.rating!=null)card.append(el('p','rating','★ '+Number(p.rating).toFixed(1)+' · '+(p.reviewCount??0).toLocaleString()+' Google reviews'));
   if(p.address)card.append(el('p','muted',p.address));
   if(p.description)card.append(el('p','',p.description));
+  if(p.why)card.append(el('p','match-reason',p.why));
   if(p.openNow!=null)card.append(el('p','muted',p.openNow?'Open now (per listing)':'Closed now (per listing)'));
   const actions=el('div','card-actions');
   if(p.id){const b=el('button','','Hours & reviews');b.type='button';b.onclick=()=>showPlace(p.id,p.name);actions.append(b);}
@@ -52,8 +68,9 @@ function renderResults(message){
   actions.append(link(p.id?'Maps & reviews':'Current reviews / directions',p.maps||maps(p.name+' '+(p.area||''))));
   card.append(actions);root.append(card);
  }
+ if(mode==='calendar'){root.append(el('p','empty','Open the events calendar to browse dates and organizers.'));return;}
  if(!a.length){
-  root.append(el('p','empty','No guide entries match this search yet. Try a different wording or area, or use the map search below.'));
+  root.append(el('p','empty','No matches with all those filters. Try removing a constraint or changing the area.'));
   const alternatives=el('div','chips');for(const suggestion of chips[tab].slice(0,6)){const b=el('button','chip',suggestion);b.type='button';b.onclick=()=>{$('query').value=suggestion;search();};alternatives.append(b);}root.append(alternatives);
  }
  if(q)$('search-fallback').append(link('Search Google Maps for “'+q+'” ↗',maps(q+' '+($('area').value==='all'?'Destin Fort Walton Beach':$('area').value))));
@@ -156,7 +173,7 @@ function downloadEvent(e){
  const u=URL.createObjectURL(new Blob([data],{type:'text/calendar'})),a=el('a');a.href=u;a.download='local-event.ics';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.tab);activate(b.dataset.tab);});
-$('search-form').onsubmit=e=>{e.preventDefault();search();};$('area').onchange=search;$('sort').onchange=()=>renderResults();
+$('search-form').onsubmit=e=>{e.preventDefault();if(tab==='events')activate('activities',true,false);search();};$('area').onchange=()=>{if(tab!=='events')search();};$('sort').onchange=()=>renderResults();
 $('close-detail').onclick=()=>$('details').close();
 $('prev-month').onclick=()=>movePeriod(-1);$('next-month').onclick=()=>movePeriod(1);$('today').onclick=()=>{setMonthNow();loadEvents();};
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;selected='';range=view==='week'?'week':'month';loadEvents();});

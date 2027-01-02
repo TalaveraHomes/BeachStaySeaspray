@@ -85,3 +85,9 @@ const policySources={
  'Destin Commons':'https://destincommons.com/faqs/'
 };
 for(const p of catalog)if(policySources[p.name])p.policyUrl=policySources[p.name];
+
+catalog.push({name:'Another Broken Egg Cafe',kind:'dining',area:'Destin',
+ tags:'breakfast brunch pancakes french toast coffee dog dogs pet pets patio outdoor family kids',
+ url:'https://www.anotherbrokenegg.com/locations/destin-fl',
+ policyUrl:'https://www.anotherbrokenegg.com/locations/destin-fl',
+ description:'Breakfast and brunch at Destin Commons; the restaurant lists pet-friendly patio dining.'});
