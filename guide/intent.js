@@ -54,7 +54,8 @@ export function parseIntent(query='',prior='',selectedArea='all'){
  const correct=s=>s.replace(/\b[a-z]+\b/gi,w=>corrections[w.toLowerCase()]||w);
  const stripArea=s=>s.replace(/\b(fort walton beach|okaloosa island|destin)\b/gi,' ');
  const direct=topics.filter(t=>t[2].test(stripArea(correct(raw))));
- const refinement=!!previous&&!direct.length&&(Object.values(patterns).some(r=>r.test(raw))||!!areaIn(raw)||/^(only|just|more|closer|what about|nearer|cheaper)\b/i.test(raw));
+ const newCategory=/\b(restaurants?|dining|activities|attractions|things to do|places to eat|events?|festivals?|food)\b/i.test(raw);
+ const refinement=!!previous&&!direct.length&&!newCategory&&(Object.values(patterns).some(r=>r.test(raw))||!!areaIn(raw)||/^(only|just|more|closer|what about|nearer|cheaper)\b/i.test(raw));
  let base=previous;
  if(refinement&&areaIn(raw))base=base.replace(/\b(fort walton beach|okaloosa island|destin)\b/gi,' ');
  if(refinement&&patterns.indoor.test(raw))base=base.replace(/\b(outdoor|outdoors|outside|patio|terrace)\b/gi,' ');

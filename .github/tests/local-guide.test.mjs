@@ -75,3 +75,9 @@ test('search endpoint routes calendar and carries context without a provider',as
  const e=await search({request:new Request('https://example.test/api/local-search?q=events%20this%20weekend'),env:{}});
  assert.equal((await e.json()).mode,'calendar');
 });
+
+test('a new broad category does not inherit the last search',()=>{
+ const i=parseIntent('indoor activities for kids','breakfast');
+ assert.equal(i.refinement,false);assert.deepEqual(i.topics,[]);
+ assert.ok(rankLocal(i,'activities').some(p=>p.name==='AMC Destin Commons 14'));
+});
